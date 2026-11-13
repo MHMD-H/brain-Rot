@@ -6,8 +6,8 @@
 **Architecture:** Medallion Architecture (Bronze, Silver, Gold)  
 **Team Size:** 5 Members  
 **Status:** Proposed — Pre-Implementation  
-**Version:** 1.0  
-**Date:** October 28, 2026
+**Version:** 1.1
+**Date:** November 13, 2026
 
 ---
 
@@ -336,6 +336,10 @@ DATA SOURCES
 
 Each source follows its own processing path through the layers. Cross-source comparison occurs at the analytical summary level.
 
+SQL Server is the warehouse database. Team members develop against local SQL Server databases created from the same versioned T-SQL scripts. Approved changes are applied to the shared SQL Server database after they are merged into the repository's main branch. The shared database may be hosted locally or in the cloud; the hosting location is not yet finalized.
+
+The repository reserves `frontend/` and `backend/src/apis/` for a possible future application. No frontend or API is required to complete the warehouse, mining, or reporting phases unless the team later agrees on their scope.
+
 # 8. Bronze Layer — Raw Data Ingestion
 
 ## Objective
@@ -642,11 +646,12 @@ Primary responsibility: Architecture and database integration.
 
 ### Bronze Responsibilities
 
-- Configure PostgreSQL.
+- Configure SQL Server and SQL Server Management Studio (SSMS) access.
 - Define shared schemas and conventions.
 - Implement ingestion metadata tables.
-- Configure database connections.
-- Manage Alembic migrations.
+- Configure local and shared database connections and team access.
+- Maintain ordered, versioned T-SQL setup and schema-change scripts.
+- Apply reviewed changes to the shared database after merging.
 - Review source-specific ingestion pipelines.
 - Maintain consistent database standards.
 
@@ -694,19 +699,24 @@ The following rules apply to all team members:
 12. Maintain a shared issue tracker.
 13. Make all analytical outputs reproducible.
 14. Ensure all members understand the end-to-end pipeline.
+15. Use the repository's main branch as the authoritative version of database code. Develop and test changes on local SQL Server databases before opening a Pull Request.
+16. Create each task branch from the latest main branch, review the Pull Request, and merge it before applying its SQL scripts to the shared database.
+17. Record which ordered SQL scripts have been applied to each database. Do not rely on unrecorded changes made directly in SSMS or rerun non-repeatable scripts.
+18. Keep credentials and licensed or restricted source files outside Git. A common schema does not imply that every team member has the same source data.
 
 # 14. Technology Stack
 
 ## Database
 
-- PostgreSQL
+- Microsoft SQL Server for local development and the shared warehouse
+- T-SQL scripts for database setup, schema changes, and layer transformations
+- SQL Server Management Studio (SSMS) for querying and administration
 
 ## Programming and Data Processing
 
 - Python
 - Pandas
-- SQLAlchemy
-- Alembic
+- SQL Server-compatible database drivers or libraries, selected when ingestion code is implemented
 
 ## Data Mining and Statistics
 
@@ -718,6 +728,7 @@ The following rules apply to all team members:
 ## Visualization
 
 - Power BI or Streamlit
+- Optional frontend and backend API, subject to a later team decision
 
 ## Collaboration
 
@@ -736,40 +747,23 @@ The initial implementation will not require Spark or Hadoop unless data profilin
 # 15. Repository Structure
 
 ```text
-brain-rot-data-warehouse/
-│
-├── data/
-│   ├── raw/
-│   └── manifests/
-│
-├── src/
-│   ├── db/
-│   ├── bronze/
-│   ├── silver/
-│   ├── gold/
-│   └── mining/
-│
-├── tests/
-│   ├── bronze/
-│   ├── silver/
-│   └── gold/
-│
-├── docs/
-│   ├── datasets/
-│   ├── architecture/
-│   ├── data_dictionary/
-│   └── quality_reports/
-│
-├── notebooks/
-├── dashboards/
-├── alembic/
-├── .env.example
+brain-Rot/
+├── frontend/          # Reserved for a possible frontend
+├── backend/
+│   └── src/
+│       └── apis/      # Reserved for possible APIs
+├── sql/
+│   ├── setup/         # Shared setup and ordered schema-change scripts
+│   ├── bronze/        # Source-specific ingestion SQL
+│   ├── silver/        # Cleaning and validation SQL
+│   └── gold/          # Analytical marts and views
+├── data/              # Local data; contents excluded from Git
+├── docs/              # Proposal, source notes, and project documentation
 ├── .gitignore
-├── requirements.txt
 └── README.md
 ```
 
-Raw data directories must be excluded from Git when required by privacy, licensing, or security policies.
+The reserved directories use `.gitkeep` files until implementation begins. The repository does not require a `notebooks/` directory at this stage. Raw or restricted data, database backups, and credentials must not be committed. Additional folders for tests, dashboards, or analysis code can be added when implementation requires them.
 
 # 16. Project Requirements
 
@@ -856,7 +850,7 @@ Reported findings must be traceable to source records, transformation code, and 
 
 The project is expected to deliver:
 
-1. A documented, operational PostgreSQL Data Warehouse.
+1. A documented, operational SQL Server Data Warehouse.
 2. Three source-specific Bronze ingestion pipelines.
 3. Validated Silver datasets.
 4. Three primary Gold analytical data marts.
@@ -882,6 +876,8 @@ These are target deliverables, not claims of completed work.
 - Review the datasets and licensing.
 - Establish shared conventions.
 - Initialize the repository and development environment.
+- Create the ordered T-SQL setup scripts and use them to initialize each member's local database.
+- Configure the shared database and access for the team; local development can proceed while shared access is being finalized.
 
 ## Phase 1 — Bronze Layer
 
@@ -925,14 +921,16 @@ These are target deliverables, not claims of completed work.
 
 # 20. Current Project Status
 
-As of Version 1.0:
+As of Version 1.1:
 
 **Agreed Decisions**
 
 - Three primary datasets have been selected.
 - The research scope includes digital consumption, cognitive performance, and social isolation.
 - Medallion Architecture will be used.
-- PostgreSQL is the proposed warehouse database.
+- SQL Server and T-SQL are the selected warehouse database and database language; SSMS is the primary database client.
+- Team members develop against local databases initialized from the same repository scripts. Reviewed changes are merged into main before application to the shared database.
+- The repository reserves frontend and backend API directories without committing to an application implementation yet.
 - A five-member Hybrid Ownership Model has been selected.
 - Dataset owners will implement source-specific pipelines.
 - Separate Gold marts will be used.
@@ -940,6 +938,8 @@ As of Version 1.0:
 
 **Pending Verification**
 
+- Final hosting location and network access method for the shared SQL Server database.
+- Exact SQL Server edition and version to use consistently across local and shared environments.
 - Eurobarometer individual-level microdata availability and format.
 - Exact variables and identifiers in all downloaded files.
 - Nature repository file organization and data licensing.
@@ -952,7 +952,8 @@ As of Version 1.0:
 
 **Not Yet Implemented**
 
-- Database schemas.
+- Executable database setup and schema-change scripts.
+- Shared database deployment and verified team access.
 - Ingestion pipelines.
 - Silver transformations.
 - Gold marts.
@@ -975,7 +976,7 @@ Any AI assistant or team member working on the project must:
 8. Avoid causal claims from observational associations.
 9. Prefer modular, tested, and reproducible code.
 10. Explain the effect of proposed code or schema changes on upstream and downstream dependencies.
-11. Preserve database migration consistency.
+11. Preserve the order and application history of SQL Server schema-change scripts across local and shared databases.
 12. Follow the agreed ownership model.
 13. Maintain compatibility with the selected technology stack.
 14. Avoid unnecessary technical complexity.
@@ -1011,4 +1012,4 @@ The resulting architecture will also support future expansion with additional lo
 
 ---
 
-**End of Master Project Proposal — Version 1.0**
+**End of Master Project Proposal — Version 1.1**

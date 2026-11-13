@@ -1,0 +1,24 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local data and database files
+data/*
+!data/.gitkeep
+*.bak
+*.mdf
+*.ldf
+
+# Editor and operating system files
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
