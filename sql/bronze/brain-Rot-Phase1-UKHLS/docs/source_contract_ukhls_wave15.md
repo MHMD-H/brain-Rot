@@ -9,25 +9,23 @@
 - **Format**: Semicolon-delimited (;), UTF-8 encoded text file.
 - **Codebook**: UKHLS Wave 15 questionnaire and variable documentation.
 
-## 2. File & Column Structure (1,024 Column Limit Architecture)
+## 2. File & Column Structure (Single-Column Raw Ingestion Architecture)
 - **Total Lines**: 14,870
-- **Data Rows**: 14,868
-- **Total Columns**: 3,483
+- **Header Rows**: 2 lines (Line 1: 3,483 columns; Line 2: 635 derived & weight column names)
+- **Data Rows**: 14,868 participant responses
+- **Total Columns**: 3,483 semicolon-separated variables
 - **SQL Server 1,024 Column Limit Resolution**:
-  SQL Server has an engine-level limitation of maximum **1,024 columns** per physical table (Error 1702).
-  To preserve 100% of the raw survey microdata without omitting any columns:
-  - The dataset is partitioned horizontally into **4 Bronze tables**:
-    1. ronze.ukhls_o_indresp_part1: Columns 1 to 900 (starts with pidp)
-    2. ronze.ukhls_o_indresp_part2: Columns 901 to 1800
-    3. ronze.ukhls_o_indresp_part3: Columns 1801 to 2700
-    4. ronze.ukhls_o_indresp_part4: Columns 2701 to 3483 (includes survey weights and derived variables)
-  - All partition tables are keyed and indexed on (pidp, _batch_id, _row_number).
-  - A unified view ronze.vw_ukhls_o_indresp joins all 4 tables so queries access all 3,483 columns seamlessly.
+  SQL Server has an engine-level limitation of maximum **1,024 columns** per physical table (Error 1702), and an 8,060-byte row size limit.
+  To preserve 100% of the raw survey microdata without loss or artificial table fragmentation:
+  - The dataset is ingested as complete raw lines into **`bronze.uk_indresp_raw`** via `NVARCHAR(MAX)` using vertical tab delimiter (`0x0b`).
+  - View **`bronze.v_uk_indresp_load`** exposes `raw_line` directly to `BULK INSERT`, loading all 14,870 records in ~2 seconds with zero row-size errors.
+  - Line 1 and Line 2 dual-header column mappings are preserved exactly as received from the source.
+  - Downstream Silver transformation reads directly from `bronze.uk_indresp_raw`, tokenizing analytical features on demand.
 
 ## 3. Identifiers & Joins
-- pidp: Unique cross-wave individual person identifier.
-- o_hidp: Household identifier for Wave 15.
-- o_pno: Person number within household.
+- `pidp`: Unique cross-wave individual person identifier (Primary Key grain).
+- `o_hidp`: Household identifier for Wave 15.
+- `o_pno`: Person number within household.
 
 ## 4. Documented Missing-Value Codes
 Negative integers are standard UKHLS survey missingness codes:
@@ -36,7 +34,7 @@ Negative integers are standard UKHLS survey missingness codes:
 - -7: Proxy response
 - -8: Inapplicable / routing skip
 - -9: Missing / no response
-*(Preserved in Bronze without modification).*
+*(Preserved in Bronze without modification; eliminated to NULL in Silver).*
 
-## 5. Survey Weights
-All individual longitudinal and cross-sectional survey weights are preserved intact in part4 (e.g., o_indinus_lw, o_indscus_lw, o_ind5mus_lw, o_inding2_lw).
+## 5. Survey Weights & Derived Variables
+All individual longitudinal and cross-sectional survey weights (e.g., `o_indinus_lw`, `o_indscus_lw`, `o_ind5mus_lw`, `o_ind5mus_xw`) and derived variables (`o_age_dv`, `o_sf12mcs_dv`, `o_scghq1_dv`, etc.) are preserved in full fidelity within `bronze.uk_indresp_raw` and mapped to typed columns in Silver.

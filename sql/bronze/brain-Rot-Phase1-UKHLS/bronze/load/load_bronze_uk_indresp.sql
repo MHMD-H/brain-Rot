@@ -20,15 +20,17 @@ BEGIN
         TRUNCATE TABLE bronze.uk_indresp_raw;
 
         -- BULK INSERT using vertical tab 0x0b to capture the whole row in raw_line
+        DECLARE @bulk_sql NVARCHAR(MAX) = N'
         BULK INSERT bronze.v_uk_indresp_load
-        FROM 'C:\BrainRot_Data\o_indresp.csv'
+        FROM ''' + REPLACE(@file_path, '''', '''''') + N'''
         WITH (
             FIRSTROW = 1,
-            FIELDTERMINATOR = '0x0b',
-            ROWTERMINATOR = '0x0a',
-            CODEPAGE = '65001',
+            FIELDTERMINATOR = ''0x0b'',
+            ROWTERMINATOR = ''0x0a'',
+            CODEPAGE = ''65001'',
             TABLOCK
-        );
+        );';
+        EXEC sp_executesql @bulk_sql;
 
         SELECT @rows = COUNT_BIG(*) FROM bronze.uk_indresp_raw;
 
