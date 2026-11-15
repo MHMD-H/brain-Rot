@@ -1,25 +1,12 @@
-IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'dm_project_dw')
+-- Run after sql/setup/001_initialize_warehouse.sql in each team member's local database.
+-- Creates tables only; rerunning preserves existing tables and rows.
+
+-- ============================================================================
+-- 1. BATCH / INGESTION LOG TABLE
+-- ============================================================================
+IF OBJECT_ID(N'bronze.load_log', N'U') IS NULL
 BEGIN
-    CREATE DATABASE dm_project_dw;
-END
-GO
-
-USE dm_project_dw;
-GO
-
-IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'bronze')
-    EXEC('CREATE SCHEMA bronze');
-GO
-
-IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'audit')
-    EXEC('CREATE SCHEMA audit');
-GO
-
--- ============================================================================
--- 2. AUDIT / INGESTION LOG TABLE
--- ============================================================================
-DROP TABLE IF EXISTS audit.load_log;
-CREATE TABLE audit.load_log (
+CREATE TABLE bronze.load_log (
     load_id       BIGINT IDENTITY(1,1) PRIMARY KEY,
     batch_id      UNIQUEIDENTIFIER NOT NULL,
     source_name   VARCHAR(100) NOT NULL,
@@ -32,14 +19,16 @@ CREATE TABLE audit.load_log (
     status        VARCHAR(20) NOT NULL,
     message       VARCHAR(2000) NULL
 );
+END;
 GO
 
 -- ============================================================================
--- 3. BRONZE TABLES (Exact Source Structure - All VARCHAR & NULL)
+-- 2. BRONZE TABLES (Exact Source Structure - All VARCHAR & NULL)
 -- ============================================================================
 
--- A) Youths Table (ZA9166_youths_v1-0-0.csv - 170 Columns)
-DROP TABLE IF EXISTS bronze.eb_fl579_youths;
+-- A) Youths Table (ZA9166_youths_v1-0-0.csv - 168 Columns)
+IF OBJECT_ID(N'bronze.eb_fl579_youths', N'U') IS NULL
+BEGIN
 CREATE TABLE bronze.eb_fl579_youths (
     studyno VARCHAR(255) NULL, doi VARCHAR(255) NULL, version VARCHAR(255) NULL, edition VARCHAR(255) NULL,
     survey VARCHAR(255) NULL, uniqid VARCHAR(255) NULL, serialid VARCHAR(255) NULL, demcntry VARCHAR(255) NULL,
@@ -84,10 +73,12 @@ CREATE TABLE bronze.eb_fl579_youths (
     w7 VARCHAR(255) NULL, w9 VARCHAR(255) NULL, w11 VARCHAR(255) NULL, w14 VARCHAR(255) NULL,
     w94 VARCHAR(255) NULL, w102 VARCHAR(255) NULL, w103 VARCHAR(255) NULL, w100 VARCHAR(255) NULL
 );
+END;
 GO
 
--- B) Parents Table (ZA9166_parents_v1-0-0.csv - 170 Columns)
-DROP TABLE IF EXISTS bronze.eb_fl579_parents;
+-- B) Parents Table (ZA9166_parents_v1-0-0.csv - 162 Columns)
+IF OBJECT_ID(N'bronze.eb_fl579_parents', N'U') IS NULL
+BEGIN
 CREATE TABLE bronze.eb_fl579_parents (
     studyno VARCHAR(255) NULL, doi VARCHAR(255) NULL, version VARCHAR(255) NULL, edition VARCHAR(255) NULL,
     survey VARCHAR(255) NULL, uniqid VARCHAR(255) NULL, serialid VARCHAR(255) NULL, demcntry VARCHAR(255) NULL,
@@ -131,62 +122,5 @@ CREATE TABLE bronze.eb_fl579_parents (
     w11 VARCHAR(255) NULL, w14 VARCHAR(255) NULL, w94 VARCHAR(255) NULL, w102 VARCHAR(255) NULL,
     w103 VARCHAR(255) NULL, w100 VARCHAR(255) NULL
 );
-GO
-
--- ============================================================================
--- 4. STORED PROCEDURE FOR REPEATABLE BULK INSERT (Both Youths & Parents)
--- ============================================================================
-CREATE OR ALTER PROCEDURE bronze.load_eb_fl579
-    @youth_file_path  VARCHAR(500),
-    @parent_file_path VARCHAR(500),
-    @youth_checksum   VARCHAR(64) = NULL,
-    @parent_checksum  VARCHAR(64) = NULL
-AS
-BEGIN
-    SET XACT_ABORT ON;
-    DECLARE @batch UNIQUEIDENTIFIER = NEWID();
-    DECLARE @start DATETIME2;
-    DECLARE @rows BIGINT;
-    DECLARE @sql NVARCHAR(MAX);
-
-    -- 1. Load Youths
-    BEGIN TRY
-        SET @start = SYSDATETIME();
-        TRUNCATE TABLE bronze.eb_fl579_youths;
-
-        SET @sql = N'BULK INSERT bronze.eb_fl579_youths FROM ''' + REPLACE(@youth_file_path, '''', '''''') + 
-                   N''' WITH (FIRSTROW = 2, FORMAT = ''CSV'', KEEPNULLS, TABLOCK);';
-        EXEC sp_executesql @sql;
-
-        SELECT @rows = COUNT_BIG(*) FROM bronze.eb_fl579_youths;
-
-        INSERT INTO audit.load_log (batch_id, source_name, target_table, file_name, file_checksum, start_time, end_time, rows_loaded, status, message)
-        VALUES (@batch, 'Eurobarometer_FL579', 'bronze.eb_fl579_youths', @youth_file_path, @youth_checksum, @start, SYSDATETIME(), @rows, 'SUCCESS', 'Full-load Bronze youths');
-    END TRY
-    BEGIN CATCH
-        INSERT INTO audit.load_log (batch_id, source_name, target_table, file_name, file_checksum, start_time, end_time, rows_loaded, status, message)
-        VALUES (@batch, 'Eurobarometer_FL579', 'bronze.eb_fl579_youths', @youth_file_path, @youth_checksum, @start, SYSDATETIME(), NULL, 'FAILED', ERROR_MESSAGE());
-        THROW;
-    END CATCH
-
-    -- 2. Load Parents
-    BEGIN TRY
-        SET @start = SYSDATETIME();
-        TRUNCATE TABLE bronze.eb_fl579_parents;
-
-        SET @sql = N'BULK INSERT bronze.eb_fl579_parents FROM ''' + REPLACE(@parent_file_path, '''', '''''') + 
-                   N''' WITH (FIRSTROW = 2, FORMAT = ''CSV'', KEEPNULLS, TABLOCK);';
-        EXEC sp_executesql @sql;
-
-        SELECT @rows = COUNT_BIG(*) FROM bronze.eb_fl579_parents;
-
-        INSERT INTO audit.load_log (batch_id, source_name, target_table, file_name, file_checksum, start_time, end_time, rows_loaded, status, message)
-        VALUES (@batch, 'Eurobarometer_FL579', 'bronze.eb_fl579_parents', @parent_file_path, @parent_checksum, @start, SYSDATETIME(), @rows, 'SUCCESS', 'Full-load Bronze parents');
-    END TRY
-    BEGIN CATCH
-        INSERT INTO audit.load_log (batch_id, source_name, target_table, file_name, file_checksum, start_time, end_time, rows_loaded, status, message)
-        VALUES (@batch, 'Eurobarometer_FL579', 'bronze.eb_fl579_parents', @parent_file_path, @parent_checksum, @start, SYSDATETIME(), NULL, 'FAILED', ERROR_MESSAGE());
-        THROW;
-    END CATCH
 END;
 GO
