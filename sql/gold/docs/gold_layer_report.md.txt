@@ -1,0 +1,44 @@
+# Gold Layer Architecture & Quality Report (v3)
+**Project:** Brain Rot Data Warehouse  
+**Dataset:** Flash Eurobarometer 579 (Youths & Parents)  
+**Phase:** 3 - Gold Layer Standardization  
+
+---
+
+## 1. Executive Summary
+The Gold layer represents the final dimensional modeling (Star Schema) phase of the Medallion Architecture. In version 3 (v3), all legacy artifacts and scope inconsistencies (such as UKHLS objects) were completely purged. The schema now strictly focuses on the **Flash Eurobarometer 579** dataset, isolating responses into distinct, high-performance Star Schemas for **Youths** and **Parents**.
+
+---
+
+## 2. Star Schema Architecture
+
+To optimize analytical queries and reporting, the Silver layer data was structured into explicit Dimension and Fact tables connected via Surrogate Keys (`participant_key`) and enforced Foreign Key constraints.
+
+### A. Eurobarometer Youths Star Schema
+* **Dimension Table (`gold.dim_eb_youths_participants`):**
+  * Stores unique demographic and profile attributes per participant (`participant_id`, `iso_country_code`, `country_label`, `interview_language`).
+  * Enforced with a Primary Key and Unique Constraint (`UK_gold_eb_youths_pid`).
+* **Fact Table (`gold.fact_eb_youths_survey`):**
+  * Contains survey measurements, indicators, and statistical weighting factors (`weight_w1`, `weight_w87`, `weight_w5`, `weight_w6`).
+  * Linked to the Dimension via a strict `INNER JOIN` on `participant_key` with a Foreign Key constraint (`FK_fact_eb_youths_participant`).
+
+### B. Eurobarometer Parents Star Schema
+* **Dimension Table (`gold.dim_eb_parents_participants`):**
+  * Captures unique parent participant profiles and metadata (`participant_id`, `iso_country_code`, `country_label`, `interview_language`).
+* **Fact Table (`gold.fact_eb_parents_survey`):**
+  * Stores parent survey metrics and longitudinal/sample weights (`weight_w1`, `weight_w87`, `weight_w5`, `weight_w6`).
+  * Maintained with referential integrity linked directly to the parent dimension.
+
+---
+
+## 3. ETL Pipeline & Data Flow (`02_load_gold_from_silver.sql`)
+* **Atomic Full Refresh:** The ETL process clears existing fact and dimension records within a transactional scope (`XACT_ABORT ON`) to prevent partial loads.
+* **Surrogate Key Resolution:** Dimensions are populated using `DISTINCT` records from Silver tables, and Fact tables leverage an `INNER JOIN` to map natural IDs (`participant_id`) to auto-incremented surrogate keys (`participant_key`).
+
+---
+
+## 4. Quality Assurance & Reconciliation (`03_gold_quality_checks.sql`)
+The Gold layer was rigorously validated against the Silver layer using automated test suites:
+1. **Surrogate Key Uniqueness:** Verified 0 duplicate keys across all dimensions.
+2. **Referential Integrity:** Confirmed 0 orphan records in both Fact tables (`LEFT JOIN` check yielded 0 rows).
+3. **Row Count Reconciliation:** Validated that Gold Fact table row counts precisely match the cleaned Silver source tables, achieving a status of **`PASS`** for both Youth and Parent samples.
