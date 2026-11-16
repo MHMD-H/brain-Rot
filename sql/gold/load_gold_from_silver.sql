@@ -1,0 +1,95 @@
+
+
+USE dm_project_dw;
+GO
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. Clear existing Gold data (Repeatable Load - Facts first, then Dimensions)
+    DELETE FROM gold.fact_ukhls_wave15;
+    DELETE FROM gold.dim_ukhls_participants;
+
+    DELETE FROM gold.fact_eb_youths_survey;
+    DELETE FROM gold.dim_eb_youths_participants;
+
+    -- ------------------------------------------------------------------------
+    -- 2. Load UKHLS Gold Star Schema
+    -- ------------------------------------------------------------------------
+    INSERT INTO gold.dim_ukhls_participants (
+        pidp, sex_label, age_group_13, urban_rural, government_office_region
+    )
+    SELECT DISTINCT
+        pidp,
+        sex_label,
+        age_group_13,
+        urban_rural,
+        government_office_region
+    FROM silver.ukhls_person_wave
+    WHERE wave_number = 15;
+
+    INSERT INTO gold.fact_ukhls_wave15 (
+        participant_key, pidp, wave_number, age_dv, general_health,
+        sf12_physical_component, sf12_mental_component,
+        ghq_score_likert, ghq_score_caseness,
+        loneliness, social_isolation, life_sat_overall,
+        net_use, weight_indscus_lw
+    )
+    SELECT
+        d.participant_key,
+        s.pidp,
+        s.wave_number,
+        s.age_dv,
+        s.general_health,
+        s.sf12_physical_component,
+        s.sf12_mental_component,
+        s.ghq_score_likert,
+        s.ghq_score_caseness,
+        s.loneliness,
+        s.social_isolation,
+        s.life_sat_overall,
+        s.net_use,
+        s.weight_indscus_lw
+    FROM silver.ukhls_person_wave s
+    INNER JOIN gold.dim_ukhls_participants d
+        ON s.pidp = d.pidp
+    WHERE s.wave_number = 15;
+
+    -- ------------------------------------------------------------------------
+    -- 3. Load Eurobarometer FL579 Gold Star Schema (Youths)
+    -- ------------------------------------------------------------------------
+    INSERT INTO gold.dim_eb_youths_participants (
+        participant_id, iso_country_code, country_label, interview_language
+    )
+    SELECT DISTINCT
+        participant_id,
+        iso_country_code,
+        country_label,
+        interview_language
+    FROM silver.eb_fl579_youths;
+
+    INSERT INTO gold.fact_eb_youths_survey (
+        participant_key, participant_id, weight_w1, weight_w87
+    )
+    SELECT
+        d.participant_key,
+        s.participant_id,
+        s.weight_w1,
+        s.weight_w87
+    FROM silver.eb_fl579_youths s
+    INNER JOIN gold.dim_eb_youths_participants d
+        ON s.participant_id = d.participant_id;
+
+    COMMIT TRANSACTION;
+    PRINT 'Gold Layer loaded successfully from Silver Layer!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+    PRINT 'Error loading Gold Layer: ' + ERROR_MESSAGE();
+    THROW;
+END CATCH;
+GO
