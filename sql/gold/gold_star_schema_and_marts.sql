@@ -1,4 +1,8 @@
-
+-- ============================================================================
+-- Script: 01_gold_star_schema_and_marts.sql
+-- Project: Brain Rot Data Warehouse
+-- Phase: 3 - Gold Layer (Full Star Schema with PKs, FKs & Dimensions)
+-- ============================================================================
 
 USE dm_project_dw;
 GO
@@ -7,11 +11,11 @@ GO
 IF SCHEMA_ID(N'gold') IS NULL EXEC(N'CREATE SCHEMA gold');
 GO
 
--- ----------------------------------------------------------------------------
--- 1. UKHLS Gold Star Schema
--- ----------------------------------------------------------------------------
+-- ============================================================================
+-- 1. UKHLS WAVE 15 STAR SCHEMA
+-- ============================================================================
 
--- Dimension: Demographics & Profile (UKHLS)
+-- Dimension: Participants Demographic Profile
 IF OBJECT_ID(N'gold.dim_ukhls_participants', N'U') IS NULL
 CREATE TABLE gold.dim_ukhls_participants (
     participant_key BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -24,7 +28,7 @@ CREATE TABLE gold.dim_ukhls_participants (
 );
 GO
 
--- Fact Table: Wave 15 Health, Loneliness & Social Media Observations (UKHLS)
+-- Fact Table: Wave 15 Observations & Health/Screen Metrics
 IF OBJECT_ID(N'gold.fact_ukhls_wave15', N'U') IS NULL
 CREATE TABLE gold.fact_ukhls_wave15 (
     fact_id BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -42,14 +46,16 @@ CREATE TABLE gold.fact_ukhls_wave15 (
     life_sat_overall INT,
     net_use INT,
     weight_indscus_lw FLOAT,
-    CONSTRAINT FK_fact_ukhls_participant FOREIGN KEY (participant_key) REFERENCES gold.dim_ukhls_participants(participant_key)
+    CONSTRAINT FK_fact_ukhls_participant FOREIGN KEY (participant_key) 
+        REFERENCES gold.dim_ukhls_participants(participant_key)
 );
 GO
 
--- ----------------------------------------------------------------------------
--- 2. Eurobarometer FL579 Gold Star Schema (Youths Sample)
--- ----------------------------------------------------------------------------
+-- ============================================================================
+-- 2. EUROBAROMETER FL579 YOUTHS STAR SCHEMA
+-- ============================================================================
 
+-- Dimension: Youth Participant Profile & Attributes
 IF OBJECT_ID(N'gold.dim_eb_youths_participants', N'U') IS NULL
 CREATE TABLE gold.dim_eb_youths_participants (
     participant_key BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -61,6 +67,7 @@ CREATE TABLE gold.dim_eb_youths_participants (
 );
 GO
 
+-- Fact Table: Youth Survey Responses & Weights
 IF OBJECT_ID(N'gold.fact_eb_youths_survey', N'U') IS NULL
 CREATE TABLE gold.fact_eb_youths_survey (
     fact_id BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -68,35 +75,39 @@ CREATE TABLE gold.fact_eb_youths_survey (
     participant_id NVARCHAR(255) NOT NULL,
     weight_w1 DECIMAL(20,16),
     weight_w87 DECIMAL(20,16),
-    CONSTRAINT FK_fact_eb_youths FOREIGN KEY (participant_key) REFERENCES gold.dim_eb_youths_participants(participant_key)
+    CONSTRAINT FK_fact_eb_youths_participant FOREIGN KEY (participant_key) 
+        REFERENCES gold.dim_eb_youths_participants(participant_key)
 );
 GO
 
--- ----------------------------------------------------------------------------
--- 3. Aggregated Cross-Study Comparison View (Per proposal requirements)
--- ----------------------------------------------------------------------------
-CREATE OR ALTER VIEW gold.vw_cross_study_summary AS
-SELECT 
-    'UKHLS Wave 15' AS study_name,
-    CAST(sex_label AS VARCHAR(50)) AS demographic_group,
-    COUNT(p.pidp) AS total_participants,
-    AVG(CAST(f.loneliness AS FLOAT)) AS avg_loneliness_score,
-    AVG(CAST(f.net_use AS FLOAT)) AS avg_net_use_score
-FROM gold.fact_ukhls_wave15 f
-JOIN gold.dim_ukhls_participants p ON f.participant_key = p.participant_key
-GROUP BY sex_label
+-- ============================================================================
+-- 3. EUROBAROMETER FL579 PARENTS STAR SCHEMA
+-- ============================================================================
 
-UNION ALL
-
-SELECT 
-    'Eurobarometer FL579 Youths' AS study_name,
-    CAST(country_label AS VARCHAR(50)) AS demographic_group,
-    COUNT(participant_id) AS total_participants,
-    NULL AS avg_loneliness_score,
-    NULL AS avg_net_use_score
-FROM gold.dim_eb_youths_participants
-GROUP BY country_label;
+-- Dimension: Parent Participant Profile
+IF OBJECT_ID(N'gold.dim_eb_parents_participants', N'U') IS NULL
+CREATE TABLE gold.dim_eb_parents_participants (
+    participant_key BIGINT IDENTITY(1,1) PRIMARY KEY,
+    participant_id NVARCHAR(255) NOT NULL,
+    iso_country_code NVARCHAR(255),
+    country_label NVARCHAR(255),
+    interview_language NVARCHAR(255),
+    CONSTRAINT UK_gold_eb_parents_pid UNIQUE (participant_id)
+);
 GO
 
-PRINT 'Gold Layer Star Schema and Analytical Views created successfully!';
+-- Fact Table: Parent Survey Responses & Weights
+IF OBJECT_ID(N'gold.fact_eb_parents_survey', N'U') IS NULL
+CREATE TABLE gold.fact_eb_parents_survey (
+    fact_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    participant_key BIGINT NOT NULL,
+    participant_id NVARCHAR(255) NOT NULL,
+    weight_w1 DECIMAL(20,16),
+    weight_w87 DECIMAL(20,16),
+    CONSTRAINT FK_fact_eb_parents_participant FOREIGN KEY (participant_key) 
+        REFERENCES gold.dim_eb_parents_participants(participant_key)
+);
+GO
+
+PRINT 'Full Gold Star Schema with Dimensions, Facts, PKs and FKs created successfully!';
 GO
