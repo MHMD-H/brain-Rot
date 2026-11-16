@@ -1,0 +1,93 @@
+﻿<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram id="nature_data_flow" name="End-to-End Data Flow">
+    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="src_q" value="Source CSV: q.csv (60 rows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="src_acc" value="Source CSV: acc.csv (240 rows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="src_ddm" value="Source CSV: ddm.csv (240 rows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="src_rt" value="Source CSV: rt.csv (21,480 rows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="src_m" value="Source CSV: mendeley_data.csv.csv (321 rows)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_q" value="bronze.nature_q_raw (60)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="300" y="80" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_acc" value="bronze.nature_acc_raw (240)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="300" y="170" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_ddm" value="bronze.nature_ddm_raw (240)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="300" y="260" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_rt" value="bronze.nature_rt_raw (21,480)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="300" y="360" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="brz_m" value="bronze.nature_mendeley_raw (321)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="300" y="500" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_q" value="silver.nature_participant_questionnaire (60)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="590" y="80" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_task" value="silver.nature_task_results (240)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="590" y="210" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_rt" value="silver.nature_trial_records (21,479)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="590" y="360" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_m" value="silver.nature_mendeley_survey (306)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="590" y="500" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="slv_rej" value="silver.nature_rejected_rows (16 quarantined: 1 dup + 15 domain)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="590" y="610" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_dim_p" value="gold.dim_nature_participant (60)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="940" y="60" width="270" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_dim_t" value="gold.dim_nature_task_phase (6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="940" y="140" width="270" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_fact_t" value="gold.fact_nature_task_performance (240)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="940" y="230" width="270" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_dim_m" value="gold.dim_nature_mendeley_respondent (306)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="940" y="450" width="270" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_fact_m" value="gold.fact_nature_mendeley_cognition (306)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="940" y="530" width="270" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="gld_marts" value="gold.mart_nature_interruption_impact (8) &amp; gold.mart_nature_cohort_comparison_summary (6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="940" y="330" width="270" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="src_q" target="brz_q"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="src_acc" target="brz_acc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="src_ddm" target="brz_ddm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="src_rt" target="brz_rt"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="src_m" target="brz_m"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="brz_q" target="slv_q"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="brz_acc" target="slv_task"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="brz_ddm" target="slv_task"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f9" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="brz_rt" target="slv_rt"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="brz_m" target="slv_m"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f11" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="brz_rt" target="slv_rej"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f12" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="brz_m" target="slv_rej"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f13" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_q" target="gld_dim_p"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f14" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_task" target="gld_fact_t"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f15" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_rt" target="gld_fact_t"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f16" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_rt" target="gld_dim_t"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f17" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_m" target="gld_dim_m"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f18" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="slv_m" target="gld_fact_m"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f19" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="gld_fact_t" target="gld_marts"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f20" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="gld_fact_m" target="gld_marts"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
