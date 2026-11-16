@@ -1,0 +1,49 @@
+﻿<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram id="nature_star_schema" name="Gold Star Schema">
+    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dim_part" value="&lt;b&gt;gold.dim_nature_participant&lt;/b&gt;&lt;hr&gt;PK: participant_sk (INT)&lt;br&gt;NK: folder_id (INT)&lt;br&gt;interrupt_group&lt;br&gt;suq_score / suq_usage_tier&lt;br&gt;bsmars_score / bsmars_risk_tier&lt;br&gt;meta_total_score (Derived)&lt;br&gt;completion_status (1 vs 2 tasks)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="60" y="80" width="260" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_phase" value="&lt;b&gt;gold.dim_nature_task_phase&lt;/b&gt;&lt;hr&gt;PK: task_phase_sk (INT)&lt;br&gt;NK: task_code (LD / PM)&lt;br&gt;task_name&lt;br&gt;NK: measure_phase (train/pre/post)&lt;br&gt;phase_order&lt;br&gt;is_evaluated_ddm_phase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_task" value="&lt;b&gt;gold.fact_nature_task_performance (FACT)&lt;/b&gt;&lt;hr&gt;PK: task_perf_fact_id (BIGINT)&lt;br&gt;FK1: participant_sk (INT)&lt;br&gt;FK2: task_phase_sk (INT)&lt;br&gt;accuracy / error_rate&lt;br&gt;drift_rate / decision_bound&lt;br&gt; diffusion_noise / non_decision_time_sec&lt;br&gt;caution_efficiency_ratio (Derived)&lt;br&gt;total_trials_count / timeout_trials_count&lt;br&gt;mean_rt_milliseconds / sd_rt_seconds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="430" y="160" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="dim_mend" value="&lt;b&gt;gold.dim_nature_mendeley_respondent&lt;/b&gt;&lt;hr&gt;PK: respondent_sk (INT)&lt;br&gt;NK: participant_id (VARCHAR)&lt;br&gt;id_format_type&lt;br&gt;age_years / age_group&lt;br&gt;gender_code / gender_label&lt;br&gt;mmi_tier (Low/Moderate/High)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="60" y="560" width="260" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="fact_mend" value="&lt;b&gt;gold.fact_nature_mendeley_cognition (FACT)&lt;/b&gt;&lt;hr&gt;PK: mendeley_fact_id (BIGINT)&lt;br&gt;FK: respondent_sk (INT)&lt;br&gt;social_media_hours / tv_hours&lt;br&gt;video_games_hours / total_daily_media_hours&lt;br&gt;mmi_score / dass_score&lt;br&gt;crt_intuitive_errors / crt_reflective_score&lt;br&gt;rspan_score / n_tlx_av_score / motivation_score" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="430" y="545" width="300" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="mart_imp" value="&lt;b&gt;gold.mart_nature_interruption_impact (MART)&lt;/b&gt;&lt;hr&gt;Grain: interrupt_group x task_code (8 rows)&lt;br&gt;avg_pre_accuracy / avg_post_accuracy / avg_accuracy_delta&lt;br&gt;avg_pre_drift_rate / avg_post_drift_rate / avg_drift_rate_delta&lt;br&gt;avg_pre_rt_ms / avg_post_rt_ms / avg_rt_delta_ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="840" y="180" width="340" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="mart_comp" value="&lt;b&gt;gold.mart_nature_cohort_comparison_summary (MART)&lt;/b&gt;&lt;hr&gt;Aggregated Cross-Study Comparison (6 rows)&lt;br&gt;study_cohort_name x sub_group_label&lt;br&gt;avg_primary_media_score / avg_secondary_media_score&lt;br&gt;avg_cognitive_performance / avg_workload_or_caution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="840" y="420" width="340" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="1 : N (participant_sk)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="1" source="dim_part" target="fact_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="1 : N (task_phase_sk)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="1" source="dim_phase" target="fact_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="1 : 1 (respondent_sk)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;" edge="1" parent="1" source="dim_mend" target="fact_mend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="Aggregates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeWidth=2;" edge="1" parent="1" source="fact_task" target="mart_imp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Aggregated Cohort Summary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeWidth=2;" edge="1" parent="1" source="fact_task" target="mart_comp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="Aggregated Cohort Summary" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeWidth=2;" edge="1" parent="1" source="fact_mend" target="mart_comp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
