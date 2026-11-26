@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\001_create_nature_silver_tables.sql
    ========================================================================= */
-USE [brain rot];
+USE [db_nuture];
 GO
 
 IF SCHEMA_ID(N'silver') IS NULL

@@ -1,4 +1,4 @@
-USE [brain rot];
+USE [db_nuture];
 GO
 
 CREATE OR ALTER PROCEDURE gold.validate_nature_gold

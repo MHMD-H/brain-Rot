@@ -1,4 +1,4 @@
-USE [brain rot];
+USE [db_nuture];
 GO
 
 IF SCHEMA_ID(N'gold') IS NULL

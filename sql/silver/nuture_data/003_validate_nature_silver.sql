@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\003_validate_nature_silver.sql
    ========================================================================= */
-USE [brain rot];
+USE [db_nuture];
 GO
 
 CREATE OR ALTER PROCEDURE silver.validate_nature_silver

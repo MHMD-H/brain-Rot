@@ -1,5 +1,9 @@
 # Source Contract: UKHLS Wave 15 Individual Response (o_indresp.csv)
 
+## Bronze lineage addendum (21 November 2026)
+
+`o_indresp.csv` is preserved as raw lines in `bronze.uk_indresp_raw`; `bronze.source_files.source_file_id` and `bronze.ingestion_log.batch_id` identify the registered file and load. Its two header lines supply original column names. `pidp` identifies a person within UKHLS and Wave 15 is `wave_number = 15` downstream; neither key links to another study. The catalog below supplies the file version, grain, missing codes, and weight fields. The recorded 14,868 data rows are a prior file inspection, not a fresh database count.
+
 ## 1. Source, License, Version, Format, and Codebook
 - **Source**: Understanding Society: The UK Household Longitudinal Study (UKHLS) - University of Essex / UK Data Service (Study SN 6614).
 - **File Name**: o_indresp.csv

@@ -1,12 +1,14 @@
-USE [brain rot];
+USE [db_nuture];
 
 GO
 
 CREATE OR ALTER PROCEDURE bronze.load_nature_bronze
-@base_path NVARCHAR(1000) = N'C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\data'
+@base_path NVARCHAR(1000) = NULL
 AS
 BEGIN
 SET NOCOUNT ON;
+IF NULLIF(@base_path, N'') IS NULL
+    THROW 50001, 'Pass a SQL Server accessible @base_path for the five source CSV files.', 1;
 
 IF RIGHT(@base_path, 1) <> CHAR(92)
 SET @base_path = CONCAT(@base_path, CHAR(92));
@@ -117,11 +119,8 @@ END;
 
 GO
 
-DELETE FROM bronze.ingestion_log WHERE source_name = N'Nature_Cognitive';
-
-EXEC bronze.load_nature_bronze;
-
-EXEC bronze.load_nature_bronze;
+EXEC bronze.load_nature_bronze
+    @base_path = N'C:\Users\moham_f78sqay\Desktop\converted\nuture_data';
 
 GO
 

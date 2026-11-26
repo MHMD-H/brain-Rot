@@ -3,6 +3,10 @@
 ## 1. Source Overview, License, Version & Format
 - **Source Name:** `Nature_Cognitive` (Experimental Smartphone Interruption & Cognitive / Media Multitasking Study)
 - **Primary Publication / DOI:** Nature Scientific Reports (`https://doi.org/10.1038/s41598-025-92108-x`) & companion Mendeley cognitive/media survey dataset
+
+## Bronze lineage addendum (21 November 2026)
+
+The file-to-table mapping, original columns, row grains, versions, and checksums below form the Bronze catalog. `bronze.source_files.source_file_id` registers each file and `bronze.ingestion_log.batch_id` records each load. The experiment's `folder_id` keys only `q/acc/ddm/rt`; `ID` keys the independent Mendeley survey. No age is documented for the experiment, and no cross-cohort person key exists. Prior load counts are in `nature_bronze_validation_report.md`; they were not rerun here.
 - **License:** CC BY 4.0 (Creative Commons Attribution 4.0 International)
 - **File Version:** `v1.0`
 - **File Format & Encoding:** Comma-separated values (`.csv`), UTF-8 (`CODEPAGE = 65001`); `mendeley_data.csv.csv` uses `CRLF` (`0x0d0a`), while `q.csv`, `acc.csv`, `ddm.csv`, and `rt.csv` use `LF` (`0x0a`).

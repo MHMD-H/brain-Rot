@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\002_transform_nature_silver.sql
    ========================================================================= */
-USE [brain rot];
+USE [db_nuture];
 GO
 
 CREATE OR ALTER PROCEDURE silver.transform_nature_silver

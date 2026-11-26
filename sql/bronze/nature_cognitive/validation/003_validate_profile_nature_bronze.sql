@@ -1,4 +1,4 @@
-USE [brain rot];
+USE [db_nuture];
 GO
 
 -- 1. Profile Blanks & Distinct Values Across Nature Cognitive Columns

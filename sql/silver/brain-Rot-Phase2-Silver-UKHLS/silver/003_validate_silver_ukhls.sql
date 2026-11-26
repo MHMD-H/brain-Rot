@@ -13,7 +13,7 @@
 --   5. Survey Weight Validity (Positive weights, null checks)
 -- ============================================================================
 
-USE BrainRot_DWH;
+USE [db_uhkl];
 GO
 
 SET NOCOUNT ON;

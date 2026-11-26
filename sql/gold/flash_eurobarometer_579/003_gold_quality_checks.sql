@@ -1,11 +1,11 @@
 
 
-USE dm_project_dw;
+USE db_fl579;
 GO
 
 -- ------------------------------------------------------------------------------
 -- Check 1: Uniqueness of Surrogate Keys in Dimensions (Expectation: 0 rows)
--- ------------------------------------------------------------------------------
+-- ---------------------------------- --------------------------------------------
 SELECT participant_key, COUNT(*) AS duplicate_count
 FROM gold.dim_eb_youths_participants
 GROUP BY participant_key

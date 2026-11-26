@@ -1,6 +1,6 @@
 
 
-USE dm_project_dw;
+USE db_fl579;
 GO
 
 -- Create Gold schema if not exists
@@ -70,4 +70,11 @@ CREATE TABLE gold.fact_eb_parents_survey (
 GO
 
 PRINT 'Flash Eurobarometer 579 Gold Star Schema created successfully with PKs and FKs!';
+GO
+
+-- The source response is the declared fact grain. Reject accidental duplicates.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'gold.fact_eb_youths_survey') AND name=N'UX_gold_eb_youth_response')
+    CREATE UNIQUE INDEX UX_gold_eb_youth_response ON gold.fact_eb_youths_survey(participant_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'gold.fact_eb_parents_survey') AND name=N'UX_gold_eb_parent_response')
+    CREATE UNIQUE INDEX UX_gold_eb_parent_response ON gold.fact_eb_parents_survey(participant_id);
 GO

@@ -1,6 +1,6 @@
 ﻿# Data Catalog — Nature Cognitive Dataset (Gold Layer)
 
-Overview of all Gold Layer business objects (Dimensions, Facts, and Aggregated Marts) in database [brain rot].
+Overview of the separate Mendeley survey and experimental Gold objects (dimensions, facts, and aggregate marts) in database `db_nuture`. Historical counts below require fresh database validation.
 
 ---
 
@@ -117,5 +117,6 @@ Overview of all Gold Layer business objects (Dimensions, Facts, and Aggregated M
 ---
 
 ## 6. gold.mart_nature_interruption_impact & gold.mart_nature_cohort_comparison_summary
-- **gold.mart_nature_interruption_impact (8 rows):** Aggregated pre-vs-post accuracy, drift rate, and reaction time deltas by `interrupt_group` (`twitter`, `podcast`, `rest`, `no`) and `task_code` (`LD`, `PM`).
-- **gold.mart_nature_cohort_comparison_summary (6 rows):** Cross-study comparison at the aggregated-results level across usage tiers (`Low`/`Moderate`/`High` SUQ vs `Low`/`Moderate`/`High` MMI).
+- **Supporting Mendeley memory/task mart:** `gold.v_nature_mendeley_memory_task_mart`, one validated age-18 survey response per `participant_id`. Business question: how are reported daily social-media hours associated with Reading Span working memory, CRT cognitive reflection, and perceived NASA-TLX task workload? Motivation and MMI provide context. Source key: `participant_id`; Gold surrogate keys: `respondent_sk`, `mendeley_fact_id`. Lineage: `mendeley_data.csv.csv` → `bronze.nature_mendeley_raw` → `silver.nature_mendeley_survey` → Gold Mendeley dimension/fact → view. `social_media_hours` maps to `Social media`, `rspan_score` to `RSPAN`, `crt_reflective_score` to `3 - CRT_Intuitive`, `n_tlx_av_score` to `N_TLX_Av`, `motivation_score` to `Motivation`, and `mmi_score` to `MMI`. The local file check expects 47 valid age-18 rows; live SQL count is pending. No task-completion measure or causal estimate is available. Validation: compare `COUNT_BIG(*)` and `COUNT_BIG(DISTINCT source_person_id)` from the view with `gold.v_nature_mendeley_age_18`, then check age and Silver measure domains.
+- **gold.mart_nature_interruption_impact (8 rows):** Aggregated pre-vs-post accuracy, drift rate, and reaction time deltas by `interrupt_group` (`rest`, `tiktok`, `youtube`, `twitter` in the local `q.csv`) and `task_code` (`LD`, `PM`). Group means are descriptive; `gold.v_nature_interruption_paired` and `gold.v_nature_interruption_paired_summary` expose participant-level paired deltas and then average across participants.
+- **gold.mart_nature_cohort_comparison_summary (6 rows):** Source-labeled aggregate rows for the experiment's SUQ tiers and the independent Mendeley survey's MMI tiers. Metric-name columns identify *different* instruments; numeric scores across these rows must not be pooled or compared as one scale. This is supporting descriptive output, not one of the four business marts.

@@ -655,6 +655,26 @@ BEGIN TRY
  (N'parents',N'response_d6e',N'd6e',N'D6e - Would you say you are without a professional activity?',N'{"1": "Looking after the home", "2": "A student (full-time)", "3": "Retired", "4": "Seeking a job", "5": "Other", "999": "Refusal", ".a": "Inap. (not 4 in d6a)"}',N'sql/bronze/flash_eurobarometer_579/columns.csv (parents:d6e); official questionnaire pending',N'confirmed by embedded variable label'),
  (N'parents',N'response_d8',N'd8',N'HOUSEHOLD SIZE - AGED 15+',N'{"1": "1", "99": "99", "998": "DK", "999": "Refusal"}',N'sql/bronze/flash_eurobarometer_579/columns.csv (parents:d8); official questionnaire pending',N'confirmed by embedded variable label'),
  (N'parents',N'response_d9',N'd9',N'HOUSEHOLD SIZE - AGED <15',N'{"1": "1", "62": "62", "998": "DK", "999": "Refusal"}',N'sql/bronze/flash_eurobarometer_579/columns.csv (parents:d9); official questionnaire pending',N'confirmed by embedded variable label');
+ -- Partial stems are provenance in columns.csv, not verified full questions.
+ -- Never expose one as a complete reporting question.
+ UPDATE silver.eb_fl579_question_metadata
+ SET question_text = NULL,
+     verification_status = N'unverified: full item wording or battery linkage requires codebook'
+ WHERE verification_status LIKE N'partial%';
+ -- Volume B Q3b/Q7 and parent Q6 headings are single questions. The Q3b
+ -- component labels and q3_2_r band independently confirm social-media use.
+ UPDATE silver.eb_fl579_question_metadata
+ SET question_text=N'Q3b. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Using social media',
+     verification_status=N'verified: youth Volume B Q3b plus q3_2 component/band labels'
+ WHERE sample=N'youths' AND source_column IN (N'q3_2_hr',N'q3_2_min',N'q3_2_r');
+ UPDATE silver.eb_fl579_question_metadata
+ SET question_text=N'Q7. Overall, would you say social media have a positive or negative impact on your mental wellbeing (for example your mood, stress levels or how you feel about yourself)?',
+     verification_status=N'verified: youth Volume B Q7 and source stem'
+ WHERE sample=N'youths' AND source_column=N'q7';
+ UPDATE silver.eb_fl579_question_metadata
+ SET question_text=N'Q6. Overall, would you say social media have a positive or negative impact on your child''s mental wellbeing (for example their mood, stress levels or self-esteem)?',
+     verification_status=N'verified: parent Volume B Q6 and source stem'
+ WHERE sample=N'parents' AND source_column=N'q6';
  -- Publish both samples and their audit records together.
  COMMIT TRANSACTION;
  SELECT @batch AS successful_batch_id;

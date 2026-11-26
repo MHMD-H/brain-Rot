@@ -1,5 +1,9 @@
 # Flash Eurobarometer 579: source inspection
 
+## Bronze catalog and lineage addendum (21 November 2026)
+
+The two CSV exports feed `bronze.eb_fl579_youths` and `bronze.eb_fl579_parents` separately through `load_eb_fl579.sql`; `bronze.load_log.batch_id` records each load. The source-local `uniqid` is the response key; `serialid` is not a cross-sample link. Each file has one response per row. `columns.csv` is the authoritative per-column catalog for original names, embedded labels, answer codes, documented missing codes, and weight scope. The CSV carries readable Stata value labels while the `.dta` holds codes; Silver retains the CSV labels. Parent `sd2` is reported child age, whereas `d1` is parent age. The official questionnaire is still needed for all `partial` rows in `columns.csv`; no battery suffix is interpreted as an item label.
+
 Inspected 15 November 2026. The source inspection below records documentation gaps. Separate table, load, and validation scripts were subsequently requested for local use.
 
 ## Source and files

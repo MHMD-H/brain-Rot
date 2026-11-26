@@ -9,7 +9,7 @@
 --   3. gold.v_loneliness_demographic_summary (Population-weighted research summary)
 -- ============================================================================
 
-USE BrainRot_DWH;
+USE [db_uhkl];
 GO
 
 SET NOCOUNT ON;
