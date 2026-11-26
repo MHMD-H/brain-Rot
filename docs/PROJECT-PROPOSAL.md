@@ -1,5 +1,22 @@
 # Project Master Proposal
 
+> **Implementation reconciliation — 25 November 2026.** Sections below preserve the
+> 13 November planning proposal for history; its proposed Nature study, UKHLS
+> Waves 13–14, table names, and three-mart expectation do **not** describe the
+> current warehouse. The implemented sources are independent FL579 youth and
+> parent ZA9166 v1.0.0 surveys; UKHLS **Wave 15** (`o_indresp.csv`);
+> a **321-row Mendeley survey** (`mendeley_data.csv.csv`, 306 valid under current
+> Silver rules); and a separate **60-participant experiment** (`q.csv`,
+> `acc.csv`, `ddm.csv`, `rt.csv`) whose ages are undocumented. Do not attribute
+> the Mendeley or experiment files to the proposed 2026 Chinese-adult cognitive
+> control dataset without a verified source crosswalk. The experiment and
+> Mendeley respondents have no shared IDs. UKHLS Wave 15 alone cannot yield a
+> longitudinal trend; `o_netuse` does not measure social-media hours. The
+> implemented Gold products are youth, parent, UKHLS, Mendeley, experiment,
+> and a source-aware cross-study **age count** summary. SQL deployment and
+> live validation are pending. For operational source and metric definitions
+> use `docs/AGE_COHORT_INTEGRATION_CATALOG.md` and the source contracts.
+
 ## Digital Consumption, Cognitive Performance, and Social Isolation: A Multi-Source Data Warehouse and Data Mining Framework
 
 **Project Type:** Data Warehouse & Data Mining  

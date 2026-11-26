@@ -1,17 +1,19 @@
 -- ============================================================================
 -- Bronze Loading Script: UKHLS Wave 15 (Single-Column Raw Text Pattern)
--- Target Database: BrainRot_DWH
--- Source File: C:\BrainRot_Data\o_indresp.csv (Public directory accessible by SQL Server)
+-- Target Database: db_uhkl
+-- Source File: pass @file_path pointing to an SQL Server-accessible o_indresp.csv
 -- ============================================================================
 
-USE BrainRot_DWH;
+USE [db_uhkl] ;
 GO
 
 CREATE OR ALTER PROCEDURE bronze.load_uk_indresp
-    @file_path NVARCHAR(500) = N'C:\BrainRot_Data\o_indresp.csv'
+    @file_path NVARCHAR(500) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF NULLIF(@file_path, N'') IS NULL
+        THROW 50001, 'Pass a SQL Server accessible @file_path for o_indresp.csv.', 1;
     DECLARE @start DATETIME2 = SYSDATETIME();
     DECLARE @rows BIGINT;
     DECLARE @batch_id UNIQUEIDENTIFIER = NEWID();

@@ -1,0 +1,81 @@
+# Task Plan: Questions, Age Cohorts, Mapping, Integration, and Gold
+
+**Status (25 November 2026):** Checked implementation items denote code or documentation present, not successful SQL Server execution. Localhost SQL Server was unreachable by `sqlcmd`; live cohort, fact, foreign-key and integration reconciliation remain unexecuted. Exact FL579 battery-item mappings require the official questionnaire/codebook. The pre-existing Bronze SQL changes were retained, and the minimum database/path targeting fixes are described in `docs/AGE_COHORT_INTEGRATION_CATALOG.md`. Mining is blocked pending live validation and item verification.
+
+## Scope and sources
+
+- Main research question: How is social media and digital content use associated with well-being indicators among adolescents aged 16–18, and what do parent reports and cognitive performance data add? Use **association**, not causation, when interpreting survey results.
+- [Google Drive data folder shared by the team](https://drive.google.com/drive/folders/1pb1aqN-6lljDyb83HqeU40SP1QP9zGX6?usp=sharing). Check access and inventory its contents before implementation. Do not assume this folder contains every project source; record missing or inaccessible files.
+- Sources: Eurobarometer FL579 (independent youth and parent samples), UKHLS, Mendeley, and the experimental `q.csv`, `acc.csv`, `ddm.csv`, and `rt.csv` files.
+- Read `docs/PROJECT-PROPOSAL.md`, existing source contracts and quality reports under `sql/bronze/`, `sql/silver/`, and `sql/gold/`, and the lectures and labs under `docs/references/` before changing column mappings or SQL.
+
+## Non-negotiable implementation constraints
+
+1. **Preserve Bronze raw schema and ingestion behavior.** Earlier local Bronze edits had already changed database names and embedded personal file paths. The Nature loader/validator were retargeted to `db_nuture`, and personal default loader paths were removed; local paths are supplied at invocation. No raw table or payload transformation changed. Do not make further Bronze changes without a demonstrated database/path necessity.
+2. Preserve existing Silver and Gold code wherever possible. Inspect what already works, then make only the changes needed for age-cohort selection, readable question display, mapping, and integration. Do not rewrite a working pipeline for organizational reasons.
+3. The professor wants users to see the **question text and readable answer** instead of an opaque display such as `sd2 = 6`. Preserve original source column names and answer codes for traceability. Use full question text as a heading in a reporting view/export, or as a display label in the catalog; do not rename Bronze columns or break existing SQL references. Keep stable technical names in underlying tables when a full question is unsuitable as a SQL identifier.
+4. Do not delete codebook or metadata information required to decode answers or trace their origin. Remove duplicate **presentation or documentation** only after its verified mappings have been preserved in the catalog and lineage and no code depends on it. Do not delete existing setup or metadata tables.
+5. Several Eurobarometer labels in `sql/bronze/flash_eurobarometer_579/columns.csv` are truncated or give only a question stem. Verify the complete item wording against the official questionnaire and codebook. Never infer a battery item's meaning from a suffix such as `_1`.
+6. Never join individuals from different studies by age or by similar-looking IDs. Do not pair Eurobarometer parents with youth respondents without a documented linkage key. The Mendeley survey and the 60-participant experiment are independent cohorts.
+7. Preserve `source_id`, the source-local person or response ID, `wave_number` when applicable, the question/measure definition and version, units, and lineage. Do not commit restricted raw data or individual-level responses to GitHub.
+
+## Phase 1 — Inventory and question definitions
+
+- [x] Inventory existing files, tables, scripts, catalogs, lineage diagrams, and quality reports. Identify completed work before proposing changes. Review `sql/bronze/flash_eurobarometer_579/inspection.md` and `columns.csv` in particular.
+- [ ] For each research-relevant column, record its file, original column name, **verified full question text**, respondent population, answer codes and labels, missing-value codes, unit, applicable survey weight, and row grain.
+- [x] Provide a readable question-and-answer display for Eurobarometer youth and parent responses. Verified example: `parents.sd2` asks “How old is your child?” and code `6` means “18 years old.” Do not confuse the parent's age with the reported child's age.
+- [x] Mark incomplete or unverified question wording as `unverified`; retain the original code until the official wording is confirmed.
+
+**Done when:** A displayed answer can be traced to its original column, full question, and documented answer-code definition.
+
+## Phase 2 — Bronze documentation only
+
+- [x] Add or update a Bronze Data Catalog for each source: files, versions, row grain, source columns, answer codes, weights, and documented keys.
+- [x] Add or update Bronze Data Lineage from each original file to its Bronze table, including the batch/load-log reference where available. Reuse existing source documentation instead of duplicating it.
+- [x] Review existing Bronze row counts and validation results without changing Bronze implementation. Document any discrepancy for later investigation.
+
+**Done when:** Bronze documentation is complete and the narrowly scoped existing targeting fixes are reviewed; a live load is still required to confirm them.
+
+## Phase 3 — Silver cohorts while retaining all other data
+
+- [x] Use existing cleaned age columns, adding only a small conversion if one is missing. Keep full Silver tables and create reproducible cohort views or derived tables; do not delete respondents outside the shared age range.
+- [x] Eurobarometer youth: select **respondent age** 16–18 from decoded `sd2`. Eurobarometer parents: select **reported child's age** 16–18 from `sd2`; `d1` is the parent's age.
+- [x] UKHLS: select respondent age 16–18 from cleaned `o_age_dv`/`age_dv`, retaining `pidp` and `wave_number`.
+- [x] Mendeley: select **age 18 only** from `Age`/`age_years`; verify the count against loaded data. The source-file check found 48 raw age-18 records and 47 retained under current Silver rules. Keep the rest of the valid Mendeley cohort for separate analysis. Live loaded-data verification remains open.
+- [x] Experimental `q/acc/ddm/rt` files: do not apply the 16–18 filter because ages are not documented for the 60 participants. Keep this analysis separate and join the experiment's own files only through `folder_id` and the appropriate task/phase keys.
+- [ ] Update the Silver Catalog with age decoding, missing-value rules, and response-label conversions. Update Silver Lineage from Bronze to Silver to the cohort view, with before/after counts and exclusion reasons.
+
+**Done when:** Cohort selection is reproducible, every selected row has a valid age and source, and all remaining Silver data is still available for source-specific analyses.
+
+## Phase 4 — Mapping and integration before Gold
+
+- [x] Create or update a concept mapping with `source_id`, source column, verified question text, respondent type, analytical name, unit, conversion rule, comparability status, and rationale. Use statuses such as `equivalent`, `related_only`, `source_specific`, and `unverified`.
+- [x] Standardize age as `age_years`. Screen time, social media hours, and internet-use frequency may fall under the broader **digital activity** concept, but must retain their `measure_type`, `unit`, and `source_id`. Do not convert internet-use frequency into social media hours or pool unlike numeric values without a documented, defensible rule.
+- [x] Check availability before mapping variables together. The currently loaded UKHLS file does not provide an equivalent social-media-hours variable. Do not derive it from `o_netuse`; leave the unavailable measure `NULL` with a reason, or defer that comparison until the correct questionnaire data is available.
+- [x] Build an integrated staging table/view for **genuinely comparable fields only**, with `source_id`, `source_person_id`, respondent type, age, and measure/question version. Use `UNION ALL` to stack independent source rows only when the row grains are compatible; never `JOIN` people across studies.
+- [x] Use documented keys to integrate files within a source. Keep analyses with different grain or no documented age, including experiment trials, outside the shared-age staging table. Do not turn staging into a copy of every source column.
+- [x] Update the Integration Catalog and Lineage with each harmonized field's origin, conversion rule, non-comparable values, and per-source row counts before and after integration.
+
+**Done when:** Every integrated field has an auditable meaning, no unlike survey questions have been silently equated, and source rows can be separated and reconciled.
+
+## Phase 5 — Gold design and business marts with minimal edits
+
+- [x] Start with each mart's business question. Declare its fact grain, then identify business keys, measures, dimensions, and surrogate keys. A business key identifies a source record; a measure is an analytical value; a dimension describes the fact's context.
+- [x] Youth 16-18 Gold analytical mart: one response per youth with verified Q3b social-media duration and Q7 perceived impact, source/country dimensions, and weights. Local file audit found 9,509 rows with both measures; live SQL validation remains unexecuted. Unverified battery experiences remain in Silver and are excluded from the mart.
+- [ ] Parent-reported child 16–18 mart: one row per parent response about the reported child, including estimated use, concerns, and actions. Do not imply a link to any youth respondent.
+  Current Gold view has child-age selection, estimated total screen use, verified `dx1` use category and Q6 perceived impact. Q8/Q10 source answers are visible but their specific concern/action item meanings remain unverified; this question is not yet fully answered.
+- [x] UKHLS 16–18 mart: one row per `pidp × wave_number`, covering loneliness and well-being. Do not claim a longitudinal trend from Wave 15 alone or model social-media hours without a valid source variable.
+- [x] Mendeley mart: retain the full validated survey cohort for separate analysis and show age 18 as a subgroup for cross-source comparison. Keep `MMI`, `DASS`, and cognitive measures under their own definitions.
+- [x] Mendeley supporting memory/task mart: `gold.v_nature_mendeley_memory_task_mart` has one valid age-18 response per row. Ask how reported daily social-media hours are associated with Reading Span working memory, CRT cognitive reflection, and perceived NASA-TLX task workload; show motivation and MMI as context. Workload is not task completion. Do not infer a causal effect or join respondents to the independent interruption experiment. The local file check expects 47 age-18 rows; live SQL validation remains pending.
+- [x] Experimental cognition mart: use a grain such as `folder_id × task × phase (pre/post)` to compare accuracy and response time by interruption condition. Do not claim the experiment represents ages 16–18.
+- [x] Add a source-aware cross-study summary for measures that can genuinely be compared, and BI/mining-ready views after fact and dimension validation. Review existing Gold work and change only what is needed. Mining remains gated on live validation.
+- [ ] Update the Gold Catalog and Lineage for each fact, dimension, mart, and metric: meaning, grain, keys, calculation, source, `NULL` policy, and an independent validation query.
+
+**Done when:** Every mart has a clear question and declared grain, no unintended row multiplication or orphan keys remain, Gold reconciles with Silver, and its outputs appear in the catalog and lineage.
+
+## Delivery review
+
+- [ ] In the PR, list added and changed files and explain why each change was necessary.
+- [ ] Show that Bronze program files were untouched, Silver and Gold received the smallest practical changes, and unverified question text or missing measures were not invented.
+- [ ] Attach cohort counts by source, quality-check results, and one worked lineage example from original question to final mart.
+- [ ] Begin mining only after Gold validation passes and the target and model features have documented meanings.
