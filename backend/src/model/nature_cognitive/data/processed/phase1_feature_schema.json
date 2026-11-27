@@ -1,0 +1,122 @@
+{
+  "mart4_mendeley": {
+    "mart_name": "Mart 4 \u2014 Mendeley age 18",
+    "input_view": "db_nuture.gold.v_nature_mendeley_memory_task_mart",
+    "output_dataset": "mendeley_features",
+    "output_file": "data\\processed\\mendeley_features.csv",
+    "initial_rows": 47,
+    "initial_unique_people": 47,
+    "rows_excluded_missing": 0,
+    "rows_excluded_invalid_range": 0,
+    "total_rows_excluded": 0,
+    "rows_kept": 47,
+    "duplicate_person_rows": 0,
+    "id_cols": [
+      "source_id",
+      "source_person_id",
+      "mendeley_fact_id",
+      "respondent_sk"
+    ],
+    "feature_cols": [
+      "social_media_hours",
+      "working_memory_rspan_score",
+      "cognitive_reflection_crt_score",
+      "perceived_task_workload_score"
+    ],
+    "descriptive_cols": [
+      "age_years",
+      "gender_label",
+      "mmi_tier",
+      "task_motivation_score",
+      "media_multitasking_score"
+    ],
+    "categorical_encoded_cols": [],
+    "numeric_cols_needing_scaling": [
+      "social_media_hours",
+      "working_memory_rspan_score",
+      "cognitive_reflection_crt_score",
+      "perceived_task_workload_score"
+    ],
+    "feature_ranges": {
+      "social_media_hours": {
+        "min": 0.0,
+        "median": 4.0,
+        "max": 20.0
+      },
+      "working_memory_rspan_score": {
+        "min": 0.13,
+        "median": 0.96,
+        "max": 1.0
+      },
+      "cognitive_reflection_crt_score": {
+        "min": 0.0,
+        "median": 1.0,
+        "max": 3.0
+      },
+      "perceived_task_workload_score": {
+        "min": 14.5,
+        "median": 67.5,
+        "max": 94.5
+      }
+    }
+  },
+  "mart5_experiment": {
+    "mart_name": "Mart 5 \u2014 Interruption experiment",
+    "input_view": "db_nuture.gold.v_nature_interruption_paired",
+    "output_dataset": "experiment_features",
+    "output_file": "data\\processed\\experiment_features.csv",
+    "initial_task_rows": 120,
+    "initial_unique_people": 60,
+    "participants_excluded_incomplete_pair": 0,
+    "rows_kept": 60,
+    "duplicate_person_rows": 0,
+    "id_cols": [
+      "source_id",
+      "source_participant_id"
+    ],
+    "feature_cols": [
+      "ld_accuracy_delta",
+      "ld_mean_rt_delta_seconds",
+      "pm_accuracy_delta",
+      "pm_mean_rt_delta_seconds"
+    ],
+    "descriptive_cols": [
+      "interrupt_group"
+    ],
+    "categorical_encoded_cols": [],
+    "numeric_cols_needing_scaling": [
+      "ld_accuracy_delta",
+      "ld_mean_rt_delta_seconds",
+      "pm_accuracy_delta",
+      "pm_mean_rt_delta_seconds"
+    ],
+    "interrupt_group_counts": {
+      "rest": 15,
+      "tiktok": 15,
+      "youtube": 15,
+      "twitter": 15
+    },
+    "feature_ranges": {
+      "ld_accuracy_delta": {
+        "min": -0.045440000000000036,
+        "median": 0.0,
+        "max": 0.041476999999999986
+      },
+      "ld_mean_rt_delta_seconds": {
+        "min": -0.42522899999999986,
+        "median": -0.026121000000000005,
+        "max": 0.12562499999999988
+      },
+      "pm_accuracy_delta": {
+        "min": -0.642857,
+        "median": 0.07142899999999996,
+        "max": 0.230769
+      },
+      "pm_mean_rt_delta_seconds": {
+        "min": -0.4453419999999999,
+        "median": -0.0843965000000001,
+        "max": 0.44367
+      }
+    }
+  }
+}
