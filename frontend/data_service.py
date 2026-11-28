@@ -174,5 +174,7 @@ def model_runs(mart_key, include_exploratory=False):
                 continue
             result.append(run)
         return result
+    except model_adapter.ModelMergeConflict as exc:
+        raise DataUnavailable("The model report contains unresolved Git merge markers. Resolve the report conflict before displaying these clusters.") from exc
     except (ValueError, TypeError, KeyError, OSError) as exc:
         raise DataUnavailable("A model summary is missing or inconsistent. Check the source validation reports and local aggregate artifact.") from exc

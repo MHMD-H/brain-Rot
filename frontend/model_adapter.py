@@ -7,8 +7,15 @@ from pathlib import Path
 MODEL_ROOT = Path(__file__).parents[1] / "backend" / "src" / "model"
 
 
+class ModelMergeConflict(ValueError):
+    """A source artifact has unresolved Git conflict markers."""
+
+
 def _read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    contents = path.read_text(encoding="utf-8")
+    if "<<<<<<< " in contents or ">>>>>>> " in contents:
+        raise ModelMergeConflict(f"Unresolved merge markers in {path.name}")
+    return json.loads(contents)
 
 
 def source_runs(mart_key):
@@ -111,8 +118,14 @@ def source_runs(mart_key):
         train = _read(training)["models"][model_name]
         test = _read(evaluation)["models"][model_name]
         check = _read(validation)[validation_key]
-        if (not check["decision"].startswith("DO NOT USE AS STABLE CLUSTERS")
-                or train["selected_k"] != test["selected_k"]
+        decision = check["decision"]
+        if decision.startswith("DO NOT USE AS STABLE CLUSTERS"):
+            status = "rejected"
+        elif decision.startswith("USE (exploratory"):
+            status = "exploratory"
+        else:
+            raise ValueError("Unrecognized Nature validation decision")
+        if (train["selected_k"] != test["selected_k"]
                 or train["feature_list"] != test["feature_list"]
                 or train["feature_list"] != check["audits"]["pipeline_input_features_verified"]):
             raise ValueError("Nature model reports and final validation disagree")
@@ -133,11 +146,12 @@ def source_runs(mart_key):
             "mart_key": mart_key,
             "source_view": ("gold.v_nature_mendeley_memory_task_mart" if mart_key == "memory"
                             else "gold.v_nature_interruption_paired"),
-            "validation_status": "rejected",
+            "validation_status": status,
             "run_id": f"Nature-{model_name}-K{train['selected_k']}-seed42",
             "validation_reference": "backend/src/model/nature_cognitive/artifacts/phase4_validation_results.json",
             "features": train["feature_list"],
-            "preprocessing": "Train/test split by participant; source Phase 2 training pipeline. Profiles below describe training rows only.",
+            "preprocessing": (f"Participant-level train/test split; {train['preprocessing']}. "
+                              "Fitted on training rows only; profiles below describe training rows."),
             "metrics": metrics,
             "clusters": clusters,
             "limitations": check["decision_reason"],

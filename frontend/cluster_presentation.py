@@ -25,6 +25,32 @@ FEATURE_LABELS = {
     "pm_mean_rt_delta_seconds": "Prospective Memory response-time change (s)",
 }
 
+GLOSSARY = {
+    "youth": {
+        "Q6a": "The first reason a young respondent gives for using social media. It is a category, not an importance score.",
+        "Q7": "The young respondent's own ordered answer about social media's perceived impact on mental well-being; it is not a diagnosis or a clustering input.",
+    },
+    "parent": {
+        "DX1": "A parent's answer about whether their child uses social media regularly, occasionally, or not at all.",
+        "Total screen hours": "The parent's estimate of the child's total screen time, including activities beyond social media.",
+    },
+    "ukhls": {
+        "GHQ-12": "General Health Questionnaire symptom count, from 0 to 12. Higher means more reported symptoms; it is not a diagnosis.",
+        "SF-12 mental": "Mental Component Summary from the 12-item health survey. Higher means better reported mental functioning.",
+        "Loneliness score": "A survey score about reported loneliness. Interpret it within UKHLS, not as a clinical label.",
+    },
+    "memory": {
+        "CRT": "Cognitive Reflection Test. This project's reflective-answer count runs from 0 to 3; higher means more reflective answers on these questions.",
+        "RSPAN": "Reading Span working-memory task score, recorded as the proportion correct from 0 to 1. It may be descriptive even when absent from the selected model features.",
+    },
+    "interruption": {
+        "PM": "Prospective Memory: remembering to carry out a planned action during a task.",
+        "LD": "Lexical Decision: deciding whether a displayed item is a word.",
+        "RT": "Response time in seconds. A negative post-minus-pre change means faster responses after the interruption.",
+        "Change (post − pre)": "The participant's after-interruption value minus the before-interruption value. Accuracy changes are proportions, not percentage points of people.",
+    },
+}
+
 
 def means(cluster):
     profile = cluster["profile"]
@@ -36,7 +62,7 @@ def _number(value, digits=2):
     return f"{float(value):.{digits}f}"
 
 
-def describe(mart_key, cluster, all_clusters):
+def describe(mart_key, cluster, all_clusters, validation_status=None):
     """Return a descriptive title and text; no diagnosis or inferred effect."""
     values = means(cluster)
     cluster_id = cluster["id"]
@@ -73,26 +99,43 @@ def describe(mart_key, cluster, all_clusters):
     if mart_key == "ukhls":
         score = values["sf12_mental"]
         highest = max(means(item)["sf12_mental"] for item in all_clusters)
-        title = "Higher SF-12 mental score" if score == highest else "Lower SF-12 mental score"
-        sentence = (f"Mean loneliness is {_number(values['loneliness_score'])}, GHQ caseness "
-                    f"{_number(values['ghq_caseness_score'])}, and SF-12 mental score {_number(score)}. "
-                    "These are survey scores, not clinical diagnoses.")
+        title = "Higher reported mental-functioning scores" if score == highest else "Lower reported mental-functioning scores"
+        sentence = (f"Mean SF-12 mental score is {_number(score)} (higher means better reported functioning); "
+                    f"GHQ-12 symptom count is {_number(values['ghq_caseness_score'])} "
+                    f"(higher means more reported symptoms); loneliness score is "
+                    f"{_number(values['loneliness_score'])}. These survey scores are not diagnoses.")
         return title, sentence
     if mart_key == "memory":
         crt = values["cognitive_reflection_crt_score"]
         highest = max(means(item)["cognitive_reflection_crt_score"] for item in all_clusters)
-        title = "Higher CRT score" if crt == highest else "Lower CRT score"
+        hours = values["social_media_hours"]
+        lowest_hours = min(means(item)["social_media_hours"] for item in all_clusters)
+        hours_label = "lower" if hours == lowest_hours else "higher"
+        crt_label = "more" if crt == highest else "fewer"
+        title = f"{crt_label.capitalize()} reflective answers, {hours_label} social-media time"
         sentence = (f"Training respondents average {_number(values['social_media_hours'])} reported daily "
-                    f"social-media hours, {_number(values['working_memory_rspan_score'], 3)} Reading Span "
-                    f"proportion correct, and {_number(crt)} CRT reflective answers. "
-                    "The small held-out sample did not support stable clusters.")
+                    f"social-media hours and {_number(crt)} CRT reflective answers (out of 3).")
+        if "working_memory_rspan_score" in values:
+            sentence += (f" Their Reading Span proportion correct averages "
+                         f"{_number(values['working_memory_rspan_score'], 3)}.")
+        sentence += (" These small-sample groups are exploratory."
+                     if validation_status == "exploratory" else
+                     " Final validation did not support stable groups." if validation_status == "rejected" else "")
         return title, sentence
     if mart_key == "interruption":
         delta = values["pm_accuracy_delta"]
-        title = "Positive mean PM accuracy change" if delta >= 0 else "Negative mean PM accuracy change"
+        rt_delta = values["pm_mean_rt_delta_seconds"]
+        if delta < 0:
+            title = "Lower PM accuracy after interruption"
+        elif rt_delta < 0:
+            title = "Higher PM accuracy, faster responses"
+        else:
+            title = "Higher PM accuracy, slower responses"
         sentence = (f"On the training split, mean Prospective Memory accuracy changed by "
-                    f"{_number(delta, 3)} (post − pre), and mean response time changed by "
-                    f"{_number(values['pm_mean_rt_delta_seconds'], 3)} seconds. "
-                    "The held-out sample collapsed to one cluster.")
+                    f"{_number(delta, 3)} (post − pre, proportion), and mean response time changed by "
+                    f"{_number(rt_delta, 3)} seconds (negative means faster).")
+        sentence += (" These small-sample groups are exploratory."
+                     if validation_status == "exploratory" else
+                     " Final validation did not support stable groups." if validation_status == "rejected" else "")
         return title, sentence
     return f"Cluster {cluster_id}", "Aggregate profile from the selected model run."

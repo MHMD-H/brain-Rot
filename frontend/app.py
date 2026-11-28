@@ -6,7 +6,7 @@ from html import escape
 import streamlit as st
 
 from catalog import MARTS
-from cluster_presentation import AXES, FEATURE_LABELS, describe, means
+from cluster_presentation import AXES, FEATURE_LABELS, GLOSSARY, describe, means
 from data_service import DataUnavailable, aggregates, countries, model_runs, youth_duration_q7_distribution
 from llm_service import LocalModelUnavailable, evidence, generate_answer
 
@@ -124,9 +124,11 @@ def cluster(mart):
         st.success("Validated descriptive run: the held-out evaluation and source checks are recorded.")
     elif status == "rejected":
         st.error("Research-only groups: final validation rejected these clusters as unstable. The charts below show the training split for inspection, not a usable segmentation.")
-    else:
+    elif mart.key in ("youth", "parent"):
         st.warning("Exploratory run: the FL579 profiles were fitted on all model rows and have no untouched held-out test result.")
-    if run.get("limitations") and status != "rejected":
+    else:
+        st.warning("Exploratory small-sample run: the source validation permits descriptive cluster comparisons, with its recorded limitations.")
+    if run.get("limitations") and mart.key in ("youth", "parent", "ukhls"):
         st.caption(run["limitations"])
 
     import pandas as pd
@@ -174,13 +176,17 @@ def cluster(mart):
     st.subheader("What each cluster represents")
     cards = []
     for index, item in enumerate(clusters):
-        title, sentence = describe(mart.key, item, clusters)
+        title, sentence = describe(mart.key, item, clusters, status)
         share = 100 * int(item["size"]) / total
         cards.append(f'<article class="cluster-card" style="--cluster-color:{colors[index]}">'
                      f'<div class="cluster-card-top"><span>Cluster {escape(str(item["id"]))}</span>'
                      f'<strong>{int(item["size"]):,} people · {share:.1f}%</strong></div>'
                      f'<h3>{escape(title)}</h3><p>{escape(sentence)}</p></article>')
     st.markdown('<div class="cluster-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
+
+    with st.expander("What the measures mean"):
+        for term, definition in GLOSSARY[mart.key].items():
+            st.markdown(f"**{term}:** {definition}")
 
     comparison = pd.DataFrame([{"Cluster": f"Cluster {item['id']}", "People": int(item["size"]),
                                 **{FEATURE_LABELS.get(key, key): round(float(value), 3)
@@ -218,7 +224,7 @@ def ask(mart):
         if mart.key in ("youth", "parent"):
             st.info("FL579 exploratory clusters are visible in Cluster Explorer, but this run has no held-out test result. Cluster-specific LLM questions stay unavailable; you can ask mart-level questions.")
         elif mart.key in ("memory", "interruption"):
-            st.info("The source validation rejected stable K-Means clusters for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
+            st.info("No fully validated cluster run is available for this Nature mart. Check Cluster Explorer for the current source decision; mart-level questions remain available.")
         else:
             st.info("No validated cluster run is available for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
         cluster_id = None
