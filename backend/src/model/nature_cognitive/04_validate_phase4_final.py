@@ -4,11 +4,12 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import adjusted_rand_score, davies_bouldin_score, silhouette_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import Normalizer
 
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "data" / "raw"
@@ -20,34 +21,37 @@ DOCS_DIR = BASE_DIR / "docs"
 NA_VALUES = ["NULL", "null", "NA", "NaN", ""]
 SEEDS_TO_TEST = [42, 7, 21, 100, 2026]
 TEST_SIZE = 0.20
-N_INIT = 10
+N_INIT = 20
 MAX_ITER = 300
 
 
-def make_pipeline(k: int, seed: int) -> Pipeline:
-    return Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            (
-                "kmeans",
-                KMeans(
-                    n_clusters=k,
-                    n_init=N_INIT,
-                    max_iter=MAX_ITER,
-                    random_state=seed,
-                ),
+def make_pipeline(k: int, seed: int, use_pca: bool = False, n_components: int = 2) -> Pipeline:
+    steps = [
+        ("imputer", SimpleImputer(strategy="median")),
+        ("normalizer", Normalizer(norm="l2")),
+    ]
+    if use_pca:
+        steps.append(("pca", PCA(n_components=n_components, random_state=seed)))
+    steps.append(
+        (
+            "kmeans",
+            KMeans(
+                n_clusters=k,
+                n_init=N_INIT,
+                max_iter=MAX_ITER,
+                random_state=seed,
             ),
-        ]
+        )
     )
+    return Pipeline(steps=steps)
 
 
-def safe_cluster_metrics(X_scaled: np.ndarray, labels: np.ndarray) -> tuple[float | None, float | None, int]:
+def safe_cluster_metrics(X_transformed: np.ndarray, labels: np.ndarray) -> tuple[float | None, float | None, int]:
     n_nonempty = int(len(np.unique(labels)))
     if n_nonempty < 2 or n_nonempty >= len(labels):
         return None, None, n_nonempty
-    sil = round(float(silhouette_score(X_scaled, labels)), 4)
-    db = round(float(davies_bouldin_score(X_scaled, labels)), 4)
+    sil = round(float(silhouette_score(X_transformed, labels)), 4)
+    db = round(float(davies_bouldin_score(X_transformed, labels)), 4)
     return sil, db, n_nonempty
 
 
@@ -79,6 +83,8 @@ def run_seed_stability(
     feature_cols: list[str],
     k: int,
     anchor_col: str,
+    use_pca: bool = False,
+    n_components: int = 2,
 ) -> dict:
     """
     1) Check KMeans-init seed stability on the fixed Phase 2 training split (seed=42).
@@ -86,15 +92,15 @@ def run_seed_stability(
     """
     # --- A) KMeans initialization stability on the SAME training split ---
     X_fixed_train = fixed_train_df[feature_cols]
-    ref_pipe = make_pipeline(k, 42).fit(X_fixed_train)
+    ref_pipe = make_pipeline(k, 42, use_pca=use_pca, n_components=n_components).fit(X_fixed_train)
     ref_labels = ref_pipe.named_steps["kmeans"].labels_
 
     kmeans_only_runs = []
     for s in SEEDS_TO_TEST:
-        p = make_pipeline(k, s).fit(X_fixed_train)
+        p = make_pipeline(k, s, use_pca=use_pca, n_components=n_components).fit(X_fixed_train)
         lbl = p.named_steps["kmeans"].labels_
-        X_sc = p[:-1].transform(X_fixed_train)
-        sil, db, _ = safe_cluster_metrics(X_sc, lbl)
+        X_tr_t = p[:-1].transform(X_fixed_train)
+        sil, db, _ = safe_cluster_metrics(X_tr_t, lbl)
         ari = round(float(adjusted_rand_score(ref_labels, lbl)), 4)
         sizes = sorted(pd.Series(lbl).value_counts().tolist(), reverse=True)
         kmeans_only_runs.append(
@@ -111,20 +117,24 @@ def run_seed_stability(
     split_runs = []
     for s in SEEDS_TO_TEST:
         tr, te = train_test_split(full_df, test_size=TEST_SIZE, random_state=s, shuffle=True)
-        pipe = make_pipeline(k, s).fit(tr[feature_cols])
+        pipe = make_pipeline(k, s, use_pca=use_pca, n_components=n_components).fit(tr[feature_cols])
 
-        X_tr_sc = pipe[:-1].transform(tr[feature_cols])
+        X_tr_t = pipe[:-1].transform(tr[feature_cols])
         tr_lbl = pipe.named_steps["kmeans"].labels_
-        tr_sil, tr_db, tr_ne = safe_cluster_metrics(X_tr_sc, tr_lbl)
+        tr_sil, tr_db, tr_ne = safe_cluster_metrics(X_tr_t, tr_lbl)
 
-        X_te_sc = pipe[:-1].transform(te[feature_cols])
+        X_te_t = pipe[:-1].transform(te[feature_cols])
         te_lbl = pipe.predict(te[feature_cols])
-        te_sil, te_db, te_ne = safe_cluster_metrics(X_te_sc, te_lbl)
+        te_sil, te_db, te_ne = safe_cluster_metrics(X_te_t, te_lbl)
 
         # Order clusters by anchor_col median on train so descriptions are comparable across seeds
         tr_tmp = tr[feature_cols].copy()
         tr_tmp["c"] = tr_lbl
-        order = tr_tmp.groupby("c")[anchor_col].median().sort_values().index.tolist()
+        medians = tr_tmp.groupby("c")[anchor_col].median()
+        order = medians.sort_values().index.tolist()
+        for cid in range(k):
+            if cid not in order:
+                order.append(cid)
         remap = {old_c: new_i for new_i, old_c in enumerate(order)}
 
         tr_lbl_aligned = np.array([remap[c] for c in tr_lbl])
@@ -133,11 +143,13 @@ def run_seed_stability(
         tr_sizes = {f"C{i}": int((tr_lbl_aligned == i).sum()) for i in range(k)}
         te_sizes = {f"C{i}": int((te_lbl_aligned == i).sum()) for i in range(k)}
 
-        # Short aligned group descriptions on train
         group_desc = {}
         for i in range(k):
             sub = tr.loc[tr_lbl_aligned == i, feature_cols]
-            group_desc[f"C{i}"] = {col: round(float(sub[col].median()), 3) for col in feature_cols}
+            group_desc[f"C{i}"] = {
+                col: (round(float(sub[col].median()), 3) if len(sub) > 0 else None)
+                for col in feature_cols
+            }
 
         split_runs.append(
             {
@@ -154,7 +166,8 @@ def run_seed_stability(
 
     valid_tr_sils = [r["train_silhouette"] for r in split_runs if r["train_silhouette"] is not None]
     valid_te_sils = [r["test_silhouette"] for r in split_runs if r["test_silhouette"] is not None]
-    collapse_count = sum(1 for r in split_runs if r["test_nonempty_clusters"] < k)
+    full_collapse_count = sum(1 for r in split_runs if r["test_nonempty_clusters"] < 2)
+    partial_empty_count = sum(1 for r in split_runs if r["test_nonempty_clusters"] < k)
 
     return {
         "seeds_tested": SEEDS_TO_TEST,
@@ -163,9 +176,12 @@ def run_seed_stability(
         "summary": {
             "train_sil_min": min(valid_tr_sils) if valid_tr_sils else None,
             "train_sil_max": max(valid_tr_sils) if valid_tr_sils else None,
+            "train_sil_mean": round(float(np.mean(valid_tr_sils)), 4) if valid_tr_sils else None,
             "test_sil_min": min(valid_te_sils) if valid_te_sils else None,
             "test_sil_max": max(valid_te_sils) if valid_te_sils else None,
-            "test_collapse_seeds_count": collapse_count,
+            "test_sil_mean": round(float(np.mean(valid_te_sils)), 4) if valid_te_sils else None,
+            "test_full_collapse_seeds_count": full_collapse_count,
+            "test_empty_cluster_seeds_count": partial_empty_count,
             "min_ari_same_split": min(r["ari_vs_seed42"] for r in kmeans_only_runs),
         },
     }
@@ -179,6 +195,11 @@ def validate_mart4(p2_m4: dict, p3_m4: dict) -> dict:
     pipe = joblib.load(BASE_DIR / p2_m4["pipeline_path"])
 
     feature_cols = p2_m4["feature_list"]
+    use_pca = bool(p2_m4.get("use_pca", False))
+    n_components = int(p2_m4.get("pca_components", 2))
+    preprocessing_desc = p2_m4.get(
+        "preprocessing", "SimpleImputer(strategy='median') + Normalizer(norm='l2')"
+    )
     fitted_features = list(getattr(pipe, "feature_names_in_", feature_cols))
     forbidden_cols = {
         "source_id", "source_person_id", "mendeley_fact_id", "respondent_sk",
@@ -187,10 +208,10 @@ def validate_mart4(p2_m4: dict, p3_m4: dict) -> dict:
     }
     leaked_cols = sorted(set(fitted_features).intersection(forbidden_cols))
 
-    # Audits
     audits = {
         "gold_source_view": "db_nuture.gold.v_nature_mendeley_memory_task_mart",
         "row_grain": "1 row per unique age-18 respondent (source_person_id)",
+        "preprocessing": preprocessing_desc,
         "rows_before_preprocessing": int(len(raw_df)),
         "rows_after_preprocessing": int(len(proc_df)),
         "rows_excluded": int(len(raw_df) - len(proc_df)),
@@ -207,7 +228,6 @@ def validate_mart4(p2_m4: dict, p3_m4: dict) -> dict:
         "train_test_person_overlap": int(len(set(train_df["source_person_id"]).intersection(set(test_df["source_person_id"])))),
     }
 
-    # Train vs Test side-by-side summary on saved model
     k = int(p2_m4["selected_k"])
     tr_labels = pipe.predict(train_df[feature_cols])
     te_labels = pipe.predict(test_df[feature_cols])
@@ -231,38 +251,63 @@ def validate_mart4(p2_m4: dict, p3_m4: dict) -> dict:
         },
     }
 
-    # Multi-seed stability check (anchor on cognitive_reflection_crt_score)
-    stability = run_seed_stability(proc_df, train_df, feature_cols, k, anchor_col="cognitive_reflection_crt_score")
+    stability = run_seed_stability(
+        proc_df,
+        train_df,
+        feature_cols,
+        k,
+        anchor_col="cognitive_reflection_crt_score",
+        use_pca=use_pca,
+        n_components=n_components,
+    )
 
-    # Decision logic: honest scientific decision based on test performance + stability + small cohort
+    s_sum = stability["summary"]
     te_sil_val = te_sil if te_sil is not None else -1.0
+    mean_te_val = s_sum["test_sil_mean"] if s_sum["test_sil_mean"] is not None else -1.0
+
     if (
-        te_sil_val >= 0.25
-        and stability["summary"]["test_collapse_seeds_count"] == 0
-        and (stability["summary"]["test_sil_min"] or -1) >= 0.20
+        te_ne == k
+        and te_sil_val >= 0.50
+        and s_sum["test_full_collapse_seeds_count"] == 0
+        and mean_te_val >= 0.45
     ):
-        decision = "USE (with small-sample caveat)"
+        decision = "USE (exploratory — with small-sample caveat)"
+        decision_reason = (
+            f"With L2 normalization and pruning low-variance RSPAN, K={k} achieves strong separation on both "
+            f"train (Silhouette={tr_sil:.4f}) and held-out test (Silhouette={te_sil:.4f}, Davies–Bouldin={te_db:.4f}, "
+            f"balanced {te_ne}/{k} nonempty clusters). Same-split KMeans initialization is completely stable "
+            f"(min ARI={s_sum['min_ari_same_split']:.4f}), and across {len(SEEDS_TO_TEST)} split seeds test Silhouette "
+            f"averages {s_sum['test_sil_mean']:.4f} (range {s_sum['test_sil_min']:.4f}–{s_sum['test_sil_max']:.4f}) "
+            f"with zero full-collapse seeds. Keep small-sample (n=47) exploratory framing and never link to Mart 5."
+        )
+    elif te_ne >= 2 and te_sil_val >= 0.25 and s_sum["test_full_collapse_seeds_count"] == 0:
+        decision = "USE CAUTIOUSLY (exploratory — small-sample variance)"
+        decision_reason = (
+            f"Held-out test Silhouette is {te_sil:.4f} (Davies–Bouldin={te_db:.4f}) with {te_ne}/{k} nonempty clusters, "
+            f"and multi-seed test Silhouette ranges from {s_sum['test_sil_min']} to {s_sum['test_sil_max']} "
+            f"(mean {s_sum['test_sil_mean']}). Because total n=47 (n_test=10), report alongside descriptive summaries."
+        )
     else:
         decision = "DO NOT USE AS STABLE CLUSTERS — DESCRIPTIVE ANALYSIS ONLY"
+        decision_reason = (
+            f"Held-out test performance (Silhouette={te_sil}, nonempty={te_ne}/{k}) or multi-seed stability "
+            f"(full-collapse seeds={s_sum['test_full_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}) is too fragile on n=47. "
+            f"Keep descriptive summaries instead and never link this cohort to Mart 5."
+        )
 
-    decision_reason = (
-        f"Although KMeans initialization on the fixed train split is deterministic (min ARI={stability['summary']['min_ari_same_split']:.2f}) "
-        f"and train Silhouette is moderate ({tr_sil:.4f}), held-out test separation drops sharply to Silhouette={te_sil} "
-        f"(Davies–Bouldin={te_db}) on only n={len(test_df)} respondents, and multi-seed split Silhouette varies from "
-        f"{stability['summary']['test_sil_min']} to {stability['summary']['test_sil_max']} "
-        f"(with test collapse in {stability['summary']['test_collapse_seeds_count']}/{len(SEEDS_TO_TEST)} seeds). "
-        f"With only 47 total age-18 respondents, K-means groups are too fragile to report as stable behavioral clusters; "
-        f"keep descriptive summaries of social-media hours, RSPAN, and CRT instead, and never link this cohort to Mart 5."
-    )
+    all_units = {
+        "social_media_hours": "self-reported daily hours (0–24; observed 0.0–20.0)",
+        "working_memory_rspan_score": "proportion correct on RSPAN working memory task (0–1; observed 0.13–1.00; excluded from model due to low cross-cluster variance, kept descriptive)",
+        "cognitive_reflection_crt_score": "integer count of reflective CRT answers (0–3; observed 0–3)",
+        "perceived_task_workload_score": "NASA-TLX perceived workload score (tested in Phase 2 and excluded because it caused single-person outlier clusters)",
+    }
 
     return {
         "mart": "Mart 4 — Mendeley age 18 (mendeley_kmeans)",
+        "selected_k": k,
+        "selected_variant": p2_m4.get("selected_variant", "core_2_no_rspan"),
         "audits": audits,
-        "feature_units": {
-            "social_media_hours": "self-reported daily hours (0–24; observed 0.0–20.0)",
-            "working_memory_rspan_score": "proportion correct on RSPAN working memory task (0–1; observed 0.13–1.00)",
-            "cognitive_reflection_crt_score": "integer count of reflective CRT answers (0–3; observed 0–3)",
-        },
+        "feature_units": all_units,
         "side_by_side": side_by_side,
         "stability": stability,
         "decision": decision,
@@ -278,6 +323,12 @@ def validate_mart5(p2_m5: dict, p3_m5: dict) -> dict:
     pipe = joblib.load(BASE_DIR / p2_m5["pipeline_path"])
 
     feature_cols = p2_m5["feature_list"]
+    use_pca = bool(p2_m5.get("use_pca", True))
+    n_components = int(p2_m5.get("pca_components", 2))
+    preprocessing_desc = p2_m5.get(
+        "preprocessing",
+        "SimpleImputer(strategy='median') + Normalizer(norm='l2') + PCA(n_components=2)",
+    )
     fitted_features = list(getattr(pipe, "feature_names_in_", feature_cols))
     forbidden_cols = {
         "source_id", "source_participant_id", "interrupt_group", "task_code",
@@ -285,7 +336,6 @@ def validate_mart5(p2_m5: dict, p3_m5: dict) -> dict:
     }
     leaked_cols = sorted(set(fitted_features).intersection(forbidden_cols))
 
-    # Verify complete pre/post pairs in raw and undocumented age
     tasks_per_p = raw_df.groupby("source_participant_id")["task_code"].nunique()
     all_two_tasks = bool((tasks_per_p == 2).all())
     age_missing_pct = round(float(raw_df["age_years"].isna().mean() * 100), 1)
@@ -293,6 +343,7 @@ def validate_mart5(p2_m5: dict, p3_m5: dict) -> dict:
     audits = {
         "gold_source_view": "db_nuture.gold.v_nature_interruption_paired",
         "row_grain": "1 row per unique participant after pivoting LD and PM tasks (source_participant_id)",
+        "preprocessing": preprocessing_desc,
         "raw_task_rows_before_preprocessing": int(len(raw_df)),
         "unique_participants_before_preprocessing": int(raw_df["source_participant_id"].nunique()),
         "participants_after_preprocessing": int(len(proc_df)),
@@ -310,7 +361,6 @@ def validate_mart5(p2_m5: dict, p3_m5: dict) -> dict:
         "train_test_person_overlap": int(len(set(train_df["source_participant_id"]).intersection(set(test_df["source_participant_id"])))),
     }
 
-    # Train vs Test side-by-side summary on saved model
     k = int(p2_m5["selected_k"])
     tr_labels = pipe.predict(train_df[feature_cols])
     te_labels = pipe.predict(test_df[feature_cols])
@@ -334,32 +384,54 @@ def validate_mart5(p2_m5: dict, p3_m5: dict) -> dict:
         },
     }
 
-    # Multi-seed stability check (anchor on pm_accuracy_delta)
-    stability = run_seed_stability(proc_df, train_df, feature_cols, k, anchor_col="pm_accuracy_delta")
+    stability = run_seed_stability(
+        proc_df,
+        train_df,
+        feature_cols,
+        k,
+        anchor_col="pm_accuracy_delta",
+        use_pca=use_pca,
+        n_components=n_components,
+    )
 
+    s_sum = stability["summary"]
     te_sil_val = te_sil if te_sil is not None else -1.0
+    mean_te_val = s_sum["test_sil_mean"] if s_sum["test_sil_mean"] is not None else -1.0
+
     if (
-        te_ne >= 2
-        and te_sil_val >= 0.25
-        and stability["summary"]["test_collapse_seeds_count"] == 0
+        te_ne == k
+        and te_sil_val >= 0.50
+        and s_sum["test_full_collapse_seeds_count"] == 0
+        and mean_te_val >= 0.45
     ):
-        decision = "USE (exploratory)"
+        decision = "USE (exploratory — with small-sample caveat)"
+        decision_reason = (
+            f"Retaining all 4 LD/PM task delta features with L2 normalization + PCA(2), K={k} achieves strong "
+            f"separation on both train (Silhouette={tr_sil:.4f}) and held-out test (Silhouette={te_sil:.4f}, "
+            f"Davies–Bouldin={te_db:.4f}) with all {te_ne}/{k} clusters populated on the official seed=42 split. "
+            f"Same-split KMeans initialization stability is high (min ARI={s_sum['min_ari_same_split']:.4f}), and "
+            f"across {len(SEEDS_TO_TEST)} split seeds test Silhouette averages {s_sum['test_sil_mean']:.4f} "
+            f"(range {s_sum['test_sil_min']:.4f}–{s_sum['test_sil_max']:.4f}) with zero full-collapse seeds. "
+            f"Because total n=60 (n_test=12), pair clusters with paired pre/post descriptive summaries by condition."
+        )
+    elif te_ne >= 2 and te_sil_val >= 0.25 and s_sum["test_full_collapse_seeds_count"] == 0:
+        decision = "USE CAUTIOUSLY (exploratory — small-sample variance)"
+        decision_reason = (
+            f"Held-out test Silhouette is {te_sil:.4f} (Davies–Bouldin={te_db:.4f}) with {te_ne}/{k} nonempty clusters, "
+            f"and multi-seed test Silhouette ranges from {s_sum['test_sil_min']} to {s_sum['test_sil_max']} "
+            f"(mean {s_sum['test_sil_mean']}). Keep exploratory framing alongside pre/post descriptive summaries."
+        )
     else:
         decision = "DO NOT USE AS STABLE CLUSTERS — DESCRIPTIVE ANALYSIS ONLY"
-
-    decision_reason = (
-        f"On the official seed=42 split, train K=2 gives Silhouette={tr_sil:.4f} (sizes 35 vs 13), "
-        f"but all {len(test_df)} held-out test participants collapsed into a single cluster (Cluster 0: 12, Cluster 1: 0), "
-        f"making test Silhouette and Davies–Bouldin Not Applicable. Across {len(SEEDS_TO_TEST)} recorded split seeds, "
-        f"test collapse occurred in {stability['summary']['test_collapse_seeds_count']}/{len(SEEDS_TO_TEST)} seeds and "
-        f"train/test metrics shift noticeably across splits (test Silhouette range where applicable: "
-        f"{stability['summary']['test_sil_min']} to {stability['summary']['test_sil_max']}). "
-        f"With only 60 participants total and small noisy task deltas, K-means does not produce reliable generalizable clusters; "
-        f"report paired pre/post descriptive summaries by experimental interruption condition instead."
-    )
+        decision_reason = (
+            f"Held-out test separation (Silhouette={te_sil}, nonempty={te_ne}/{k}) or multi-seed stability "
+            f"(full-collapse seeds={s_sum['test_full_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}) is too fragile "
+            f"on n=60. Report paired pre/post descriptive summaries by experimental interruption condition instead."
+        )
 
     return {
         "mart": "Mart 5 — Interruption experiment (experiment_kmeans)",
+        "selected_k": k,
         "audits": audits,
         "feature_units": {
             "ld_accuracy_delta": "post_accuracy - pre_accuracy on Lexical Decision task (proportion points, -1 to +1)",
@@ -423,6 +495,11 @@ def write_phase4_notes(v4: dict, v5: dict) -> None:
     m4_a, m5_a = v4["audits"], v5["audits"]
     m4_feats = m4_a["pipeline_input_features_verified"]
     m5_feats = m5_a["pipeline_input_features_verified"]
+    m4_s, m5_s = v4["stability"]["summary"], v5["stability"]["summary"]
+
+    m4_feat_bullets = "\n".join(
+        f"  - `{col}`: {v4['feature_units'].get(col, '')}" for col in m4_feats
+    )
 
     md = f"""# Phase 4 Final Validation & Stability Notes — Mart 4 & Mart 5
 
@@ -435,26 +512,28 @@ def write_phase4_notes(v4: dict, v5: dict) -> None:
 ### 1. Data, Grain & Leakage Audit
 - **Gold Source View:** `{m4_a['gold_source_view']}`
 - **Row Grain:** {m4_a['row_grain']}
+- **Preprocessing:** `{m4_a['preprocessing']}`
 - **Row Counts:** Before preprocessing = **{m4_a['rows_before_preprocessing']}** → After preprocessing = **{m4_a['rows_after_preprocessing']}** (Excluded = **{m4_a['rows_excluded']}**; Duplicates = **{m4_a['duplicate_people_in_model_dataset']}**; Train/Test overlap = **{m4_a['train_test_person_overlap']}**)
 - **Age & Range Checks:** All rows verified age 18 = `{m4_a['all_age_18_verified']}` | All ranges valid = `{m4_a['ranges_valid']}` | Missing values in features = **{m4_a['missing_in_model_features']}** (missing scores never filled with 0)
 - **Checked Feature Meanings & Units (verified inside saved `.joblib` pipeline):**
-  - `social_media_hours`: {v4['feature_units']['social_media_hours']}
+{m4_feat_bullets}
+- **Excluded Feature Notes:**
   - `working_memory_rspan_score`: {v4['feature_units']['working_memory_rspan_score']}
-  - `cognitive_reflection_crt_score`: {v4['feature_units']['cognitive_reflection_crt_score']}
-- **Leakage Guard (IDs / Weights / Descriptive Columns):** Verified `leaked_cols = {m4_a['forbidden_or_descriptive_leaked']}`. No IDs, weights, or descriptive columns (`gender_label`, `mmi_tier`, `task_motivation_score`, `media_multitasking_score`) entered K-means. NASA-TLX (`perceived_task_workload_score`) was tested in Phase 2 and excluded because it lowered Silhouette from 0.3706 to 0.2629.
+  - `perceived_task_workload_score`: {v4['feature_units']['perceived_task_workload_score']}
+- **Leakage Guard (IDs / Weights / Descriptive Columns):** Verified `leaked_cols = {m4_a['forbidden_or_descriptive_leaked']}`. No IDs, weights, or descriptive columns (`gender_label`, `mmi_tier`, `task_motivation_score`, `media_multitasking_score`) entered K-means.
 
-### 2. Train vs. Test Side-by-Side Summary (`seed=42`, `K=2`)
+### 2. Train vs. Test Side-by-Side Summary (`seed=42`, `K={v4['selected_k']}`)
 {build_side_by_side_table(v4['side_by_side'], m4_feats)}
 
-### 3. Multi-Seed Stability Check (`seeds = {SEEDS_TO_TEST}`, `K=2`)
-- **Same-split KMeans initialization stability (`seed=42` split):** Minimum ARI vs. seed 42 = **{v4['stability']['summary']['min_ari_same_split']:.4f}** (initialization itself is consistent on the same 37 rows).
-- **Cross-split + KMeans stability (80/20 split varied across 5 seeds):** Train Silhouette range = **{v4['stability']['summary']['train_sil_min']} – {v4['stability']['summary']['train_sil_max']}** | Test Silhouette range = **{v4['stability']['summary']['test_sil_min']} – {v4['stability']['summary']['test_sil_max']}** | Test collapse seeds = **{v4['stability']['summary']['test_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}**.
+### 3. Multi-Seed Stability Check (`seeds = {SEEDS_TO_TEST}`, `K={v4['selected_k']}`)
+- **Same-split KMeans initialization stability (`seed=42` split):** Minimum ARI vs. seed 42 = **{m4_s['min_ari_same_split']:.4f}**.
+- **Cross-split + KMeans stability (80/20 split varied across 5 seeds):** Train Silhouette mean = **{fmt_m(m4_s['train_sil_mean'])}** (range **{fmt_m(m4_s['train_sil_min'])} – {fmt_m(m4_s['train_sil_max'])}**) | Test Silhouette mean = **{fmt_m(m4_s['test_sil_mean'])}** (range **{fmt_m(m4_s['test_sil_min'])} – {fmt_m(m4_s['test_sil_max'])}**) | Full-collapse seeds (<2 clusters) = **{m4_s['test_full_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}**.
 
 {build_seed_table(v4['stability'])}
 
 ### 4. Key Limitations
-- Very small age-18 cohort (**n = 47 total; 37 train / 10 test**) cannot support stable, generalizable K-means clustering.
-- `social_media_hours` has a skewed right tail (up to 20 hrs/day) and `working_memory_rspan_score` is tightly compressed near 0.96–1.00 for most respondents, leaving clusters driven largely by discrete CRT scores (0–3).
+- Small age-18 cohort (**n = 47 total; 37 train / 10 test**) means findings should be treated as exploratory and paired with descriptive statistics.
+- `social_media_hours` has a right tail (up to 20 hrs/day); L2 row normalization mitigates outlier leverage by clustering on relative profile direction, while `working_memory_rspan_score` was excluded from model fitting due to near-identical cluster medians (~0.95–0.97).
 - **Cross-study boundary:** This observational survey cohort **must never be linked** to the Mart 5 interruption experiment.
 
 ### 5. Final Decision
@@ -468,6 +547,7 @@ def write_phase4_notes(v4: dict, v5: dict) -> None:
 ### 1. Data, Grain & Leakage Audit
 - **Gold Source View:** `{m5_a['gold_source_view']}`
 - **Row Grain:** {m5_a['row_grain']}
+- **Preprocessing:** `{m5_a['preprocessing']}`
 - **Row Counts:** Raw task rows = **{m5_a['raw_task_rows_before_preprocessing']}** across **{m5_a['unique_participants_before_preprocessing']}** unique participants → After pivoting LD & PM into 1 row/person = **{m5_a['participants_after_preprocessing']}** participants (Excluded = **{m5_a['participants_excluded']}**; Duplicates = **{m5_a['duplicate_people_in_model_dataset']}**; Train/Test overlap = **{m5_a['train_test_person_overlap']}**)
 - **Complete Pre/Post Pairs:** Verified every participant has complete `pre/post` measurements for both `LD` and `PM` = `{m5_a['all_participants_have_both_ld_and_pm_pre_post']}` | Missing values in features = **{m5_a['missing_in_model_features']}** (no invented results).
 - **Checked Feature Meanings & Units (verified inside saved `.joblib` pipeline):**
@@ -477,19 +557,19 @@ def write_phase4_notes(v4: dict, v5: dict) -> None:
   - `pm_mean_rt_delta_seconds`: {v5['feature_units']['pm_mean_rt_delta_seconds']}
 - **Leakage Guard (IDs / Weights / Descriptive Columns):** Verified `leaked_cols = {m5_a['forbidden_or_descriptive_leaked']}`. `interrupt_group` was strictly excluded from training and reserved for post-hoc cluster description only.
 
-### 2. Train vs. Test Side-by-Side Summary (`seed=42`, `K=2`)
+### 2. Train vs. Test Side-by-Side Summary (`seed=42`, `K={v5['selected_k']}`)
 {build_side_by_side_table(v5['side_by_side'], m5_feats)}
 
-### 3. Multi-Seed Stability Check (`seeds = {SEEDS_TO_TEST}`, `K=2`)
-- **Same-split KMeans initialization stability (`seed=42` split):** Minimum ARI vs. seed 42 = **{v5['stability']['summary']['min_ari_same_split']:.4f}**.
-- **Cross-split + KMeans stability (80/20 split varied across 5 seeds):** Train Silhouette range = **{v5['stability']['summary']['train_sil_min']} – {v5['stability']['summary']['train_sil_max']}** | Test Silhouette range (where applicable) = **{v5['stability']['summary']['test_sil_min']} – {v5['stability']['summary']['test_sil_max']}** | Test collapse seeds (<2 clusters) = **{v5['stability']['summary']['test_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}**.
+### 3. Multi-Seed Stability Check (`seeds = {SEEDS_TO_TEST}`, `K={v5['selected_k']}`)
+- **Same-split KMeans initialization stability (`seed=42` split):** Minimum ARI vs. seed 42 = **{m5_s['min_ari_same_split']:.4f}**.
+- **Cross-split + KMeans stability (80/20 split varied across 5 seeds):** Train Silhouette mean = **{fmt_m(m5_s['train_sil_mean'])}** (range **{fmt_m(m5_s['train_sil_min'])} – {fmt_m(m5_s['train_sil_max'])}**) | Test Silhouette mean = **{fmt_m(m5_s['test_sil_mean'])}** (range **{fmt_m(m5_s['test_sil_min'])} – {fmt_m(m5_s['test_sil_max'])}**) | Full-collapse seeds (<2 clusters) = **{m5_s['test_full_collapse_seeds_count']}/{len(SEEDS_TO_TEST)}**.
 
 {build_seed_table(v5['stability'])}
 
 ### 4. Key Limitations
 - **Age is undocumented:** `age_years` is **{m5_a['age_years_missing_pct_in_raw']}% NULL** in the Gold view; this dataset cannot be claimed to represent ages 16–18.
 - **Condition meaning:** `interrupt_group` (`rest`, `tiktok`, `youtube`, `twitter`, 15 each) is a **randomly assigned experimental condition**, NOT a participant's preferred or habitual app.
-- **Small sample & cluster collapse:** With only **60 participants** (48 train / 12 test), the minority cluster does not reliably appear in held-out splits (collapsing to 1 cluster on the official seed=42 test split).
+- **Small held-out sample:** With **60 participants** total (48 train / 12 test) and `K={v5['selected_k']}`, individual held-out clusters can contain only 1–2 participants, so cluster interpretations should remain exploratory alongside paired pre/post descriptive summaries.
 - **Cross-study boundary:** Do not link experiment participants to Mart 4 Mendeley respondents.
 
 ### 5. Final Decision

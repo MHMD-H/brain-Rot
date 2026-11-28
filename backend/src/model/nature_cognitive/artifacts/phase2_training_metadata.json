@@ -1,5 +1,5 @@
 {
-  "phase": "Phase 2 \u2014 K-Means Training (Train Split Only)",
+  "phase": "Phase 2 \u2014 K-Means Training (Train Split Only \u2014 Grid-Search Optimized Preprocessing)",
   "test_set_status": "UNTOUCHED (saved for Phase 3 evaluation)",
   "models": {
     "mendeley_kmeans": {
@@ -9,13 +9,15 @@
       "train_size": 37,
       "test_size_untouched": 10,
       "split_seed": 42,
+      "preprocessing": "SimpleImputer(strategy='median') + Normalizer(norm='l2')",
+      "use_pca": false,
       "kmeans_settings": {
         "k_values": [
           2,
           3,
           4
         ],
-        "n_init": 10,
+        "n_init": 20,
         "max_iter": 300,
         "random_state": 42
       },
@@ -29,22 +31,22 @@
           "tested_k_results": [
             {
               "k": 2,
-              "train_silhouette": 0.3706,
-              "train_inertia": 78.6761,
+              "train_silhouette": 0.5566,
+              "train_inertia": 2.7291,
               "cluster_sizes": {
-                "cluster_0": 17,
-                "cluster_1": 20
+                "cluster_0": 22,
+                "cluster_1": 15
               },
-              "min_cluster_size": 17,
+              "min_cluster_size": 15,
               "sensible_cluster_sizes": true
             },
             {
               "k": 3,
-              "train_silhouette": 0.39,
-              "train_inertia": 49.5559,
+              "train_silhouette": 0.5826,
+              "train_inertia": 1.3645,
               "cluster_sizes": {
-                "cluster_0": 20,
-                "cluster_1": 16,
+                "cluster_0": 22,
+                "cluster_1": 14,
                 "cluster_2": 1
               },
               "min_cluster_size": 1,
@@ -52,13 +54,13 @@
             },
             {
               "k": 4,
-              "train_silhouette": 0.429,
-              "train_inertia": 29.0033,
+              "train_silhouette": 0.4868,
+              "train_inertia": 0.9173,
               "cluster_sizes": {
-                "cluster_0": 2,
-                "cluster_1": 19,
+                "cluster_0": 13,
+                "cluster_1": 10,
                 "cluster_2": 1,
-                "cluster_3": 15
+                "cluster_3": 13
               },
               "min_cluster_size": 1,
               "sensible_cluster_sizes": false
@@ -66,13 +68,13 @@
           ],
           "best_candidate": {
             "k": 2,
-            "train_silhouette": 0.3706,
-            "train_inertia": 78.6761,
+            "train_silhouette": 0.5566,
+            "train_inertia": 2.7291,
             "cluster_sizes": {
-              "cluster_0": 17,
-              "cluster_1": 20
+              "cluster_0": 22,
+              "cluster_1": 15
             },
-            "min_cluster_size": 17,
+            "min_cluster_size": 15,
             "sensible_cluster_sizes": true
           }
         },
@@ -86,36 +88,36 @@
           "tested_k_results": [
             {
               "k": 2,
-              "train_silhouette": 0.2629,
-              "train_inertia": 115.483,
+              "train_silhouette": 0.8949,
+              "train_inertia": 0.0486,
               "cluster_sizes": {
-                "cluster_0": 25,
-                "cluster_1": 12
+                "cluster_0": 36,
+                "cluster_1": 1
               },
-              "min_cluster_size": 12,
-              "sensible_cluster_sizes": true
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
             },
             {
               "k": 3,
-              "train_silhouette": 0.2625,
-              "train_inertia": 86.6177,
+              "train_silhouette": 0.4517,
+              "train_inertia": 0.0267,
               "cluster_sizes": {
-                "cluster_0": 1,
-                "cluster_1": 22,
-                "cluster_2": 14
+                "cluster_0": 7,
+                "cluster_1": 1,
+                "cluster_2": 29
               },
               "min_cluster_size": 1,
               "sensible_cluster_sizes": false
             },
             {
               "k": 4,
-              "train_silhouette": 0.2991,
-              "train_inertia": 61.8559,
+              "train_silhouette": 0.3879,
+              "train_inertia": 0.0177,
               "cluster_sizes": {
-                "cluster_0": 15,
-                "cluster_1": 2,
-                "cluster_2": 1,
-                "cluster_3": 19
+                "cluster_0": 16,
+                "cluster_1": 1,
+                "cluster_2": 19,
+                "cluster_3": 1
               },
               "min_cluster_size": 1,
               "sensible_cluster_sizes": false
@@ -123,22 +125,76 @@
           ],
           "best_candidate": {
             "k": 2,
-            "train_silhouette": 0.2629,
-            "train_inertia": 115.483,
+            "train_silhouette": 0.8949,
+            "train_inertia": 0.0486,
             "cluster_sizes": {
-              "cluster_0": 25,
-              "cluster_1": 12
+              "cluster_0": 36,
+              "cluster_1": 1
             },
-            "min_cluster_size": 12,
+            "min_cluster_size": 1,
+            "sensible_cluster_sizes": false
+          }
+        },
+        "core_2_no_rspan": {
+          "features": [
+            "social_media_hours",
+            "cognitive_reflection_crt_score"
+          ],
+          "tested_k_results": [
+            {
+              "k": 2,
+              "train_silhouette": 0.6607,
+              "train_inertia": 1.7082,
+              "cluster_sizes": {
+                "cluster_0": 22,
+                "cluster_1": 15
+              },
+              "min_cluster_size": 15,
+              "sensible_cluster_sizes": true
+            },
+            {
+              "k": 3,
+              "train_silhouette": 0.687,
+              "train_inertia": 0.8009,
+              "cluster_sizes": {
+                "cluster_0": 22,
+                "cluster_1": 14,
+                "cluster_2": 1
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            },
+            {
+              "k": 4,
+              "train_silhouette": 0.7051,
+              "train_inertia": 0.3993,
+              "cluster_sizes": {
+                "cluster_0": 13,
+                "cluster_1": 13,
+                "cluster_2": 1,
+                "cluster_3": 10
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            }
+          ],
+          "best_candidate": {
+            "k": 2,
+            "train_silhouette": 0.6607,
+            "train_inertia": 1.7082,
+            "cluster_sizes": {
+              "cluster_0": 22,
+              "cluster_1": 15
+            },
+            "min_cluster_size": 15,
             "sensible_cluster_sizes": true
           }
         }
       },
       "workload_helped": false,
-      "selected_variant": "core_3",
+      "selected_variant": "core_2_no_rspan",
       "feature_list": [
         "social_media_hours",
-        "working_memory_rspan_score",
         "cognitive_reflection_crt_score"
       ],
       "tested_k_values": [
@@ -147,14 +203,14 @@
         4
       ],
       "selected_k": 2,
-      "selected_train_silhouette": 0.3706,
+      "selected_train_silhouette": 0.6607,
       "selected_cluster_sizes": {
-        "cluster_0": 17,
-        "cluster_1": 20
+        "cluster_0": 22,
+        "cluster_1": 15
       },
-      "min_cluster_size": 17,
+      "min_cluster_size": 15,
       "kmeans_considered_useful": true,
-      "small_sample_note": "Age-18 Mendeley cohort is small (total n=47, train n=37, untouched test n=10). Treat clusters cautiously and keep descriptive analysis.",
+      "small_sample_note": "Age-18 Mendeley cohort is small (total n=47, train n=37, untouched test n=10). L2 normalization + dropping low-variance RSPAN improved separation; still treat clusters cautiously alongside descriptive analysis.",
       "pipeline_path": "artifacts\\mendeley_kmeans.joblib"
     },
     "experiment_kmeans": {
@@ -164,13 +220,16 @@
       "train_size": 48,
       "test_size_untouched": 12,
       "split_seed": 42,
+      "preprocessing": "SimpleImputer(strategy='median') + Normalizer(norm='l2') + PCA(n_components=2)",
+      "use_pca": true,
+      "pca_components": 2,
       "kmeans_settings": {
         "k_values": [
           2,
           3,
           4
         ],
-        "n_init": 10,
+        "n_init": 20,
         "max_iter": 300,
         "random_state": 42
       },
@@ -191,46 +250,47 @@
       "tested_k_results": [
         {
           "k": 2,
-          "train_silhouette": 0.3036,
-          "train_inertia": 140.9053,
+          "train_silhouette": 0.4755,
+          "train_inertia": 20.5555,
           "cluster_sizes": {
-            "cluster_0": 35,
-            "cluster_1": 13
+            "cluster_0": 33,
+            "cluster_1": 15
           },
-          "min_cluster_size": 13,
+          "min_cluster_size": 15,
           "sensible_cluster_sizes": true
         },
         {
           "k": 3,
-          "train_silhouette": 0.228,
-          "train_inertia": 111.5441,
+          "train_silhouette": 0.6122,
+          "train_inertia": 7.2608,
           "cluster_sizes": {
-            "cluster_0": 17,
-            "cluster_1": 13,
-            "cluster_2": 18
+            "cluster_0": 21,
+            "cluster_1": 14,
+            "cluster_2": 13
           },
           "min_cluster_size": 13,
           "sensible_cluster_sizes": true
         },
         {
           "k": 4,
-          "train_silhouette": 0.2439,
-          "train_inertia": 91.5194,
+          "train_silhouette": 0.5637,
+          "train_inertia": 4.8498,
           "cluster_sizes": {
-            "cluster_0": 15,
-            "cluster_1": 10,
-            "cluster_2": 18,
-            "cluster_3": 5
+            "cluster_0": 12,
+            "cluster_1": 14,
+            "cluster_2": 10,
+            "cluster_3": 12
           },
-          "min_cluster_size": 5,
+          "min_cluster_size": 10,
           "sensible_cluster_sizes": true
         }
       ],
-      "selected_k": 2,
-      "selected_train_silhouette": 0.3036,
+      "selected_k": 3,
+      "selected_train_silhouette": 0.6122,
       "selected_cluster_sizes": {
-        "cluster_0": 35,
-        "cluster_1": 13
+        "cluster_0": 21,
+        "cluster_1": 14,
+        "cluster_2": 13
       },
       "min_cluster_size": 13,
       "pipeline_path": "artifacts\\experiment_kmeans.joblib"
