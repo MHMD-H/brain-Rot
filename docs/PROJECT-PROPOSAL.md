@@ -1,6 +1,6 @@
 # Project Master Proposal
 
-> **Implementation reconciliation — 25 November 2026.** Sections below preserve the
+> **Implementation reconciliation - 28 November 2026.** Sections below preserve the
 > 13 November planning proposal for history; its proposed Nature study, UKHLS
 > Waves 13–14, table names, and three-mart expectation do **not** describe the
 > current warehouse. The implemented sources are independent FL579 youth and
@@ -13,9 +13,12 @@
 > Mendeley respondents have no shared IDs. UKHLS Wave 15 alone cannot yield a
 > longitudinal trend; `o_netuse` does not measure social-media hours. The
 > implemented Gold products are youth, parent, UKHLS, Mendeley, experiment,
-> and a source-aware cross-study **age count** summary. SQL deployment and
-> live validation are pending. For operational source and metric definitions
-> use `docs/AGE_COHORT_INTEGRATION_CATALOG.md` and the source contracts.
+> and a source-aware cross-study **age count** summary. The team's recently
+> reported counts (10,646 youth; 1,741 parent; 510 UKHLS; 47 valid age-18
+> Mendeley; 120 experiment pairs / 240 pre/post rows) were not independently
+> rechecked here. Historical PASS reports concern earlier instances or snapshots;
+> current validation evidence remains to be captured. For current definitions
+> use [the five-view report](AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026).
 
 ## Digital Consumption, Cognitive Performance, and Social Isolation: A Multi-Source Data Warehouse and Data Mining Framework
 

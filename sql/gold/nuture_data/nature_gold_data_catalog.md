@@ -1,4 +1,6 @@
-﻿# Data Catalog — Nature Cognitive Dataset (Gold Layer)
+# Data Catalog — Nature Cognitive Dataset (Gold Layer)
+
+> **Current interpretation (28 November 2026):** The five-view delivery uses `db_nuture.gold.v_nature_mendeley_memory_task_mart` and `db_nuture.gold.v_nature_interruption_paired` plus its paired summary. Team-reported counts: 47 valid age-18 Mendeley responses, 240 pre/post rows and 120 participant-task pairs; not independently queried here. Older `podcast`/`no` labels below describe a different snapshot; current reported groups are `rest`, `tiktok`, `twitter`, `youtube`. See [five-view report](../../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026).
 
 Overview of the separate Mendeley survey and experimental Gold objects (dimensions, facts, and aggregate marts) in database `db_nuture`. Historical counts below require fresh database validation.
 
@@ -12,7 +14,7 @@ Overview of the separate Mendeley survey and experimental Gold objects (dimensio
 | :--- | :--- | :--- | :--- |
 | participant_sk | INT | Primary Key (Surrogate) | System-generated surrogate key uniquely identifying each experimental participant. |
 | folder_id | INT | Natural Key | Documented participant identifier from the experimental study (101 to 415). |
-| interrupt_group | VARCHAR(20) | Attribute | Experimental interruption condition assigned between pre and post blocks (`twitter`, `podcast`, `rest`, `no`). |
+| interrupt_group | VARCHAR(20) | Attribute | Assigned interruption condition. Recently reported groups: `rest`, `tiktok`, `twitter`, `youtube`; recheck current source distribution. Older snapshot groups appear in the historical source contract. |
 | suq_score | DECIMAL(10,4) | Measure Attribute | General Smartphone Use Questionnaire score. |
 | suq_usage_tier | VARCHAR(20) | Derived Attribute | Tertile classification of smartphone use (`Low`, `Moderate`, `High`). |
 | bsmars_score | DECIMAL(10,4) | Measure Attribute | Bergen Social Media Addiction Scale revised score. |

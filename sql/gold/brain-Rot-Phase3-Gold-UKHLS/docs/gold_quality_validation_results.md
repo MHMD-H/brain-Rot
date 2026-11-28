@@ -1,5 +1,7 @@
 # Gold Layer Data Quality & Reconciliation Validation Report
 
+> **Historical run record:** The 14,868-row PASS was recorded for the instance described here. It does not attest to a current `db_uhkl.gold.v_ukhls_16_18` count of 510. See [delivery report](../../../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026) and [validation SQL](../gold/003_validate_gold_ukhls.sql).
+
 ## 1. Executive Summary
 - **Target Table:** `gold.loneliness_trends_mart`
 - **Reference Table:** `silver.ukhls_person_wave`

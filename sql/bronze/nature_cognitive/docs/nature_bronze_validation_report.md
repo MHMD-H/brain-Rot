@@ -1,4 +1,6 @@
-﻿# Nature Cognitive Dataset — Bronze Layer Profiling & Validation Report
+# Nature Cognitive Dataset — Bronze Layer Profiling & Validation Report
+
+> **Historical run record:** This source snapshot is not proven to be the one behind the current views. Its MATCH claims apply to the recorded run only. See [current evidence boundaries](../../../../docs/PROFESSOR_DELIVERABLES.md).
 
 **Database:** `[brain rot]`  
 **Schema:** `bronze`  

@@ -1,4 +1,6 @@
-﻿# Nature Cognitive Dataset — Bronze Source Contract
+# Nature Cognitive Dataset — Bronze Source Contract
+
+> **Snapshot warning (28 November 2026):** This original contract preserves inspected file provenance. Its `podcast`/`no` groups conflict with the recently reported current `rest`/`tiktok`/`twitter`/`youtube` groups. Current file checksum, version, group distribution, and applicability of the stated license to the independent Mendeley file require a source check. See [delivery trace](../../../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026).
 
 ## 1. Source Overview, License, Version & Format
 - **Source Name:** `Nature_Cognitive` (Experimental Smartphone Interruption & Cognitive / Media Multitasking Study)

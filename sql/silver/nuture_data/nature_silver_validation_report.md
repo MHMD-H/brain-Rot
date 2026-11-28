@@ -1,4 +1,6 @@
-﻿# Nature Cognitive Dataset — Silver Layer Cleaning Rules, Column Mappings & Validation Report
+# Nature Cognitive Dataset — Silver Layer Cleaning Rules, Column Mappings & Validation Report
+
+> **Historical run record:** This report embeds an older database name and source snapshot. Retained for cleaning rules and earlier run evidence; its PASS statements are not current-instance validation. See [five-view trace](../../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026).
 
 **Database:** `[brain rot]`  
 **Schema:** `silver`  

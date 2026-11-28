@@ -1,0 +1,13 @@
+# Content contract for Mart Overview
+
+Use the five implemented views as distinct analyses. Do not join respondents across sources or combine unrelated measures into one score. Display the selected mart's documented question, population, age rule, grain, measure units, and limits next to charts. Pull counts and chart values from validated Gold outputs, never from the concept image or reported counts alone. The [warehouse report](../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026) provides field-level lineage and joins.
+
+| Mart | Gold view and population/grain | Useful displayed measures | Essential limit |
+| --- | --- | --- | --- |
+| Youth social media | `db_fl579.gold.v_eb_youth_16_18`; one independent youth response, respondent aged 16–18 | Q3b school-day social-media minutes; Q7 perceived impact ordinal; age/country context | Q7 is perception, not diagnosis or a causal effect. Source screen time and social-media time are different. |
+| Parent perspective | `db_fl579.gold.v_eb_parent_reported_child_16_18`; one parent response about a child aged 16–18 | Estimated **total screen** minutes; DX1 reported child social-media use; Q6 perceived impact | Child age is not parent age. No documented parent-to-youth respondent link. Q8/Q10 item meanings remain unverified. |
+| UKHLS well-being | `db_uhkl.gold.v_ukhls_16_18`; one `pidp × wave_number` response, respondent aged 16–18 | Loneliness, isolation, GHQ/SF-12 and life satisfaction where available | Only Wave 15 is loaded. `o_netuse` is internet-use frequency, not social-media hours; no longitudinal trend from one wave. |
+| Mendeley memory and tasks | `db_nuture.gold.v_nature_mendeley_memory_task_mart`; one valid age-18 survey response | Reported daily social-media hours, Reading Span, CRT, NASA-TLX workload, MMI | NASA-TLX is perceived workload, not task completion. This survey is independent from the interruption experiment. |
+| Cognitive interruption | `db_nuture.gold.v_nature_interruption_paired`; one same-participant, same-task pre/post pair | Accuracy and response-time deltas by assigned interruption group and task | Participant age is undocumented. For group-level charts, aggregate from the paired view or use `db_nuture.gold.v_nature_interruption_paired_summary` and label its grain as **group × task**, not participant. |
+
+For each visual, show the exact source view, grouping, measure, unit, row coverage, and whether the result is weighted. Do not present unweighted descriptive means as population estimates or causal findings. If a verified question label or measurement definition is missing, show the source code and an explicit “wording not verified” note.

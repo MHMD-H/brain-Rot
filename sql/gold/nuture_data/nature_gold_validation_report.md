@@ -1,4 +1,6 @@
-﻿# Nature Cognitive Dataset — Gold Layer Star Schema, Analytical Marts & Validation Report
+# Nature Cognitive Dataset — Gold Layer Star Schema, Analytical Marts & Validation Report
+
+> **Historical run record:** `[brain rot]` and its `podcast`/`no` groups describe an older snapshot. They do not validate the current `db_nuture` paired view and reported groups. The underlying [validator](003_validate_nature_gold.sql) needs a dated current result.
 
 **Database:** `[brain rot]`  
 **Schema:** `gold`  

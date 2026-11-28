@@ -1,5 +1,7 @@
 # UKHLS Wave 15 Silver Data Quality & Verification Results (Phase 2 - Silver)
 
+> **Historical run record:** This report names `BrainRot_DWH`; it is retained as evidence of that run and does not certify the current `db_uhkl` instance. See [delivery status](../../../../docs/PROFESSOR_DELIVERABLES.md).
+
 ## 1. Execution Summary
 
 This report documents the official execution results and quality-gate validations performed on the UKHLS Wave 15 dataset in the Silver layer (`silver.ukhls_person_wave`) of the `BrainRot_DWH` Data Warehouse.
