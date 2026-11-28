@@ -12,6 +12,8 @@ python -m streamlit run app.py
 
 Run from `frontend/` so Streamlit loads `.streamlit/config.toml` and uses the intended light theme. Restart an already running app after changing the theme.
 
+Copy `.env.example` to `.env` inside `frontend/`, then set `BRAIN_ROT_SQL_SERVER` to the exact **Server name** used in SSMS. The app loads this local file automatically; `.env` is ignored by Git. PowerShell environment variables take precedence over its values. Keep `BRAIN_ROT_GOLD_VALIDATED=0` until the Gold validation scripts have passed on that same server. Restart the app after editing `.env`.
+
 Without SQL Server or a validated run artifact, all pages remain usable and state explicitly what is missing. `Generate Report` creates a downloadable, definition-grounded Markdown note without an LLM or individual data. It deliberately declines numerical/causal claims that cannot be supported. An LLM integration may later consume only these definitions and validated aggregate summaries; no key or survey response is sent by this app.
 
 ## Enable Gold aggregates
