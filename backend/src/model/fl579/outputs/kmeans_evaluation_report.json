@@ -1,0 +1,222 @@
+{
+  "youth": {
+    "mart": "youth",
+    "rows_clustered": 10047,
+    "num_features": 13,
+    "best_k": 3,
+    "best_silhouette": 0.3305,
+    "metrics_by_k": [
+      {
+        "k": 2,
+        "inertia": 19979.99,
+        "silhouette_score": 0.3076,
+        "davies_bouldin_index": 1.3668
+      },
+      {
+        "k": 3,
+        "inertia": 14720.12,
+        "silhouette_score": 0.3305,
+        "davies_bouldin_index": 1.1308
+      },
+      {
+        "k": 4,
+        "inertia": 13018.13,
+        "silhouette_score": 0.253,
+        "davies_bouldin_index": 1.4965
+      },
+      {
+        "k": 5,
+        "inertia": 11439.42,
+        "silhouette_score": 0.2539,
+        "davies_bouldin_index": 1.424
+      },
+      {
+        "k": 6,
+        "inertia": 10389.52,
+        "silhouette_score": 0.2486,
+        "davies_bouldin_index": 1.362
+      },
+      {
+        "k": 7,
+        "inertia": 9559.93,
+        "silhouette_score": 0.2889,
+        "davies_bouldin_index": 1.3452
+      }
+    ],
+    "cluster_profiles": [
+      {
+        "cluster": 0,
+        "size": 4904,
+        "share_pct": 48.81,
+        "means": {
+          "age_years": 18.0,
+          "social_media_hours": 2.595
+        },
+        "top_q7_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.337,
+          "Rather positive": 0.234,
+          "Rather negative": 0.209
+        }
+      },
+      {
+        "cluster": 1,
+        "size": 4480,
+        "share_pct": 44.59,
+        "means": {
+          "age_years": 16.52,
+          "social_media_hours": 2.04
+        },
+        "top_q7_wellbeing_impact_shares": {
+          "Rather positive": 0.346,
+          "Neither positive nor negative": 0.233,
+          "Very positive": 0.187
+        }
+      },
+      {
+        "cluster": 2,
+        "size": 663,
+        "share_pct": 6.6,
+        "means": {
+          "age_years": 17.593,
+          "social_media_hours": 12.218
+        },
+        "top_q7_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.351,
+          "Rather positive": 0.232,
+          "Rather negative": 0.17
+        }
+      }
+    ]
+  },
+  "parent": {
+    "mart": "parent",
+    "rows_clustered": 1698,
+    "num_features": 6,
+    "best_k": 6,
+    "best_silhouette": 0.4589,
+    "metrics_by_k": [
+      {
+        "k": 2,
+        "inertia": 2939.83,
+        "silhouette_score": 0.3414,
+        "davies_bouldin_index": 1.2967
+      },
+      {
+        "k": 3,
+        "inertia": 2094.1,
+        "silhouette_score": 0.3754,
+        "davies_bouldin_index": 1.0702
+      },
+      {
+        "k": 4,
+        "inertia": 1741.26,
+        "silhouette_score": 0.3778,
+        "davies_bouldin_index": 0.9861
+      },
+      {
+        "k": 5,
+        "inertia": 1426.61,
+        "silhouette_score": 0.4086,
+        "davies_bouldin_index": 0.97
+      },
+      {
+        "k": 6,
+        "inertia": 1203.51,
+        "silhouette_score": 0.4589,
+        "davies_bouldin_index": 0.8923
+      },
+      {
+        "k": 7,
+        "inertia": 1068.58,
+        "silhouette_score": 0.4565,
+        "davies_bouldin_index": 0.9899
+      }
+    ],
+    "cluster_profiles": [
+      {
+        "cluster": 0,
+        "size": 262,
+        "share_pct": 15.43,
+        "means": {
+          "reported_child_age": 18.0,
+          "total_screen_hours": 3.562
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.382,
+          "Rather positive": 0.172,
+          "Rather negative": 0.172
+        }
+      },
+      {
+        "cluster": 1,
+        "size": 327,
+        "share_pct": 19.26,
+        "means": {
+          "reported_child_age": 16.0,
+          "total_screen_hours": 2.972
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.355,
+          "Rather positive": 0.226,
+          "Rather negative": 0.183
+        }
+      },
+      {
+        "cluster": 2,
+        "size": 166,
+        "share_pct": 9.78,
+        "means": {
+          "reported_child_age": 16.735,
+          "total_screen_hours": 10.263
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Rather positive": 0.241,
+          "Neither positive nor negative": 0.235,
+          "Very positive": 0.223
+        }
+      },
+      {
+        "cluster": 3,
+        "size": 209,
+        "share_pct": 12.31,
+        "means": {
+          "reported_child_age": 17.0,
+          "total_screen_hours": 2.602
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.431,
+          "Rather negative": 0.167,
+          "Rather positive": 0.158
+        }
+      },
+      {
+        "cluster": 4,
+        "size": 354,
+        "share_pct": 20.85,
+        "means": {
+          "reported_child_age": 17.0,
+          "total_screen_hours": 3.682
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.362,
+          "Rather negative": 0.223,
+          "Rather positive": 0.203
+        }
+      },
+      {
+        "cluster": 5,
+        "size": 380,
+        "share_pct": 22.38,
+        "means": {
+          "reported_child_age": 16.0,
+          "total_screen_hours": 3.482
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.345,
+          "Rather negative": 0.289,
+          "Rather positive": 0.197
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "youth": {
+    "mart": "FL579_youth",
+    "raw_rows": 10646,
+    "excluded_missing_age": 0,
+    "excluded_missing_or_invalid_minutes": 599,
+    "final_rows": 10047,
+    "q6a_rule": "Keep unanswered/missing Q6a as explicit category 'Missing' (one-hot encoded)",
+    "feature_columns": [
+      "age_years",
+      "social_media_hours",
+      "q6a_Don’t know",
+      "q6a_Entertainment",
+      "q6a_Expressing myself or sharing content",
+      "q6a_Following news or gathering information",
+      "q6a_Following the content of influencers or creators",
+      "q6a_Getting likes, comments or followers",
+      "q6a_I have nothing else to do",
+      "q6a_Meeting new people",
+      "q6a_Missing",
+      "q6a_Participating in online group discussions",
+      "q6a_Staying in contact with friends or family"
+    ]
+  },
+  "parent": {
+    "mart": "FL579_parent",
+    "raw_rows": 1741,
+    "excluded_missing_age": 0,
+    "excluded_missing_or_invalid_total_screen_minutes": 43,
+    "final_rows": 1698,
+    "dx1_rule": "Separate category for 'Don't know' (never merged with 'No'); Q8 and Q10 excluded",
+    "feature_columns": [
+      "reported_child_age",
+      "total_screen_hours",
+      "dx1_Dont_know",
+      "dx1_No",
+      "dx1_Yes_occasionally",
+      "dx1_Yes_regularly"
+    ]
+  }
+}
