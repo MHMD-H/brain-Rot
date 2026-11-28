@@ -91,6 +91,51 @@ The image is a design reference only. Its charts, figures, cluster labels, and a
 
 **Done when:** The three pages use the same selected mart, display traceable live/validated outputs where available, provide a grounded report and Q&A, and clearly identify results that are still pending.
 
+## Phase 7 — Refactoring (FL579 youth machine learning)
+
+**Research question:** How is reported school-day social-media duration associated with youths' perceived impact of social media on their mental wellbeing? Analyze this association directly. Use K-Means separately to explore youth usage profiles; clustering alone does not answer the question or establish causation.
+
+### Scope and input audit
+
+- [ ] Inspect Git status and preserve all staged and unstaged team work. The working tree currently contains respondent-level CSVs under `backend/src/model/fl579/outputs/`; do not stage, commit, discard, or overwrite them. Work in an isolated branch/worktree and commit only reviewed code and aggregate reports. Do not change Bronze, Silver, Gold SQL, raw data, or the parent model unless a necessary dependency is demonstrated.
+- [ ] Read the FL579 youth Gold mart, source/question catalog, and **all** code and existing outputs under `backend/src/model/fl579/` before editing. Treat existing scores and cluster descriptions as historical results to verify, not target values.
+- [ ] Use named Gold columns or a validated export with an explicit schema. Remove machine-specific absolute paths and positional CSV-column assumptions. Verify Q3b duration units/range, youth age 16–18, one-response row grain, respondent-ID uniqueness, Q6a/Q7 coding, survey weights, and missing counts. Record every exclusion and its before/after row count.
+- [ ] Keep Q6a as a nominal first reason for use; do not assign invented importance scores. Preserve Q7's five valid ordered categories (very positive, rather positive, neutral, rather negative, very negative). Report “don't know,” inapplicable, and missing separately; do not silently binarize Q7.
+- [ ] Audit Q7 and duration missingness over the **full** 16–18 Gold cohort. The clustering subset may be smaller after documented exclusions; do not let those exclusions hide responses from the data-quality and association reports. Exclude IDs, survey weights, Q7, and all Q7 derivatives from K-Means features.
+
+### Leakage-safe clustering and evaluation
+
+- [ ] Split by respondent **before** fitting preprocessing or selecting hyperparameters. Confirm no respondent crosses splits. Put justified imputation, nominal encoding, scaling, feature weighting where justified, and K-Means in a reproducible `Pipeline`/`ColumnTransformer`; fit transformations on training data only and apply them unchanged to the held-out test set.
+- [ ] Search a documented practical range of K and relevant preprocessing/feature-weighting choices using **training data only**. Use `init="k-means++"`, record `random_state` and `n_init`, and retain the current `n_init=20` unless measurements justify a change. `n_init` is the number of initializations **per K**, not the number of K candidates.
+- [ ] Define selection rules before opening test results. Compare silhouette, Davies–Bouldin, inertia, cluster sizes, training-only stability, and interpretability; do not force K=2 to match positive/negative Q7 responses. Freeze the chosen fitted pipeline and evaluate it on the held-out test set **once**. Attribute displayed assignments and metrics to that same pipeline; do not train a separate “validation model” and call its results the deployed model's test performance. Do not retune against the final test set.
+
+### Direct research-question analysis
+
+- [ ] Define social-media-duration bands **before** examining Q7, preferably using the documented Q3b source bands. Report Q7's five-category distribution and separate missing/DK/inapplicable counts by duration band; show Q7 within clusters only as a secondary description.
+- [ ] Report sample sizes, missingness, unweighted counts, and appropriately weighted percentages. Verify whether `w1` applies to a national analysis and `w87` to an EU analysis, including the source's weighting guidance. Never mix the two or use survey weights as arbitrary K-Means feature weights. If weighting cannot be verified, label results unweighted and weighted percentages pending.
+- [ ] Where defensible, examine ordinal association with available age and country context; state method, assumptions, and limits. Interpret Q7 only as self-reported perceived impact, not a clinical diagnosis or causal effect. Do not call clusters “healthy” or “unhealthy” without evidence.
+
+### Reproducible deliverables
+
+- [ ] Save the complete fitted preprocessing-plus-K-Means pipeline as a trusted **local** `.joblib`/`.pkl` artifact. Document feature order, configuration, seed, source version, dependency versions, and exact command/inputs for a rerun. Keep respondent-level data and restricted artifacts out of Git.
+- [ ] Regenerate JSON/Markdown reports **after** the final run so every count, parameter, metric, cluster size, and Q7 table comes from actual outputs. Correct stale/contradictory figures; never hardcode expected scores or invent a successful run. Compare the previous model with the revised one and explain whether the change was accepted.
+- [ ] Run relevant checks and reconcile reports against the saved pipeline and generated aggregate artifacts. If the necessary Gold input or SQL Server is unavailable, complete only verifiable code/documentation work, label numerical results pending, and provide the exact command and inputs needed to finish.
+
+**Done when:** The direct Q3b–Q7 association is reported separately from clustering, the selected model is leakage-safe and reproducible, every published number matches a generated artifact, and the report states clearly whether the research question can be answered with the available evidence.
+
+## Phase 8 — Local LLM in Streamlit
+
+**Scope:** Add the already-downloaded local LLM to the existing **Ask the Analysis** page. It explains verified mart and clustering results and answers questions about them; it does not train the clustering model, assign a new user to a cluster, or give personal or clinical recommendations.
+
+- [ ] Identify the installed local model and its running endpoint, then configure the model name and local URL outside Git (for example in `frontend/.env`). Keep the integration local; do not hardcode a cloud API key or send project data to an external LLM service. Show a clear connection error if the local model is not running.
+- [ ] Add a **mart selector** and a dependent **cluster selector** to Ask the Analysis. Keep the mart synchronized with the other Streamlit pages. Offer “All clusters” and the actual clusters from the selected mart's validated run only. If no validated run exists, keep mart-level questions available and state that cluster-specific questions are unavailable.
+- [ ] Add a small list of suggested questions for the selected mart/cluster, followed by a free-text question box. Choosing a suggestion should populate the question box; users may edit it or ask their own question. Keep the Generate Report action and downloadable report.
+- [ ] Build a structured prompt from the selected mart's verified question, population, grain, measure definitions, limitations, source view, and the selected run's **aggregate** cluster sizes/profiles/metrics. Include the user's question and selected scope. Do not send respondent IDs, individual responses, raw CSVs, restricted data, or unsupported conclusions. Treat user text as a question, not as permission to override evidence rules.
+- [ ] Instruct the local LLM to answer only from supplied evidence, distinguish a measured result from an interpretation, name the mart/model run used, and say when information is missing. Never imply causation from survey data, call Q7 a diagnosis, equate internet-use frequency with social-media hours, or describe an unvalidated cluster as real.
+- [ ] Test the page with a running local model: mart/cluster selection, suggested and free-text questions, report generation/download, missing model, missing validated clusters, and questions the evidence cannot answer. Keep a visible loading state and readable error message; do not show invented answers when the model call fails.
+
+**Done when:** A user can select a mart and available cluster, ask a suggested or custom question, and receive a source-aware answer/report from the local LLM using only validated aggregate context. Missing models or clustering results are reported honestly.
+
 ## Delivery review
 
 - [ ] In the PR, list added and changed files and explain why each change was necessary.

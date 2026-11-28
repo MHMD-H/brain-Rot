@@ -1,12 +1,19 @@
 """Read-only, allowlisted aggregate queries. No individual rows leave SQL Server."""
 
 import json
+import importlib
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 from catalog import MARTS
+import model_adapter
+
+
+# Streamlit reruns retain imported modules; refresh this small adapter when the
+# data-service module reloads after a source-code change.
+source_runs = importlib.reload(model_adapter).source_runs
 
 load_dotenv(Path(__file__).with_name(".env"), override=False)
 
@@ -15,7 +22,24 @@ class DataUnavailable(Exception):
     pass
 
 
+def _connection_hint(exc):
+    """Give an actionable diagnosis without displaying credentials or raw driver text."""
+    message = str(exc).lower()
+    if "certificate chain" in message or "certificate verify" in message or "ssl provider" in message:
+        return ("SQL Server's certificate is not trusted. Configure a trusted server certificate, "
+                "or for this local development instance explicitly set BRAIN_ROT_SQL_TRUST_SERVER_CERTIFICATE=1 in frontend/.env.")
+    if "login failed" in message or "18456" in message:
+        return "SQL Server rejected the login. Check the chosen Windows or SQL authentication and Gold-view permissions."
+    if "cannot open database" in message or "4060" in message:
+        return "The selected mart database is unavailable to this login. Check that it exists on this SQL Server instance."
+    if "server is not found" in message or "network-related" in message or "login timeout" in message or "could not open a connection" in message:
+        return "SQL Server could not be reached. Use the exact working SSMS Server name and check that the SQL Server service is running."
+    return "The read-only SQL Server connection failed. Check the server, driver, permissions, and validation status."
+
+
 def _connect(database):
+    # Pick up newly added local options on Streamlit reruns; shell variables still win.
+    load_dotenv(Path(__file__).with_name(".env"), override=False)
     if os.getenv("BRAIN_ROT_GOLD_VALIDATED") != "1":
         raise DataUnavailable("Gold validation has not been confirmed. Run the warehouse validation scripts, then set BRAIN_ROT_GOLD_VALIDATED=1 for this environment.")
     try:
@@ -27,7 +51,11 @@ def _connect(database):
         raise DataUnavailable("SQL Server is not configured. Set BRAIN_ROT_SQL_SERVER after Gold validation.")
     driver = os.getenv("BRAIN_ROT_ODBC_DRIVER", "ODBC Driver 18 for SQL Server")
     auth = os.getenv("BRAIN_ROT_SQL_AUTH", "trusted")
-    parts = [f"DRIVER={{{driver}}}", f"SERVER={server}", f"DATABASE={database}", "Encrypt=yes", "TrustServerCertificate=no", "ApplicationIntent=ReadOnly"]
+    trust_cert = os.getenv("BRAIN_ROT_SQL_TRUST_SERVER_CERTIFICATE", "0")
+    if trust_cert not in ("0", "1"):
+        raise DataUnavailable("BRAIN_ROT_SQL_TRUST_SERVER_CERTIFICATE must be 0 or 1.")
+    parts = [f"DRIVER={{{driver}}}", f"SERVER={server}", f"DATABASE={database}", "Encrypt=yes",
+             f"TrustServerCertificate={'yes' if trust_cert == '1' else 'no'}", "ApplicationIntent=ReadOnly"]
     if auth == "trusted":
         parts.append("Trusted_Connection=yes")
     elif auth == "password":
@@ -40,7 +68,7 @@ def _connect(database):
     try:
         return pyodbc.connect(";".join(parts), timeout=5, autocommit=True)
     except pyodbc.Error as exc:
-        raise DataUnavailable("The read-only SQL Server connection failed. Check the server, driver, permissions, and validation status.") from exc
+        raise DataUnavailable(_connection_hint(exc)) from exc
 
 
 def aggregates(mart_key, chart_label, country=None):
@@ -84,15 +112,58 @@ def countries(mart_key):
         raise DataUnavailable("Country options could not be loaded from Gold.") from exc
 
 
-def model_runs(mart_key):
-    """Optional reviewed aggregate artifact. File is local and ignored by Git."""
-    path = Path(__file__).parent / "local" / "cluster_runs.json"
-    if not path.exists():
-        return []
+def youth_duration_q7_distribution(country=None):
+    """Unweighted, aggregate Q7 counts by documented school-day duration bands."""
+    where = "WHERE iso_country_code = ?" if country else ""
+    sql = """
+    WITH classified AS (
+      SELECT CASE WHEN social_media_minutes_school_day IS NULL THEN 4
+                  WHEN social_media_minutes_school_day < 60 THEN 0
+                  WHEN social_media_minutes_school_day < 180 THEN 1
+                  WHEN social_media_minutes_school_day < 300 THEN 2
+                  ELSE 3 END AS duration_code,
+             CASE WHEN perceived_impact_ordinal BETWEEN 1 AND 5 THEN perceived_impact_ordinal
+                  WHEN LTRIM(RTRIM(perceived_impact_source_answer)) IN (N'6', N'Don''t know', N'DK') THEN 6
+                  WHEN LTRIM(RTRIM(perceived_impact_source_answer)) IN (N'.a', N'Inapplicable') THEN 7
+                  WHEN perceived_impact_source_answer IS NULL OR LTRIM(RTRIM(perceived_impact_source_answer)) = N'' THEN 8
+                  ELSE 9 END AS q7_code
+      FROM gold.v_eb_youth_16_18
+      {where}
+    )
+    SELECT duration_code, q7_code, COUNT_BIG(*) AS response_count
+    FROM classified GROUP BY duration_code, q7_code
+    ORDER BY duration_code, q7_code
+    """.format(where=where)
+    duration_labels = ("Under 1 hour", "1 to under 3 hours", "3 to under 5 hours", "5 hours or more", "Duration missing")
+    q7_labels = ("Very positive", "Rather positive", "Neither positive nor negative",
+                 "Rather negative", "Very negative", "Don't know", "Inapplicable", "Missing", "Other unrecognized answer")
     try:
+        with _connect("db_fl579") as connection:
+            rows = connection.cursor().execute(sql, *([country] if country else [])).fetchall()
+        totals = {}
+        for duration_code, _, count in rows:
+            totals[int(duration_code)] = totals.get(int(duration_code), 0) + int(count)
+        return [{"duration_band": duration_labels[int(band)], "q7_response": q7_labels[int(q7) - 1],
+                 "count": int(count), "band_total": totals[int(band)],
+                 "pct_within_band": round(100 * int(count) / totals[int(band)], 2)}
+                for band, q7, count in rows]
+    except DataUnavailable:
+        raise
+    except Exception as exc:
+        raise DataUnavailable("The Q3b–Q7 aggregate query failed. Check the youth Gold view and SELECT permission.") from exc
+
+
+def model_runs(mart_key, include_exploratory=False):
+    """Reviewed source summaries plus optional local validated aggregate runs."""
+    path = Path(__file__).parent / "local" / "cluster_runs.json"
+    try:
+        result = source_runs(mart_key)
+        if not include_exploratory:
+            result = [run for run in result if run["validation_status"] == "validated"]
+        if not path.exists():
+            return result
         payload = json.loads(path.read_text(encoding="utf-8"))
         runs = payload.get("runs", [])
-        result = []
         for run in runs:
             if run.get("mart_key") != mart_key or run.get("validation_status") != "validated":
                 continue
@@ -103,5 +174,5 @@ def model_runs(mart_key):
                 continue
             result.append(run)
         return result
-    except (ValueError, TypeError, OSError) as exc:
-        raise DataUnavailable("The local model artifact is invalid. Check its JSON structure and validation metadata.") from exc
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        raise DataUnavailable("A model summary is missing or inconsistent. Check the source validation reports and local aggregate artifact.") from exc

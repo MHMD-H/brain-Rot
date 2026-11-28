@@ -1,31 +1,114 @@
 {
   "source": "FL579 (16-18 cohort)",
   "note": "Generated for downstream LLM cluster interpretation and user assignment.",
-  "holdout_validation": {
+  "grid_search_validation": {
     "youth": {
-      "train_rows": 8037,
-      "test_rows": 2010,
-      "train_silhouette": 0.3312,
-      "test_silhouette": 0.3323,
-      "test_cluster_distribution": {
-        "0": 49.5,
-        "1": 44.63,
-        "2": 5.87
-      }
+      "best_k": 3,
+      "best_cv_silhouette": 0.3299,
+      "metrics_by_k": [
+        {
+          "k": 2,
+          "inertia": 19979.99,
+          "silhouette_score": 0.3156,
+          "cv_silhouette_score": 0.3077,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.3668
+        },
+        {
+          "k": 3,
+          "inertia": 14720.12,
+          "silhouette_score": 0.3307,
+          "cv_silhouette_score": 0.3299,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.1308
+        },
+        {
+          "k": 4,
+          "inertia": 13018.13,
+          "silhouette_score": 0.2522,
+          "cv_silhouette_score": 0.2549,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.4965
+        },
+        {
+          "k": 5,
+          "inertia": 11439.42,
+          "silhouette_score": 0.2526,
+          "cv_silhouette_score": 0.2548,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.424
+        },
+        {
+          "k": 6,
+          "inertia": 10389.52,
+          "silhouette_score": 0.2464,
+          "cv_silhouette_score": 0.2563,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.362
+        },
+        {
+          "k": 7,
+          "inertia": 9559.93,
+          "silhouette_score": 0.289,
+          "cv_silhouette_score": 0.295,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.3452
+        }
+      ]
     },
     "parent": {
-      "train_rows": 1358,
-      "test_rows": 340,
-      "train_silhouette": 0.4627,
-      "test_silhouette": 0.4502,
-      "test_cluster_distribution": {
-        "0": 15.88,
-        "1": 20.29,
-        "2": 21.18,
-        "3": 10.0,
-        "4": 20.88,
-        "5": 11.76
-      }
+      "best_k": 7,
+      "best_cv_silhouette": 0.4652,
+      "metrics_by_k": [
+        {
+          "k": 2,
+          "inertia": 2939.83,
+          "silhouette_score": 0.3414,
+          "cv_silhouette_score": 0.3422,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.2967
+        },
+        {
+          "k": 3,
+          "inertia": 2094.1,
+          "silhouette_score": 0.3754,
+          "cv_silhouette_score": 0.3754,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 1.0702
+        },
+        {
+          "k": 4,
+          "inertia": 1741.26,
+          "silhouette_score": 0.3778,
+          "cv_silhouette_score": 0.3788,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 0.9861
+        },
+        {
+          "k": 5,
+          "inertia": 1426.61,
+          "silhouette_score": 0.4086,
+          "cv_silhouette_score": 0.4121,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 0.97
+        },
+        {
+          "k": 6,
+          "inertia": 1203.51,
+          "silhouette_score": 0.4589,
+          "cv_silhouette_score": 0.4585,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 0.8923
+        },
+        {
+          "k": 7,
+          "inertia": 1068.58,
+          "silhouette_score": 0.4565,
+          "cv_silhouette_score": 0.4652,
+          "cv_folds_scored": 3,
+          "davies_bouldin_index": 0.9899
+        }
+      ]
     }
   },
   "youth_clusters": [
@@ -101,29 +184,73 @@
   "parent_clusters": [
     {
       "cluster_id": 0,
-      "n_rows": 262,
-      "share_pct": 15.43,
+      "n_rows": 316,
+      "share_pct": 18.61,
       "continuous_means": {
-        "reported_child_age": 18.0,
-        "total_screen_hours": 3.562
+        "reported_child_age": 17.0,
+        "total_screen_hours": 3.373
       },
       "top_encoded_categories_share": {
-        "dx1_Yes_regularly": 0.645,
-        "dx1_Yes_occasionally": 0.309,
-        "dx1_No": 0.031
+        "dx1_Yes_regularly": 1.0,
+        "dx1_Dont_know": 0.0,
+        "dx1_No": 0.0
       },
       "wellbeing_context_distribution": {
-        "Neither positive nor negative": 0.382,
-        "Rather positive": 0.172,
-        "Rather negative": 0.172,
-        "Very positive": 0.134,
-        "Very negative": 0.084,
-        "Inap. (not 1-2 in dx1)": 0.046,
-        "Don’t know": 0.011
+        "Neither positive nor negative": 0.358,
+        "Rather negative": 0.225,
+        "Rather positive": 0.212,
+        "Very positive": 0.123,
+        "Very negative": 0.076,
+        "Don’t know": 0.006
       }
     },
     {
       "cluster_id": 1,
+      "n_rows": 379,
+      "share_pct": 22.32,
+      "continuous_means": {
+        "reported_child_age": 16.0,
+        "total_screen_hours": 3.473
+      },
+      "top_encoded_categories_share": {
+        "dx1_Yes_regularly": 1.0,
+        "dx1_Dont_know": 0.0,
+        "dx1_No": 0.0
+      },
+      "wellbeing_context_distribution": {
+        "Neither positive nor negative": 0.346,
+        "Rather negative": 0.29,
+        "Rather positive": 0.198,
+        "Very positive": 0.111,
+        "Very negative": 0.047,
+        "Don’t know": 0.008
+      }
+    },
+    {
+      "cluster_id": 2,
+      "n_rows": 208,
+      "share_pct": 12.25,
+      "continuous_means": {
+        "reported_child_age": 17.0,
+        "total_screen_hours": 2.575
+      },
+      "top_encoded_categories_share": {
+        "dx1_Yes_occasionally": 0.846,
+        "dx1_No": 0.139,
+        "dx1_Dont_know": 0.014
+      },
+      "wellbeing_context_distribution": {
+        "Neither positive nor negative": 0.428,
+        "Rather negative": 0.168,
+        "Rather positive": 0.154,
+        "Inap. (not 1-2 in dx1)": 0.154,
+        "Very positive": 0.067,
+        "Very negative": 0.024,
+        "Don’t know": 0.005
+      }
+    },
+    {
+      "cluster_id": 3,
       "n_rows": 327,
       "share_pct": 19.26,
       "continuous_means": {
@@ -146,95 +273,71 @@
       }
     },
     {
-      "cluster_id": 2,
-      "n_rows": 166,
-      "share_pct": 9.78,
+      "cluster_id": 4,
+      "n_rows": 169,
+      "share_pct": 9.95,
       "continuous_means": {
-        "reported_child_age": 16.735,
-        "total_screen_hours": 10.263
+        "reported_child_age": 16.976,
+        "total_screen_hours": 8.173
       },
       "top_encoded_categories_share": {
-        "dx1_Yes_regularly": 0.627,
-        "dx1_Yes_occasionally": 0.343,
-        "dx1_No": 0.024
+        "dx1_Yes_regularly": 0.692,
+        "dx1_Yes_occasionally": 0.266,
+        "dx1_No": 0.03
       },
       "wellbeing_context_distribution": {
-        "Rather positive": 0.241,
-        "Neither positive nor negative": 0.235,
-        "Very positive": 0.223,
-        "Rather negative": 0.175,
-        "Very negative": 0.072,
-        "Inap. (not 1-2 in dx1)": 0.03,
+        "Neither positive nor negative": 0.29,
+        "Rather negative": 0.189,
+        "Very positive": 0.189,
+        "Rather positive": 0.178,
+        "Very negative": 0.089,
+        "Inap. (not 1-2 in dx1)": 0.041,
         "Don’t know": 0.024
       }
     },
     {
-      "cluster_id": 3,
-      "n_rows": 209,
-      "share_pct": 12.31,
-      "continuous_means": {
-        "reported_child_age": 17.0,
-        "total_screen_hours": 2.602
-      },
-      "top_encoded_categories_share": {
-        "dx1_Yes_occasionally": 0.852,
-        "dx1_No": 0.134,
-        "dx1_Dont_know": 0.014
-      },
-      "wellbeing_context_distribution": {
-        "Neither positive nor negative": 0.431,
-        "Rather negative": 0.167,
-        "Rather positive": 0.158,
-        "Inap. (not 1-2 in dx1)": 0.148,
-        "Very positive": 0.067,
-        "Very negative": 0.024,
-        "Don’t know": 0.005
-      }
-    },
-    {
-      "cluster_id": 4,
-      "n_rows": 354,
-      "share_pct": 20.85,
-      "continuous_means": {
-        "reported_child_age": 17.0,
-        "total_screen_hours": 3.682
-      },
-      "top_encoded_categories_share": {
-        "dx1_Yes_regularly": 0.992,
-        "dx1_No": 0.008,
-        "dx1_Dont_know": 0.0
-      },
-      "wellbeing_context_distribution": {
-        "Neither positive nor negative": 0.362,
-        "Rather negative": 0.223,
-        "Rather positive": 0.203,
-        "Very positive": 0.119,
-        "Very negative": 0.079,
-        "Inap. (not 1-2 in dx1)": 0.008,
-        "Don’t know": 0.006
-      }
-    },
-    {
       "cluster_id": 5,
-      "n_rows": 380,
-      "share_pct": 22.38,
+      "n_rows": 49,
+      "share_pct": 2.89,
       "continuous_means": {
-        "reported_child_age": 16.0,
-        "total_screen_hours": 3.482
+        "reported_child_age": 16.408,
+        "total_screen_hours": 13.695
       },
       "top_encoded_categories_share": {
-        "dx1_Yes_regularly": 0.997,
-        "dx1_Dont_know": 0.003,
-        "dx1_No": 0.0
+        "dx1_Yes_regularly": 0.633,
+        "dx1_Yes_occasionally": 0.347,
+        "dx1_No": 0.02
       },
       "wellbeing_context_distribution": {
-        "Neither positive nor negative": 0.345,
-        "Rather negative": 0.289,
-        "Rather positive": 0.197,
-        "Very positive": 0.111,
-        "Very negative": 0.047,
-        "Don’t know": 0.008,
-        "Inap. (not 1-2 in dx1)": 0.003
+        "Rather positive": 0.327,
+        "Neither positive nor negative": 0.245,
+        "Very positive": 0.204,
+        "Rather negative": 0.122,
+        "Very negative": 0.082,
+        "Inap. (not 1-2 in dx1)": 0.02
+      }
+    },
+    {
+      "cluster_id": 6,
+      "n_rows": 250,
+      "share_pct": 14.72,
+      "continuous_means": {
+        "reported_child_age": 18.0,
+        "total_screen_hours": 3.348
+      },
+      "top_encoded_categories_share": {
+        "dx1_Yes_regularly": 0.64,
+        "dx1_Yes_occasionally": 0.312,
+        "dx1_No": 0.032
+      },
+      "wellbeing_context_distribution": {
+        "Neither positive nor negative": 0.376,
+        "Rather positive": 0.18,
+        "Rather negative": 0.176,
+        "Very positive": 0.132,
+        "Very negative": 0.076,
+        "Inap. (not 1-2 in dx1)": 0.048,
+        "Don’t know": 0.012
       }
     }
   ]

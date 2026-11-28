@@ -4,42 +4,55 @@
     "rows_clustered": 10047,
     "num_features": 13,
     "best_k": 3,
-    "best_silhouette": 0.3305,
+    "model_artifact": "youth_kmeans.joblib",
+    "best_silhouette": 0.3299,
     "metrics_by_k": [
       {
         "k": 2,
         "inertia": 19979.99,
-        "silhouette_score": 0.3076,
+        "silhouette_score": 0.3156,
+        "cv_silhouette_score": 0.3077,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.3668
       },
       {
         "k": 3,
         "inertia": 14720.12,
-        "silhouette_score": 0.3305,
+        "silhouette_score": 0.3307,
+        "cv_silhouette_score": 0.3299,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.1308
       },
       {
         "k": 4,
         "inertia": 13018.13,
-        "silhouette_score": 0.253,
+        "silhouette_score": 0.2522,
+        "cv_silhouette_score": 0.2549,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.4965
       },
       {
         "k": 5,
         "inertia": 11439.42,
-        "silhouette_score": 0.2539,
+        "silhouette_score": 0.2526,
+        "cv_silhouette_score": 0.2548,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.424
       },
       {
         "k": 6,
         "inertia": 10389.52,
-        "silhouette_score": 0.2486,
+        "silhouette_score": 0.2464,
+        "cv_silhouette_score": 0.2563,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.362
       },
       {
         "k": 7,
         "inertia": 9559.93,
-        "silhouette_score": 0.2889,
+        "silhouette_score": 0.289,
+        "cv_silhouette_score": 0.295,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.3452
       }
     ],
@@ -92,63 +105,104 @@
     "mart": "parent",
     "rows_clustered": 1698,
     "num_features": 6,
-    "best_k": 6,
-    "best_silhouette": 0.4589,
+    "best_k": 7,
+    "model_artifact": "parent_kmeans.joblib",
+    "best_silhouette": 0.4652,
     "metrics_by_k": [
       {
         "k": 2,
         "inertia": 2939.83,
         "silhouette_score": 0.3414,
+        "cv_silhouette_score": 0.3422,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.2967
       },
       {
         "k": 3,
         "inertia": 2094.1,
         "silhouette_score": 0.3754,
+        "cv_silhouette_score": 0.3754,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 1.0702
       },
       {
         "k": 4,
         "inertia": 1741.26,
         "silhouette_score": 0.3778,
+        "cv_silhouette_score": 0.3788,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 0.9861
       },
       {
         "k": 5,
         "inertia": 1426.61,
         "silhouette_score": 0.4086,
+        "cv_silhouette_score": 0.4121,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 0.97
       },
       {
         "k": 6,
         "inertia": 1203.51,
         "silhouette_score": 0.4589,
+        "cv_silhouette_score": 0.4585,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 0.8923
       },
       {
         "k": 7,
         "inertia": 1068.58,
         "silhouette_score": 0.4565,
+        "cv_silhouette_score": 0.4652,
+        "cv_folds_scored": 3,
         "davies_bouldin_index": 0.9899
       }
     ],
     "cluster_profiles": [
       {
         "cluster": 0,
-        "size": 262,
-        "share_pct": 15.43,
+        "size": 316,
+        "share_pct": 18.61,
         "means": {
-          "reported_child_age": 18.0,
-          "total_screen_hours": 3.562
+          "reported_child_age": 17.0,
+          "total_screen_hours": 3.373
         },
         "top_parent_q6_wellbeing_impact_shares": {
-          "Neither positive nor negative": 0.382,
-          "Rather positive": 0.172,
-          "Rather negative": 0.172
+          "Neither positive nor negative": 0.358,
+          "Rather negative": 0.225,
+          "Rather positive": 0.212
         }
       },
       {
         "cluster": 1,
+        "size": 379,
+        "share_pct": 22.32,
+        "means": {
+          "reported_child_age": 16.0,
+          "total_screen_hours": 3.473
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.346,
+          "Rather negative": 0.29,
+          "Rather positive": 0.198
+        }
+      },
+      {
+        "cluster": 2,
+        "size": 208,
+        "share_pct": 12.25,
+        "means": {
+          "reported_child_age": 17.0,
+          "total_screen_hours": 2.575
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.428,
+          "Rather negative": 0.168,
+          "Rather positive": 0.154
+        }
+      },
+      {
+        "cluster": 3,
         "size": 327,
         "share_pct": 19.26,
         "means": {
@@ -162,59 +216,45 @@
         }
       },
       {
-        "cluster": 2,
-        "size": 166,
-        "share_pct": 9.78,
-        "means": {
-          "reported_child_age": 16.735,
-          "total_screen_hours": 10.263
-        },
-        "top_parent_q6_wellbeing_impact_shares": {
-          "Rather positive": 0.241,
-          "Neither positive nor negative": 0.235,
-          "Very positive": 0.223
-        }
-      },
-      {
-        "cluster": 3,
-        "size": 209,
-        "share_pct": 12.31,
-        "means": {
-          "reported_child_age": 17.0,
-          "total_screen_hours": 2.602
-        },
-        "top_parent_q6_wellbeing_impact_shares": {
-          "Neither positive nor negative": 0.431,
-          "Rather negative": 0.167,
-          "Rather positive": 0.158
-        }
-      },
-      {
         "cluster": 4,
-        "size": 354,
-        "share_pct": 20.85,
+        "size": 169,
+        "share_pct": 9.95,
         "means": {
-          "reported_child_age": 17.0,
-          "total_screen_hours": 3.682
+          "reported_child_age": 16.976,
+          "total_screen_hours": 8.173
         },
         "top_parent_q6_wellbeing_impact_shares": {
-          "Neither positive nor negative": 0.362,
-          "Rather negative": 0.223,
-          "Rather positive": 0.203
+          "Neither positive nor negative": 0.29,
+          "Rather negative": 0.189,
+          "Very positive": 0.189
         }
       },
       {
         "cluster": 5,
-        "size": 380,
-        "share_pct": 22.38,
+        "size": 49,
+        "share_pct": 2.89,
         "means": {
-          "reported_child_age": 16.0,
-          "total_screen_hours": 3.482
+          "reported_child_age": 16.408,
+          "total_screen_hours": 13.695
         },
         "top_parent_q6_wellbeing_impact_shares": {
-          "Neither positive nor negative": 0.345,
-          "Rather negative": 0.289,
-          "Rather positive": 0.197
+          "Rather positive": 0.327,
+          "Neither positive nor negative": 0.245,
+          "Very positive": 0.204
+        }
+      },
+      {
+        "cluster": 6,
+        "size": 250,
+        "share_pct": 14.72,
+        "means": {
+          "reported_child_age": 18.0,
+          "total_screen_hours": 3.348
+        },
+        "top_parent_q6_wellbeing_impact_shares": {
+          "Neither positive nor negative": 0.376,
+          "Rather positive": 0.18,
+          "Rather negative": 0.176
         }
       }
     ]

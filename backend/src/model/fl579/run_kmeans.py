@@ -1,12 +1,14 @@
 from pathlib import Path
 import json
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.metrics import davies_bouldin_score, silhouette_score
+from sklearn.model_selection import KFold, ParameterGrid
 from sklearn.preprocessing import StandardScaler
 
-OUT_DIR = Path(r"C:\Users\a\source\repos\MHMD-H\brain-Rot\backend\src\model\fl579\outputs")
+OUT_DIR = Path(__file__).resolve().parent / "outputs"
 ID_COLS = ["fact_id", "participant_key", "source_person_id"]
 
 
@@ -23,40 +25,71 @@ def run_mart_clustering(
     df_ctx = pd.read_csv(context_path, encoding="utf-8-sig")
 
     # فصل أعمدة الموديل عن أعمدة التتبع
-    feature_cols = [c for c in df_feat.columns if c not in ID_COLS]
+    feature_cols = [c for c in df_feat.columns if c not in ID_COLS and c != context_desc_col]
     X_raw = df_feat[feature_cols].copy()
 
     # Scaling: توحيد مقياس المتغيرات المستمرة مع الحفاظ على باقي الفيتشرز الرقمية
-    scaler = StandardScaler()
-    X_scaled = X_raw.astype(float).copy()
-    existing_cont = [c for c in numeric_continuous_cols if c in X_scaled.columns]
-    X_scaled[existing_cont] = scaler.fit_transform(X_scaled[existing_cont])
+    existing_cont = [c for c in numeric_continuous_cols if c in X_raw.columns]
+    folds = KFold(n_splits=3, shuffle=True, random_state=42)
 
     metrics_by_k = []
     best_k = None
     best_sil = -1.0
     best_model = None
+    best_scaler = None
 
-    for k in range(k_min, k_max + 1):
-        model = KMeans(n_clusters=k, random_state=42, n_init=20)
+    for params in ParameterGrid({"n_clusters": range(k_min, k_max + 1)}):
+        k = params["n_clusters"]
+        fold_scores = []
+        for train_idx, validation_idx in folds.split(X_raw):
+            X_train = X_raw.iloc[train_idx].astype(float).copy()
+            X_validation = X_raw.iloc[validation_idx].astype(float).copy()
+            if existing_cont:
+                fold_scaler = StandardScaler()
+                X_train[existing_cont] = fold_scaler.fit_transform(X_train[existing_cont])
+                X_validation[existing_cont] = fold_scaler.transform(X_validation[existing_cont])
+            fold_model = KMeans(init="k-means++", n_clusters=k, random_state=42, n_init=20)
+            fold_model.fit(X_train)
+            validation_labels = fold_model.predict(X_validation)
+            if len(set(validation_labels)) > 1:
+                fold_scores.append(float(silhouette_score(
+                    X_validation, validation_labels, sample_size=min(1000, len(X_validation)), random_state=42
+                )))
+
+        scaler = StandardScaler()
+        X_scaled = X_raw.astype(float).copy()
+        if existing_cont:
+            X_scaled[existing_cont] = scaler.fit_transform(X_scaled[existing_cont])
+        model = KMeans(init="k-means++", n_clusters=k, random_state=42, n_init=20)
         labels = model.fit_predict(X_scaled)
-        sil = float(silhouette_score(X_scaled, labels))
+        sil = float(silhouette_score(X_scaled, labels, sample_size=min(2000, len(X_scaled)), random_state=42))
         dbi = float(davies_bouldin_score(X_scaled, labels))
         inertia = float(model.inertia_)
+        cv_sil = float(np.mean(fold_scores)) if fold_scores else -1.0
 
         metrics_by_k.append({
             "k": k,
             "inertia": round(inertia, 2),
             "silhouette_score": round(sil, 4),
+            "cv_silhouette_score": round(cv_sil, 4),
+            "cv_folds_scored": len(fold_scores),
             "davies_bouldin_index": round(dbi, 4),
         })
 
-        if sil > best_sil:
-            best_sil = sil
+        if cv_sil > best_sil:
+            best_sil = cv_sil
             best_k = k
             best_model = model
+            best_scaler = scaler
 
     best_labels = best_model.predict(X_scaled)
+    model_path = OUT_DIR / f"{mart_name}_kmeans.joblib"
+    joblib.dump({
+        "model": best_model,
+        "scaler": best_scaler,
+        "feature_columns": feature_cols,
+        "continuous_columns": existing_cont,
+    }, model_path)
 
     # حفظ المخرجات المرقّمة بالكلاستر
     assigned_df = df_feat.copy()
@@ -100,6 +133,7 @@ def run_mart_clustering(
         "rows_clustered": int(len(assigned_df)),
         "num_features": len(feature_cols),
         "best_k": int(best_k),
+        "model_artifact": model_path.name,
         "best_silhouette": round(best_sil, 4),
         "metrics_by_k": metrics_by_k,
         "cluster_profiles": cluster_profiles,

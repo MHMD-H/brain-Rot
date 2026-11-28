@@ -28,7 +28,7 @@ MARTS = {
             "Eurobarometer FL579 youth, ZA9166 v1.0.0", "Independent youth responses", "Respondents aged 16–18",
             "One youth response; source key participant_id",
             ("Q3b school-day social-media minutes: q3_2_hr + q3_2_min, valid total ≤1,440.",
-             "Q7 perceived impact ordinal 1–5; don't know and inapplicable excluded from the ordinal.",
+             "Q7 perceived impact on mental wellbeing: 1 very positive, 2 rather positive, 3 neither positive nor negative, 4 rather negative, 5 very negative; 6 don't know and inapplicable are outside the ordinal.",
              "Q6a first stated reason; w1 national and w87 EU weights require analysis-specific use."),
             ("Q7 is a perception, not a clinical diagnosis.", "Unverified Q8 battery items are excluded.",
              "Observational responses do not establish causation."),

@@ -1,11 +1,13 @@
 """Brain Rot Insights — research-facing Streamlit explorer."""
 
 from pathlib import Path
+from html import escape
 
 import streamlit as st
 
 from catalog import MARTS
-from data_service import DataUnavailable, aggregates, countries, model_runs
+from cluster_presentation import AXES, FEATURE_LABELS, describe, means
+from data_service import DataUnavailable, aggregates, countries, model_runs, youth_duration_q7_distribution
 from llm_service import LocalModelUnavailable, evidence, generate_answer
 
 
@@ -91,31 +93,109 @@ def overview(mart):
             st.info("Results not available yet. " + str(exc))
     with definitions_col:
         note(mart)
+    if mart.key == "youth":
+        st.subheader("School-day duration and perceived impact")
+        st.caption(f"Q3b duration bands × original Q7 response categories for {country or 'all countries'}. Counts and within-band percentages are unweighted descriptions; they do not establish causation.")
+        try:
+            with st.spinner("Loading Q3b–Q7 distribution…"):
+                distribution = youth_duration_q7_distribution(country)
+            if distribution:
+                st.dataframe(distribution, hide_index=True, use_container_width=True)
+            else:
+                st.info("No Q3b–Q7 aggregate rows are available.")
+        except DataUnavailable as exc:
+            st.info("Q3b–Q7 distribution is unavailable. " + str(exc))
 
 
 def cluster(mart):
-    heading("Cluster Explorer", "Inspect evaluated runs for one source and one mart at a time.")
+    heading("Cluster Explorer", "Compare the recorded groups, their sizes, and what their measured profiles describe.")
     try:
-        runs = model_runs(mart.key)
+        runs = model_runs(mart.key, include_exploratory=True)
     except DataUnavailable as exc:
         st.error(str(exc))
         return
     if not runs:
-        st.info("Results not available yet. Add a validated aggregate model run for this mart to inspect its clusters. No model is trained by this app.")
+        st.info("No aggregate cluster report is available for this mart. No model is trained by this page.")
         st.caption(f"Selected mart: `{mart.database}.{mart.view}`")
         return
     run = st.selectbox("Model run", runs, format_func=lambda item: item["run_id"], key=f"run_{mart.key}")
-    st.markdown(f"**Features:** {', '.join(run['features'])}  \n**Preprocessing:** {run['preprocessing']}")
-    st.caption(f"Model run: {run['run_id']} · Source: {mart.database}.{run['source_view']} · Validation: {run['validation_reference']}")
-    st.subheader("Evaluation metrics")
-    st.json(run["metrics"], expanded=True)
+    status = run["validation_status"]
+    if status == "validated":
+        st.success("Validated descriptive run: the held-out evaluation and source checks are recorded.")
+    elif status == "rejected":
+        st.error("Research-only groups: final validation rejected these clusters as unstable. The charts below show the training split for inspection, not a usable segmentation.")
+    else:
+        st.warning("Exploratory run: the FL579 profiles were fitted on all model rows and have no untouched held-out test result.")
+    if run.get("limitations") and status != "rejected":
+        st.caption(run["limitations"])
+
     import pandas as pd
-    frame = pd.DataFrame([{"Cluster": str(c["id"]), "Size": int(c["size"])} for c in run["clusters"]])
-    st.bar_chart(frame.set_index("Cluster"), y="Size", color="#087F8C", use_container_width=True)
-    choice = st.selectbox("Inspect cluster", run["clusters"], format_func=lambda c: str(c["id"]), key=f"cluster_{mart.key}")
-    st.markdown(f"**Aggregate profile: cluster {choice['id']}**")
-    st.json(choice["profile"], expanded=True)
-    st.caption("Profiles are aggregate model output. Cluster labels describe this run only; they are not diagnoses or causal effects.")
+    import altair as alt
+
+    clusters = run["clusters"]
+    total = sum(int(item["size"]) for item in clusters)
+    metrics = run["metrics"]
+    score = metrics.get("test_silhouette") if status == "validated" else metrics.get("cv_silhouette", metrics.get("train_silhouette"))
+    score_label = "Held-out silhouette" if status == "validated" else "CV silhouette" if "cv_silhouette" in metrics else "Training silhouette"
+    summary_columns = st.columns(3)
+    summary_columns[0].metric("People in displayed profiles", f"{total:,}")
+    summary_columns[1].metric("Recorded clusters", str(len(clusters)))
+    summary_columns[2].metric(score_label, f"{score:.3f}" if isinstance(score, (int, float)) else "Not available")
+    st.caption(f"Profile scope: {'training split' if 'train_rows' in metrics else 'full fitted sample'} · Source: `{mart.database}.{run['source_view']}` · Run: {run['run_id']}")
+
+    x_key, y_key, x_title, y_title = AXES[mart.key]
+    colors = ["#2556bf", "#0b9a96", "#ef765e", "#8c68c4", "#d4a343", "#4d7890", "#d574a4"]
+    points = pd.DataFrame([{"cluster": f"Cluster {item['id']}", "size": int(item["size"]),
+                            "x": means(item)[x_key], "y": means(item)[y_key]}
+                           for item in clusters])
+    palette = alt.Scale(domain=points["cluster"].tolist(), range=colors[:len(points)])
+    left, right = st.columns([1.65, 1], gap="large")
+    with left:
+        st.subheader("Cluster map")
+        st.caption("Each bubble is one cluster's mean profile, sized by its training or fitted count. No individual responses are plotted.")
+        base = alt.Chart(points).encode(
+            x=alt.X("x:Q", title=x_title, scale=alt.Scale(zero=False)),
+            y=alt.Y("y:Q", title=y_title, scale=alt.Scale(zero=False)),
+            tooltip=["cluster:N", alt.Tooltip("x:Q", title=x_title, format=".3f"),
+                     alt.Tooltip("y:Q", title=y_title, format=".3f"), "size:Q"],
+        )
+        bubbles = base.mark_circle(opacity=0.85, stroke="#ffffff", strokeWidth=2).encode(
+            size=alt.Size("size:Q", scale=alt.Scale(range=[500, 2300]), legend=None),
+            color=alt.Color("cluster:N", scale=palette, legend=None))
+        labels = base.mark_text(dy=-26, fontSize=12, fontWeight="bold", color="#102a43").encode(text="cluster:N")
+        st.altair_chart((bubbles + labels).properties(height=320), use_container_width=True)
+    with right:
+        st.subheader("Cluster size")
+        donut = alt.Chart(points).mark_arc(innerRadius=58, outerRadius=104).encode(
+            theta=alt.Theta("size:Q", stack=True), color=alt.Color("cluster:N", scale=palette),
+            tooltip=["cluster:N", "size:Q"])
+        st.altair_chart(donut.properties(height=320), use_container_width=True)
+
+    st.subheader("What each cluster represents")
+    cards = []
+    for index, item in enumerate(clusters):
+        title, sentence = describe(mart.key, item, clusters)
+        share = 100 * int(item["size"]) / total
+        cards.append(f'<article class="cluster-card" style="--cluster-color:{colors[index]}">'
+                     f'<div class="cluster-card-top"><span>Cluster {escape(str(item["id"]))}</span>'
+                     f'<strong>{int(item["size"]):,} people · {share:.1f}%</strong></div>'
+                     f'<h3>{escape(title)}</h3><p>{escape(sentence)}</p></article>')
+    st.markdown('<div class="cluster-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
+
+    comparison = pd.DataFrame([{"Cluster": f"Cluster {item['id']}", "People": int(item["size"]),
+                                **{FEATURE_LABELS.get(key, key): round(float(value), 3)
+                                   for key, value in means(item).items()}}
+                               for item in clusters])
+    st.subheader("Compare recorded means")
+    st.dataframe(comparison, hide_index=True, use_container_width=True)
+    st.caption("These are descriptive means in the source units. Cluster names and colors are local to this run; they are not diagnoses or causal effects.")
+    with st.expander("Model setup, metrics, and source report"):
+        if run.get("limitations"):
+            st.markdown(f"**Limits:** {run['limitations']}")
+        st.markdown(f"**Features:** {', '.join(run['features'])}")
+        st.markdown(f"**Preprocessing:** {run['preprocessing']}")
+        st.markdown(f"**Source report:** `{run['validation_reference']}`")
+        st.json(metrics, expanded=False)
 
 
 def ask(mart):
@@ -135,7 +215,12 @@ def ask(mart):
         cluster_choice = st.selectbox("Cluster", choices, key=f"ask_cluster_{mart.key}_{run['run_id']}")
         cluster_id = None if cluster_choice == "All clusters" else cluster_choice
     else:
-        st.info("No validated cluster run is available for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
+        if mart.key in ("youth", "parent"):
+            st.info("FL579 exploratory clusters are visible in Cluster Explorer, but this run has no held-out test result. Cluster-specific LLM questions stay unavailable; you can ask mart-level questions.")
+        elif mart.key in ("memory", "interruption"):
+            st.info("The source validation rejected stable K-Means clusters for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
+        else:
+            st.info("No validated cluster run is available for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
         cluster_id = None
 
     st.subheader("Suggested questions")
@@ -153,7 +238,26 @@ def ask(mart):
         else:
             with st.spinner("Asking the local model and preparing the report…"):
                 try:
-                    response = generate_answer(evidence(mart, question, run, cluster_id))
+                    gold_summaries = []
+                    for chart_label in mart.charts:
+                        try:
+                            rows, measure_label = aggregates(mart.key, chart_label)
+                            gold_summaries.append({"chart": chart_label, "measure": measure_label,
+                                                   "source_view": f"{mart.database}.{mart.view}",
+                                                   "weighting": "unweighted descriptive", "rows": rows})
+                        except DataUnavailable as exc:
+                            st.warning("Live Gold summaries are unavailable: " + str(exc))
+                            gold_summaries = []
+                            break
+                    if mart.key == "youth":
+                        try:
+                            gold_summaries.append({"chart": "Q3b duration × Q7 response distribution",
+                                                   "source_view": f"{mart.database}.{mart.view}",
+                                                   "country_scope": "all countries", "weighting": "unweighted descriptive",
+                                                   "rows": youth_duration_q7_distribution()})
+                        except DataUnavailable as exc:
+                            st.warning("Q3b–Q7 distribution is unavailable: " + str(exc))
+                    response = generate_answer(evidence(mart, question, run, cluster_id, gold_summaries))
                 except LocalModelUnavailable as exc:
                     st.error(str(exc))
                 else:
@@ -165,7 +269,7 @@ def ask(mart):
                               f"**Population:** {mart.population}\n\n**Grain:** {mart.grain}\n\n"
                               f"## Answer\n\n{response}\n\n## Measures\n\n" + "\n".join(f"- {v}" for v in mart.measures)
                               + "\n\n## Limitations\n\n" + "\n".join(f"- {v}" for v in mart.limitations)
-                              + "\n\nThis note uses reviewed definitions and optional aggregate model metadata. It does not inspect individual responses or establish statistical significance.\n")
+                              + "\n\nThis note uses reviewed definitions, optional unweighted Gold group summaries, and optional aggregate model metadata. It does not inspect individual responses or establish statistical significance.\n")
                     st.session_state[report_key] = {"scope": scope, "text": report}
     saved = st.session_state.get(report_key)
     if saved and saved["scope"] == scope:
