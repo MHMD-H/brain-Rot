@@ -6,6 +6,7 @@ import streamlit as st
 
 from catalog import MARTS
 from data_service import DataUnavailable, aggregates, countries, model_runs
+from llm_service import LocalModelUnavailable, evidence, generate_answer
 
 
 st.set_page_config(page_title="Brain Rot Insights", layout="wide", initial_sidebar_state="collapsed")
@@ -117,71 +118,60 @@ def cluster(mart):
     st.caption("Profiles are aggregate model output. Cluster labels describe this run only; they are not diagnoses or causal effects.")
 
 
-def answer(mart, question, run):
-    q = question.lower()
-    if not q.strip():
-        return "Enter a question or choose a suggestion."
-    if any(term in q for term in ("cause", "caus", "prove", "سبب", "يؤدي")):
-        return "The available observational or descriptive aggregates cannot establish causation. A controlled design and appropriate validation would be needed."
-    if mart.key == "ukhls" and any(term in q for term in ("trend", "time", "longitudinal", "social-media", "social media", "سوشيال")):
-        return "Only Wave 15 is loaded, so a longitudinal trend cannot be estimated. Social-media hours are absent from this file; internet-use frequency is a different measure."
-    if mart.key == "parent" and any(term in q for term in ("action", "concern", "الإجراء", "قلق")):
-        return "Specific Q8 concern and Q10 action item meanings have not been verified, so this evidence cannot answer that question yet."
-    if mart.key == "interruption" and any(term in q for term in ("age", "العمر")):
-        return "The experiment does not document participant ages. An age-specific conclusion is unavailable."
-    if "cluster" in q or "كلاستر" in q:
-        if not run:
-            return "Validated clustering output is not available for this mart. No cluster claim can be made yet."
-        return (f"Run {run['run_id']} uses {', '.join(run['features'])}. "
-                f"Recorded evaluation metrics: {run['metrics']}. "
-                "The aggregate cluster profiles appear in the report and Cluster Explorer. "
-                "A substantive interpretation still requires the recorded validation reference and feature definitions.")
-    return (f"The documented question for {mart.title} is: {mart.question} "
-            f"Its measures are {' '.join(mart.measures)} "
-            "Definitions alone do not establish a numerical association. Inspect validated Gold aggregates in Mart Overview; a tested association analysis is required for a relationship or performance claim.")
-
-
 def ask(mart):
     heading("Ask the Analysis", "Ask about the selected mart and create a source-aware research note.")
-    st.info("This page currently writes a definition-grounded report. A local LLM is not connected yet; numerical and cluster claims require validated results.")
-    st.subheader("Suggested questions")
-    cols = st.columns(3)
-    for i, question in enumerate(mart.questions):
-        if cols[i].button(question, key=f"suggest_{mart.key}_{i}", use_container_width=True):
-            st.session_state[f"question_{mart.key}"] = question
-    question = st.text_area("Your question", key=f"question_{mart.key}", placeholder="Ask about definitions, coverage, or what the evidence can support…", height=96)
     try:
         runs = model_runs(mart.key)
     except DataUnavailable as exc:
         st.error(str(exc))
         runs = []
-    run = runs[0] if runs else None
+    run_key = f"run_{mart.key}"
+    previous = st.session_state.get(run_key)
+    run = next((item for item in runs if item["run_id"] == previous.get("run_id")), None) if isinstance(previous, dict) else None
+    run = run or (runs[0] if runs else None)
+    if run:
+        st.caption(f"Validated model run: {run['run_id']} · {run['validation_reference']}")
+        choices = ["All clusters", *(str(c["id"]) for c in run["clusters"])]
+        cluster_choice = st.selectbox("Cluster", choices, key=f"ask_cluster_{mart.key}_{run['run_id']}")
+        cluster_id = None if cluster_choice == "All clusters" else cluster_choice
+    else:
+        st.info("No validated cluster run is available for this mart. You can ask mart-level questions; cluster-specific choices are unavailable.")
+        cluster_id = None
+
+    st.subheader("Suggested questions")
+    cols = st.columns(3)
+    for i, suggestion in enumerate(mart.questions):
+        if cols[i].button(suggestion, key=f"suggest_{mart.key}_{i}", use_container_width=True):
+            st.session_state[f"question_{mart.key}"] = suggestion
+    question = st.text_area("Your question", key=f"question_{mart.key}", placeholder="Ask about definitions, coverage, or what the evidence can support…", height=96)
+    scope = (question, run["run_id"] if run else None, cluster_id)
+    report_key = f"report_{mart.key}"
     if st.button("Generate Report", type="primary", use_container_width=True):
+        st.session_state.pop(report_key, None)
         if not question.strip():
             st.warning("Enter a question before generating a report.")
         else:
-            with st.spinner("Preparing a source-aware report…"):
-                response = answer(mart, question, run)
-                model_section = ""
-                if run:
-                    model_section = ("\n\n## Validated aggregate model output\n\n"
-                                     f"Validation reference: {run['validation_reference']}\n\n"
-                                     f"Features: {', '.join(run['features'])}\n\n"
-                                     f"Preprocessing: {run['preprocessing']}\n\n"
-                                     + "Metrics: " + ", ".join(f"{k}: {v}" for k, v in run["metrics"].items())
-                                     + "\n\n" + "\n".join(f"- Cluster {c['id']}: size {c['size']}; aggregate profile {c['profile']}" for c in run["clusters"]))
-                report = (f"# {mart.title} — analysis note\n\n**Question:** {question}\n\n"
-                          f"**Source:** {mart.database}.{mart.view}\n\n"
-                          f"**Model run:** {run['run_id'] if run else 'None validated for this mart'}\n\n"
-                          f"## Answer\n\n{response}\n\n## Measures\n\n" + "\n".join(f"- {v}" for v in mart.measures)
-                          + model_section + "\n\n## Limitations\n\n" + "\n".join(f"- {v}" for v in mart.limitations)
-                          + "\n\nThis note uses reviewed definitions and optional aggregate model metadata. It does not inspect individual responses or establish statistical significance.\n")
-                st.session_state[f"report_{mart.key}"] = report
-    report = st.session_state.get(f"report_{mart.key}")
-    if report:
+            with st.spinner("Asking the local model and preparing the report…"):
+                try:
+                    response = generate_answer(evidence(mart, question, run, cluster_id))
+                except LocalModelUnavailable as exc:
+                    st.error(str(exc))
+                else:
+                    report = (f"# {mart.title} — analysis note\n\n**Question:** {question}\n\n"
+                              f"**Source:** `{mart.database}.{mart.view}`\n\n"
+                              f"**Cluster scope:** {cluster_id if cluster_id is not None else 'All clusters'}\n\n"
+                              f"**Model run:** {run['run_id'] if run else 'None validated for this mart'}\n\n"
+                              f"**Validation reference:** {run['validation_reference'] if run else 'No validated cluster run'}\n\n"
+                              f"**Population:** {mart.population}\n\n**Grain:** {mart.grain}\n\n"
+                              f"## Answer\n\n{response}\n\n## Measures\n\n" + "\n".join(f"- {v}" for v in mart.measures)
+                              + "\n\n## Limitations\n\n" + "\n".join(f"- {v}" for v in mart.limitations)
+                              + "\n\nThis note uses reviewed definitions and optional aggregate model metadata. It does not inspect individual responses or establish statistical significance.\n")
+                    st.session_state[report_key] = {"scope": scope, "text": report}
+    saved = st.session_state.get(report_key)
+    if saved and saved["scope"] == scope:
         st.subheader("Report preview")
-        st.markdown(report)
-        st.download_button("Download report (.md)", report, file_name=f"{mart.key}-analysis-note.md", mime="text/markdown")
+        st.markdown(saved["text"])
+        st.download_button("Download report (.md)", saved["text"], file_name=f"{mart.key}-analysis-note.md", mime="text/markdown")
     else:
         st.info("No report yet. Choose a question and select Generate Report.")
 
