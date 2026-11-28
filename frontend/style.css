@@ -1,20 +1,64 @@
-/* Research notebook: ink, paper, teal for measured values, amber for caution. */
-:root { --ink:#102A43; --muted:#456179; --paper:#F5F8FA; --panel:#FFFFFF; --line:#CFDEE7; --teal:#087F8C; --amber:#A85A00; }
-html, body, [class*="st-"] { font-family: 'Segoe UI', 'Inter', Arial, sans-serif; color:var(--ink); }
-.stApp { background:var(--paper); }
-.block-container { max-width:1120px; padding-top:1.7rem; padding-bottom:4rem; }
-.brand { font-size:1.2rem; font-weight:750; letter-spacing:-.03em; color:var(--ink); margin-bottom:.75rem; }
-.brand span { color:var(--teal); }
-h1 { font-size:clamp(2rem, 5vw, 3.2rem) !important; letter-spacing:-.045em !important; line-height:1.12 !important; color:var(--ink) !important; margin-top:1.3rem !important; }
-h2,h3 { color:var(--ink) !important; letter-spacing:-.025em; }
-p,li { line-height:1.55; }
-.lede { color:var(--muted); font-size:1.06rem; max-width:68ch; margin-top:-.35rem; }
-.question { border-left:5px solid var(--teal); padding:1.1rem 1.35rem; background:#E9F4F5; border-radius:0 10px 10px 0; font-size:1.2rem; font-weight:600; max-width:76ch; margin:1.2rem 0 1.5rem; }
-[data-testid="stExpander"], [data-testid="stAlert"], [data-testid="stMetric"] { border-radius:10px; }
-[data-testid="stRadio"] [role="radiogroup"] { gap:.45rem; flex-wrap:wrap; }
-[data-testid="stRadio"] label { border:1px solid var(--line); padding:.4rem .7rem; background:var(--panel); border-radius:8px; min-height:44px; }
-button, [role="radio"], input, textarea { accent-color:var(--teal); }
-button:focus-visible, input:focus-visible, textarea:focus-visible, [role="radio"]:focus-visible { outline:3px solid var(--teal) !important; outline-offset:2px; }
-[data-testid="stButton"] button, [data-testid="stDownloadButton"] button { min-height:44px; border-radius:8px; }
-@media (max-width:640px) { .block-container { padding:1rem .95rem 3rem; } .question { font-size:1.05rem; } [data-testid="stHorizontalBlock"] { flex-wrap:wrap; } [data-testid="stHorizontalBlock"] > div { min-width:100%; } }
-@media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+/* A research desk: one prominent question, clear provenance, quiet controls. */
+:root {
+  --ink: #102a43;
+  --muted: #496477;
+  --paper: #f5f8fa;
+  --panel: #ffffff;
+  --line: #cbdbe4;
+  --teal: #087f8c;
+  --teal-dark: #075d68;
+  --teal-tint: #e8f4f5;
+}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: var(--paper); color: var(--ink); font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif; }
+.block-container { max-width: 1200px; padding-top: 2.2rem; padding-bottom: 4rem; }
+[data-testid="stHeader"] { border-bottom: 1px solid var(--line); }
+[data-testid="stHeader"] button { color: var(--ink); }
+.brand { font-size: 1.45rem; font-weight: 760; letter-spacing: -.045em; color: var(--ink); line-height: 1.1; }
+.brand span { color: var(--teal-dark); }
+.brand-subtitle { color: var(--muted); font-size: .88rem; margin-top: .32rem; }
+.source-line { color: var(--muted); font-size: .88rem; padding: .72rem 0 .25rem; border-bottom: 1px solid var(--line); }
+h1 { font-size: clamp(2rem, 4vw, 3.15rem) !important; letter-spacing: -.045em !important; line-height: 1.12 !important; color: var(--ink) !important; margin-top: 1rem !important; }
+h2, h3 { color: var(--ink) !important; letter-spacing: -.025em; }
+.stApp p, .stApp li { line-height: 1.55; }
+.lede { color: var(--muted); font-size: 1.06rem; max-width: 68ch; margin-top: -.25rem; }
+.question { border-left: 5px solid var(--teal); padding: 1.3rem 1.5rem; background: var(--teal-tint); border-radius: 0 12px 12px 0; font-size: clamp(1.17rem, 2vw, 1.55rem); line-height: 1.4; font-weight: 650; color: var(--ink); max-width: 72ch; margin: 1rem 0 1.4rem; }
+.meta-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 1rem 0 1.6rem; }
+.meta-item { padding: .85rem 1rem .85rem 0; }
+.meta-item + .meta-item { border-left: 1px solid var(--line); padding-left: 1rem; }
+.meta-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .28rem; }
+.meta-value { display: block; font-size: .96rem; color: var(--ink); font-weight: 600; line-height: 1.4; }
+.empty-state { border: 1px solid var(--line); background: var(--panel); padding: 1.4rem 1.55rem; border-radius: 12px; margin: .6rem 0 1.4rem; }
+.empty-state strong { display: block; color: var(--ink); font-size: 1.12rem; margin-bottom: .35rem; }
+.empty-state p { color: var(--muted); margin: 0; max-width: 62ch; }
+/* Streamlit native controls share one light, legible theme. */
+[data-testid="stRadio"] [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; width: 100%; }
+[data-testid="stRadio"] label { min-height: 48px; min-width: 0; border: 1px solid var(--line); padding: .45rem .75rem; background: var(--panel); border-radius: 9px; cursor: pointer; }
+[data-testid="stRadio"] label:has(input:checked) { border-color: var(--teal); background: var(--teal-tint); }
+[data-testid="stRadio"] label p { color: var(--ink) !important; font-weight: 600; }
+[data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="textarea"] > div { background: var(--panel) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+[data-baseweb="select"] *, [data-baseweb="input"] input, [data-baseweb="textarea"] textarea { color: var(--ink) !important; }
+[data-baseweb="select"] svg { fill: var(--ink) !important; }
+[data-testid="stSelectbox"] label p, [data-testid="stTextArea"] label p { color: var(--ink) !important; }
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button { min-height: 48px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); color: var(--ink) !important; font-weight: 600; white-space: normal; }
+[data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover { border-color: var(--teal); background: var(--teal-tint); color: var(--ink) !important; }
+[data-testid="stButton"] button[kind="primary"], [data-testid="stDownloadButton"] button[kind="primary"] { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff !important; }
+[data-testid="stButton"] button[kind="primary"]:hover { background: var(--teal); color: #fff !important; }
+[data-testid="stAlert"] { background: var(--teal-tint); border: 1px solid #a4d0d4; border-radius: 10px; }
+[data-testid="stAlert"] p, [data-testid="stAlert"] div { color: var(--ink) !important; }
+[data-testid="stExpander"] { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: var(--ink) !important; }
+[data-testid="stMetric"] { border-top: 2px solid var(--teal); background: var(--panel); padding: .85rem 1rem; }
+[data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, [role="radio"]:focus-visible, [data-baseweb="select"]:focus-within { outline: 3px solid var(--teal) !important; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .block-container { padding: 1.3rem .9rem 3rem; }
+  .question { padding: 1rem 1.1rem; }
+  .meta-strip { grid-template-columns: 1fr; }
+  .meta-item, .meta-item + .meta-item { border-left: 0; border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  .meta-item:last-child { border-bottom: 0; }
+  [data-testid="stRadio"] label { padding: .45rem .4rem; }
+  [data-testid="stRadio"] label p { font-size: .82rem; line-height: 1.2; }
+  [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  [data-testid="stHorizontalBlock"] > div { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

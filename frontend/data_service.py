@@ -4,7 +4,11 @@ import json
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from catalog import MARTS
+
+load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 
 class DataUnavailable(Exception):
