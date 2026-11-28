@@ -73,6 +73,24 @@
 
 **Done when:** Every mart has a clear question and declared grain, no unintended row multiplication or orphan keys remain, Gold reconciles with Silver, and its outputs appear in the catalog and lineage.
 
+## Phase 6 — Frontend (Streamlit)
+
+**Visual reference for the three pages:**
+
+![Streamlit frontend concept: Mart Overview, Cluster Explorer, and Ask the Analysis](docs/frontend/streamlit-pages-concept.png)
+
+The image is a design reference only. Its charts, figures, cluster labels, and answer text are illustrative mockup content, not validated project results. Replace them with documented outputs before presenting the app as an analysis.
+
+- [ ] Build a three-page Streamlit app in `frontend/` with shared navigation and a selector for the five existing marts. Keep the selected mart when moving between pages. Give each page a clear loading, empty, and error state.
+- [ ] **Mart Overview:** Show the selected mart's business question, source, population, age scope, grain, row count, measure definitions, and relevant charts. Take definitions and caveats from the current catalog/docs; take counts and chart data from validated Gold mart outputs. Show the source and measure behind each chart.
+- [ ] **Cluster Explorer:** Once a model has been trained and evaluated for a mart, show its selected run, features, preprocessing summary, cluster sizes, evaluation metrics, plots, and evidence-based cluster descriptions. Let users choose a cluster and inspect its aggregate profile; show a clear “results not available yet” state for marts without validated clustering. Never combine the five marts into one model just for the interface.
+- [ ] **Ask the Analysis:** Provide suggested questions, a question input, and a Generate Report action for the selected mart. Give the LLM only verified mart definitions, aggregate model outputs, and documented limitations. Display the data source/model run used in the answer; say when the evidence cannot answer a question. Make the report viewable and downloadable.
+- [ ] Make interactions useful: changing the mart updates all three pages; chart filters and cluster selection update the visible results; suggested questions fill the question input. Keep controls keyboard-accessible and the layout usable on a laptop and phone.
+- [ ] Connect the app through the existing backend/API or a controlled read-only data service. Keep SQL Server credentials and LLM keys outside GitHub; do not send individual survey responses or restricted raw files to the LLM. Do not hardcode the mockup's sample values or claims.
+- [ ] Check each page against one real validated mart, verify navigation and filters, and confirm that unavailable model results and unsupported questions are handled honestly.
+
+**Done when:** The three pages use the same selected mart, display traceable live/validated outputs where available, provide a grounded report and Q&A, and clearly identify results that are still pending.
+
 ## Delivery review
 
 - [ ] In the PR, list added and changed files and explain why each change was necessary.
