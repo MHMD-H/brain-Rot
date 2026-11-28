@@ -1,0 +1,20 @@
+/* Research notebook: ink, paper, teal for measured values, amber for caution. */
+:root { --ink:#102A43; --muted:#456179; --paper:#F5F8FA; --panel:#FFFFFF; --line:#CFDEE7; --teal:#087F8C; --amber:#A85A00; }
+html, body, [class*="st-"] { font-family: 'Segoe UI', 'Inter', Arial, sans-serif; color:var(--ink); }
+.stApp { background:var(--paper); }
+.block-container { max-width:1120px; padding-top:1.7rem; padding-bottom:4rem; }
+.brand { font-size:1.2rem; font-weight:750; letter-spacing:-.03em; color:var(--ink); margin-bottom:.75rem; }
+.brand span { color:var(--teal); }
+h1 { font-size:clamp(2rem, 5vw, 3.2rem) !important; letter-spacing:-.045em !important; line-height:1.12 !important; color:var(--ink) !important; margin-top:1.3rem !important; }
+h2,h3 { color:var(--ink) !important; letter-spacing:-.025em; }
+p,li { line-height:1.55; }
+.lede { color:var(--muted); font-size:1.06rem; max-width:68ch; margin-top:-.35rem; }
+.question { border-left:5px solid var(--teal); padding:1.1rem 1.35rem; background:#E9F4F5; border-radius:0 10px 10px 0; font-size:1.2rem; font-weight:600; max-width:76ch; margin:1.2rem 0 1.5rem; }
+[data-testid="stExpander"], [data-testid="stAlert"], [data-testid="stMetric"] { border-radius:10px; }
+[data-testid="stRadio"] [role="radiogroup"] { gap:.45rem; flex-wrap:wrap; }
+[data-testid="stRadio"] label { border:1px solid var(--line); padding:.4rem .7rem; background:var(--panel); border-radius:8px; min-height:44px; }
+button, [role="radio"], input, textarea { accent-color:var(--teal); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, [role="radio"]:focus-visible { outline:3px solid var(--teal) !important; outline-offset:2px; }
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button { min-height:44px; border-radius:8px; }
+@media (max-width:640px) { .block-container { padding:1rem .95rem 3rem; } .question { font-size:1.05rem; } [data-testid="stHorizontalBlock"] { flex-wrap:wrap; } [data-testid="stHorizontalBlock"] > div { min-width:100%; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
