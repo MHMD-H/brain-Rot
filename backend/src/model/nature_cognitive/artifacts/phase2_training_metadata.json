@@ -1,0 +1,239 @@
+{
+  "phase": "Phase 2 \u2014 K-Means Training (Train Split Only)",
+  "test_set_status": "UNTOUCHED (saved for Phase 3 evaluation)",
+  "models": {
+    "mendeley_kmeans": {
+      "model_name": "mendeley_kmeans",
+      "mart": "Mart 4 \u2014 Mendeley age 18",
+      "total_sample_size": 47,
+      "train_size": 37,
+      "test_size_untouched": 10,
+      "split_seed": 42,
+      "kmeans_settings": {
+        "k_values": [
+          2,
+          3,
+          4
+        ],
+        "n_init": 10,
+        "max_iter": 300,
+        "random_state": 42
+      },
+      "workload_comparison": {
+        "core_3": {
+          "features": [
+            "social_media_hours",
+            "working_memory_rspan_score",
+            "cognitive_reflection_crt_score"
+          ],
+          "tested_k_results": [
+            {
+              "k": 2,
+              "train_silhouette": 0.3706,
+              "train_inertia": 78.6761,
+              "cluster_sizes": {
+                "cluster_0": 17,
+                "cluster_1": 20
+              },
+              "min_cluster_size": 17,
+              "sensible_cluster_sizes": true
+            },
+            {
+              "k": 3,
+              "train_silhouette": 0.39,
+              "train_inertia": 49.5559,
+              "cluster_sizes": {
+                "cluster_0": 20,
+                "cluster_1": 16,
+                "cluster_2": 1
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            },
+            {
+              "k": 4,
+              "train_silhouette": 0.429,
+              "train_inertia": 29.0033,
+              "cluster_sizes": {
+                "cluster_0": 2,
+                "cluster_1": 19,
+                "cluster_2": 1,
+                "cluster_3": 15
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            }
+          ],
+          "best_candidate": {
+            "k": 2,
+            "train_silhouette": 0.3706,
+            "train_inertia": 78.6761,
+            "cluster_sizes": {
+              "cluster_0": 17,
+              "cluster_1": 20
+            },
+            "min_cluster_size": 17,
+            "sensible_cluster_sizes": true
+          }
+        },
+        "core_plus_workload_4": {
+          "features": [
+            "social_media_hours",
+            "working_memory_rspan_score",
+            "cognitive_reflection_crt_score",
+            "perceived_task_workload_score"
+          ],
+          "tested_k_results": [
+            {
+              "k": 2,
+              "train_silhouette": 0.2629,
+              "train_inertia": 115.483,
+              "cluster_sizes": {
+                "cluster_0": 25,
+                "cluster_1": 12
+              },
+              "min_cluster_size": 12,
+              "sensible_cluster_sizes": true
+            },
+            {
+              "k": 3,
+              "train_silhouette": 0.2625,
+              "train_inertia": 86.6177,
+              "cluster_sizes": {
+                "cluster_0": 1,
+                "cluster_1": 22,
+                "cluster_2": 14
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            },
+            {
+              "k": 4,
+              "train_silhouette": 0.2991,
+              "train_inertia": 61.8559,
+              "cluster_sizes": {
+                "cluster_0": 15,
+                "cluster_1": 2,
+                "cluster_2": 1,
+                "cluster_3": 19
+              },
+              "min_cluster_size": 1,
+              "sensible_cluster_sizes": false
+            }
+          ],
+          "best_candidate": {
+            "k": 2,
+            "train_silhouette": 0.2629,
+            "train_inertia": 115.483,
+            "cluster_sizes": {
+              "cluster_0": 25,
+              "cluster_1": 12
+            },
+            "min_cluster_size": 12,
+            "sensible_cluster_sizes": true
+          }
+        }
+      },
+      "workload_helped": false,
+      "selected_variant": "core_3",
+      "feature_list": [
+        "social_media_hours",
+        "working_memory_rspan_score",
+        "cognitive_reflection_crt_score"
+      ],
+      "tested_k_values": [
+        2,
+        3,
+        4
+      ],
+      "selected_k": 2,
+      "selected_train_silhouette": 0.3706,
+      "selected_cluster_sizes": {
+        "cluster_0": 17,
+        "cluster_1": 20
+      },
+      "min_cluster_size": 17,
+      "kmeans_considered_useful": true,
+      "small_sample_note": "Age-18 Mendeley cohort is small (total n=47, train n=37, untouched test n=10). Treat clusters cautiously and keep descriptive analysis.",
+      "pipeline_path": "artifacts\\mendeley_kmeans.joblib"
+    },
+    "experiment_kmeans": {
+      "model_name": "experiment_kmeans",
+      "mart": "Mart 5 \u2014 Interruption experiment",
+      "total_sample_size": 60,
+      "train_size": 48,
+      "test_size_untouched": 12,
+      "split_seed": 42,
+      "kmeans_settings": {
+        "k_values": [
+          2,
+          3,
+          4
+        ],
+        "n_init": 10,
+        "max_iter": 300,
+        "random_state": 42
+      },
+      "feature_list": [
+        "ld_accuracy_delta",
+        "ld_mean_rt_delta_seconds",
+        "pm_accuracy_delta",
+        "pm_mean_rt_delta_seconds"
+      ],
+      "excluded_descriptive_cols": [
+        "interrupt_group"
+      ],
+      "tested_k_values": [
+        2,
+        3,
+        4
+      ],
+      "tested_k_results": [
+        {
+          "k": 2,
+          "train_silhouette": 0.3036,
+          "train_inertia": 140.9053,
+          "cluster_sizes": {
+            "cluster_0": 35,
+            "cluster_1": 13
+          },
+          "min_cluster_size": 13,
+          "sensible_cluster_sizes": true
+        },
+        {
+          "k": 3,
+          "train_silhouette": 0.228,
+          "train_inertia": 111.5441,
+          "cluster_sizes": {
+            "cluster_0": 17,
+            "cluster_1": 13,
+            "cluster_2": 18
+          },
+          "min_cluster_size": 13,
+          "sensible_cluster_sizes": true
+        },
+        {
+          "k": 4,
+          "train_silhouette": 0.2439,
+          "train_inertia": 91.5194,
+          "cluster_sizes": {
+            "cluster_0": 15,
+            "cluster_1": 10,
+            "cluster_2": 18,
+            "cluster_3": 5
+          },
+          "min_cluster_size": 5,
+          "sensible_cluster_sizes": true
+        }
+      ],
+      "selected_k": 2,
+      "selected_train_silhouette": 0.3036,
+      "selected_cluster_sizes": {
+        "cluster_0": 35,
+        "cluster_1": 13
+      },
+      "min_cluster_size": 13,
+      "pipeline_path": "artifacts\\experiment_kmeans.joblib"
+    }
+  }
+}

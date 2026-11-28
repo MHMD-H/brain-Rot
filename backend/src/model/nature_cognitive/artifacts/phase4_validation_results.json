@@ -1,0 +1,688 @@
+{
+  "mart4_mendeley": {
+    "mart": "Mart 4 \u2014 Mendeley age 18 (mendeley_kmeans)",
+    "audits": {
+      "gold_source_view": "db_nuture.gold.v_nature_mendeley_memory_task_mart",
+      "row_grain": "1 row per unique age-18 respondent (source_person_id)",
+      "rows_before_preprocessing": 47,
+      "rows_after_preprocessing": 47,
+      "rows_excluded": 0,
+      "duplicate_people_in_model_dataset": 0,
+      "all_age_18_verified": true,
+      "missing_in_model_features": 0,
+      "ranges_valid": true,
+      "pipeline_input_features_verified": [
+        "social_media_hours",
+        "working_memory_rspan_score",
+        "cognitive_reflection_crt_score"
+      ],
+      "forbidden_or_descriptive_leaked": [],
+      "train_test_person_overlap": 0
+    },
+    "feature_units": {
+      "social_media_hours": "self-reported daily hours (0\u201324; observed 0.0\u201320.0)",
+      "working_memory_rspan_score": "proportion correct on RSPAN working memory task (0\u20131; observed 0.13\u20131.00)",
+      "cognitive_reflection_crt_score": "integer count of reflective CRT answers (0\u20133; observed 0\u20133)"
+    },
+    "side_by_side": {
+      "train": {
+        "n": 37,
+        "nonempty_clusters": 2,
+        "silhouette": 0.3706,
+        "davies_bouldin": 1.1618,
+        "clusters": [
+          {
+            "cluster_id": 0,
+            "count": 17,
+            "pct": 45.9,
+            "stats": {
+              "social_media_hours": {
+                "mean": 3.324,
+                "median": 3.0
+              },
+              "working_memory_rspan_score": {
+                "mean": 0.903,
+                "median": 0.96
+              },
+              "cognitive_reflection_crt_score": {
+                "mean": 2.412,
+                "median": 2.0
+              }
+            }
+          },
+          {
+            "cluster_id": 1,
+            "count": 20,
+            "pct": 54.1,
+            "stats": {
+              "social_media_hours": {
+                "mean": 4.295,
+                "median": 4.0
+              },
+              "working_memory_rspan_score": {
+                "mean": 0.92,
+                "median": 0.95
+              },
+              "cognitive_reflection_crt_score": {
+                "mean": 0.3,
+                "median": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "test": {
+        "n": 10,
+        "nonempty_clusters": 2,
+        "silhouette": 0.0996,
+        "davies_bouldin": 1.7843,
+        "clusters": [
+          {
+            "cluster_id": 0,
+            "count": 4,
+            "pct": 40.0,
+            "stats": {
+              "social_media_hours": {
+                "mean": 4.0,
+                "median": 4.0
+              },
+              "working_memory_rspan_score": {
+                "mean": 0.935,
+                "median": 0.97
+              },
+              "cognitive_reflection_crt_score": {
+                "mean": 2.5,
+                "median": 2.5
+              }
+            }
+          },
+          {
+            "cluster_id": 1,
+            "count": 6,
+            "pct": 60.0,
+            "stats": {
+              "social_media_hours": {
+                "mean": 6.5,
+                "median": 4.5
+              },
+              "working_memory_rspan_score": {
+                "mean": 0.923,
+                "median": 0.965
+              },
+              "cognitive_reflection_crt_score": {
+                "mean": 1.0,
+                "median": 1.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stability": {
+      "seeds_tested": [
+        42,
+        7,
+        21,
+        100,
+        2026
+      ],
+      "kmeans_init_stability_same_split": [
+        {
+          "seed": 42,
+          "train_silhouette": 0.3706,
+          "train_db": 1.1618,
+          "sorted_cluster_sizes": [
+            20,
+            17
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 7,
+          "train_silhouette": 0.3706,
+          "train_db": 1.1618,
+          "sorted_cluster_sizes": [
+            20,
+            17
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 21,
+          "train_silhouette": 0.3706,
+          "train_db": 1.1618,
+          "sorted_cluster_sizes": [
+            20,
+            17
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 100,
+          "train_silhouette": 0.3706,
+          "train_db": 1.1618,
+          "sorted_cluster_sizes": [
+            20,
+            17
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 2026,
+          "train_silhouette": 0.3706,
+          "train_db": 1.1618,
+          "sorted_cluster_sizes": [
+            20,
+            17
+          ],
+          "ari_vs_seed42": 1.0
+        }
+      ],
+      "split_and_kmeans_stability": [
+        {
+          "seed": 42,
+          "train_silhouette": 0.3706,
+          "test_silhouette": 0.0996,
+          "test_db": 1.7843,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 20,
+            "C1": 17
+          },
+          "test_sizes_aligned": {
+            "C0": 6,
+            "C1": 4
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.95,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 3.0,
+              "working_memory_rspan_score": 0.96,
+              "cognitive_reflection_crt_score": 2.0
+            }
+          }
+        },
+        {
+          "seed": 7,
+          "train_silhouette": 0.4133,
+          "test_silhouette": 0.2334,
+          "test_db": 1.4576,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 22,
+            "C1": 15
+          },
+          "test_sizes_aligned": {
+            "C0": 3,
+            "C1": 7
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.955,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 3.0,
+              "working_memory_rspan_score": 0.97,
+              "cognitive_reflection_crt_score": 3.0
+            }
+          }
+        },
+        {
+          "seed": 21,
+          "train_silhouette": 0.3515,
+          "test_silhouette": 0.5441,
+          "test_db": 0.5827,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 20,
+            "C1": 17
+          },
+          "test_sizes_aligned": {
+            "C0": 5,
+            "C1": 5
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.955,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 3.0,
+              "working_memory_rspan_score": 0.97,
+              "cognitive_reflection_crt_score": 2.0
+            }
+          }
+        },
+        {
+          "seed": 100,
+          "train_silhouette": 0.3696,
+          "test_silhouette": 0.4108,
+          "test_db": 0.8487,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 20,
+            "C1": 17
+          },
+          "test_sizes_aligned": {
+            "C0": 5,
+            "C1": 5
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.935,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 3.0,
+              "working_memory_rspan_score": 0.97,
+              "cognitive_reflection_crt_score": 2.0
+            }
+          }
+        },
+        {
+          "seed": 2026,
+          "train_silhouette": 0.6961,
+          "test_silhouette": null,
+          "test_db": null,
+          "test_nonempty_clusters": 1,
+          "train_sizes_aligned": {
+            "C0": 36,
+            "C1": 1
+          },
+          "test_sizes_aligned": {
+            "C0": 10,
+            "C1": 0
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.965,
+              "cognitive_reflection_crt_score": 1.0
+            },
+            "C1": {
+              "social_media_hours": 4.0,
+              "working_memory_rspan_score": 0.13,
+              "cognitive_reflection_crt_score": 3.0
+            }
+          }
+        }
+      ],
+      "summary": {
+        "train_sil_min": 0.3515,
+        "train_sil_max": 0.6961,
+        "test_sil_min": 0.0996,
+        "test_sil_max": 0.5441,
+        "test_collapse_seeds_count": 1,
+        "min_ari_same_split": 1.0
+      }
+    },
+    "decision": "DO NOT USE AS STABLE CLUSTERS \u2014 DESCRIPTIVE ANALYSIS ONLY",
+    "decision_reason": "Although KMeans initialization on the fixed train split is deterministic (min ARI=1.00) and train Silhouette is moderate (0.3706), held-out test separation drops sharply to Silhouette=0.0996 (Davies\u2013Bouldin=1.7843) on only n=10 respondents, and multi-seed split Silhouette varies from 0.0996 to 0.5441 (with test collapse in 1/5 seeds). With only 47 total age-18 respondents, K-means groups are too fragile to report as stable behavioral clusters; keep descriptive summaries of social-media hours, RSPAN, and CRT instead, and never link this cohort to Mart 5."
+  },
+  "mart5_experiment": {
+    "mart": "Mart 5 \u2014 Interruption experiment (experiment_kmeans)",
+    "audits": {
+      "gold_source_view": "db_nuture.gold.v_nature_interruption_paired",
+      "row_grain": "1 row per unique participant after pivoting LD and PM tasks (source_participant_id)",
+      "raw_task_rows_before_preprocessing": 120,
+      "unique_participants_before_preprocessing": 60,
+      "participants_after_preprocessing": 60,
+      "participants_excluded": 0,
+      "duplicate_people_in_model_dataset": 0,
+      "all_participants_have_both_ld_and_pm_pre_post": true,
+      "age_years_missing_pct_in_raw": 100.0,
+      "missing_in_model_features": 0,
+      "ranges_valid": true,
+      "pipeline_input_features_verified": [
+        "ld_accuracy_delta",
+        "ld_mean_rt_delta_seconds",
+        "pm_accuracy_delta",
+        "pm_mean_rt_delta_seconds"
+      ],
+      "forbidden_or_descriptive_leaked": [],
+      "train_test_person_overlap": 0
+    },
+    "feature_units": {
+      "ld_accuracy_delta": "post_accuracy - pre_accuracy on Lexical Decision task (proportion points, -1 to +1)",
+      "ld_mean_rt_delta_seconds": "post_mean_rt - pre_mean_rt on Lexical Decision task (seconds; negative = faster)",
+      "pm_accuracy_delta": "post_accuracy - pre_accuracy on Prospective Memory task (proportion points, -1 to +1)",
+      "pm_mean_rt_delta_seconds": "post_mean_rt - pre_mean_rt on Prospective Memory task (seconds; negative = faster)"
+    },
+    "side_by_side": {
+      "train": {
+        "n": 48,
+        "nonempty_clusters": 2,
+        "silhouette": 0.3036,
+        "davies_bouldin": 1.3391,
+        "clusters": [
+          {
+            "cluster_id": 0,
+            "count": 35,
+            "pct": 72.9,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": -0.003,
+                "median": 0.0
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": -0.023,
+                "median": -0.023
+              },
+              "pm_accuracy_delta": {
+                "mean": 0.082,
+                "median": 0.071
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": -0.044,
+                "median": -0.075
+              }
+            }
+          },
+          {
+            "cluster_id": 1,
+            "count": 13,
+            "pct": 27.1,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": 0.002,
+                "median": 0.0
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": -0.083,
+                "median": -0.047
+              },
+              "pm_accuracy_delta": {
+                "mean": -0.463,
+                "median": -0.429
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": -0.157,
+                "median": -0.148
+              }
+            }
+          }
+        ]
+      },
+      "test": {
+        "n": 12,
+        "nonempty_clusters": 1,
+        "silhouette": null,
+        "davies_bouldin": null,
+        "clusters": [
+          {
+            "cluster_id": 0,
+            "count": 12,
+            "pct": 100.0,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": 0.0,
+                "median": -0.003
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": -0.026,
+                "median": -0.009
+              },
+              "pm_accuracy_delta": {
+                "mean": 0.065,
+                "median": 0.071
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": -0.069,
+                "median": -0.109
+              }
+            }
+          },
+          {
+            "cluster_id": 1,
+            "count": 0,
+            "pct": 0.0,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": null,
+                "median": null
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": null,
+                "median": null
+              },
+              "pm_accuracy_delta": {
+                "mean": null,
+                "median": null
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": null,
+                "median": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stability": {
+      "seeds_tested": [
+        42,
+        7,
+        21,
+        100,
+        2026
+      ],
+      "kmeans_init_stability_same_split": [
+        {
+          "seed": 42,
+          "train_silhouette": 0.3036,
+          "train_db": 1.3391,
+          "sorted_cluster_sizes": [
+            35,
+            13
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 7,
+          "train_silhouette": 0.3036,
+          "train_db": 1.3391,
+          "sorted_cluster_sizes": [
+            35,
+            13
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 21,
+          "train_silhouette": 0.3036,
+          "train_db": 1.3391,
+          "sorted_cluster_sizes": [
+            35,
+            13
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 100,
+          "train_silhouette": 0.3036,
+          "train_db": 1.3391,
+          "sorted_cluster_sizes": [
+            35,
+            13
+          ],
+          "ari_vs_seed42": 1.0
+        },
+        {
+          "seed": 2026,
+          "train_silhouette": 0.2944,
+          "train_db": 1.3917,
+          "sorted_cluster_sizes": [
+            34,
+            14
+          ],
+          "ari_vs_seed42": 0.9141
+        }
+      ],
+      "split_and_kmeans_stability": [
+        {
+          "seed": 42,
+          "train_silhouette": 0.3036,
+          "test_silhouette": null,
+          "test_db": null,
+          "test_nonempty_clusters": 1,
+          "train_sizes_aligned": {
+            "C0": 13,
+            "C1": 35
+          },
+          "test_sizes_aligned": {
+            "C0": 0,
+            "C1": 12
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.047,
+              "pm_accuracy_delta": -0.429,
+              "pm_mean_rt_delta_seconds": -0.148
+            },
+            "C1": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.023,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": -0.075
+            }
+          }
+        },
+        {
+          "seed": 7,
+          "train_silhouette": 0.3656,
+          "test_silhouette": 0.2263,
+          "test_db": 1.2558,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 9,
+            "C1": 39
+          },
+          "test_sizes_aligned": {
+            "C0": 4,
+            "C1": 8
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "ld_accuracy_delta": 0.006,
+              "ld_mean_rt_delta_seconds": -0.034,
+              "pm_accuracy_delta": -0.484,
+              "pm_mean_rt_delta_seconds": -0.161
+            },
+            "C1": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.019,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": -0.075
+            }
+          }
+        },
+        {
+          "seed": 21,
+          "train_silhouette": 0.4003,
+          "test_silhouette": 0.3722,
+          "test_db": 1.0033,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 7,
+            "C1": 41
+          },
+          "test_sizes_aligned": {
+            "C0": 6,
+            "C1": 6
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "ld_accuracy_delta": -0.006,
+              "ld_mean_rt_delta_seconds": -0.047,
+              "pm_accuracy_delta": -0.484,
+              "pm_mean_rt_delta_seconds": -0.161
+            },
+            "C1": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.019,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": -0.105
+            }
+          }
+        },
+        {
+          "seed": 100,
+          "train_silhouette": 0.2799,
+          "test_silhouette": 0.4635,
+          "test_db": 0.9724,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 11,
+            "C1": 37
+          },
+          "test_sizes_aligned": {
+            "C0": 2,
+            "C1": 10
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.034,
+              "pm_accuracy_delta": -0.429,
+              "pm_mean_rt_delta_seconds": -0.08
+            },
+            "C1": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.023,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": -0.081
+            }
+          }
+        },
+        {
+          "seed": 2026,
+          "train_silhouette": 0.2943,
+          "test_silhouette": 0.3076,
+          "test_db": 1.2643,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 10,
+            "C1": 38
+          },
+          "test_sizes_aligned": {
+            "C0": 3,
+            "C1": 9
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.04,
+              "pm_accuracy_delta": -0.456,
+              "pm_mean_rt_delta_seconds": -0.114
+            },
+            "C1": {
+              "ld_accuracy_delta": 0.0,
+              "ld_mean_rt_delta_seconds": -0.023,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": -0.089
+            }
+          }
+        }
+      ],
+      "summary": {
+        "train_sil_min": 0.2799,
+        "train_sil_max": 0.4003,
+        "test_sil_min": 0.2263,
+        "test_sil_max": 0.4635,
+        "test_collapse_seeds_count": 1,
+        "min_ari_same_split": 0.9141
+      }
+    },
+    "decision": "DO NOT USE AS STABLE CLUSTERS \u2014 DESCRIPTIVE ANALYSIS ONLY",
+    "decision_reason": "On the official seed=42 split, train K=2 gives Silhouette=0.3036 (sizes 35 vs 13), but all 12 held-out test participants collapsed into a single cluster (Cluster 0: 12, Cluster 1: 0), making test Silhouette and Davies\u2013Bouldin Not Applicable. Across 5 recorded split seeds, test collapse occurred in 1/5 seeds and train/test metrics shift noticeably across splits (test Silhouette range where applicable: 0.2263 to 0.4635). With only 60 participants total and small noisy task deltas, K-means does not produce reliable generalizable clusters; report paired pre/post descriptive summaries by experimental interruption condition instead."
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "phase": "Mining Phase 4 \u2014 Validation",
+  "mart": "Mart 3 \u2014 UKHLS Wave 15",
+  "gold_source_view": "db_uhkl.gold.v_ukhls_16_18",
+  "raw_source_ids": [
+    "UKHLS_wave15"
+  ],
+  "wave_numbers": [
+    15
+  ],
+  "row_grain": "one row per pidp x wave_number (source_person_id x wave_number)",
+  "rows_before_preprocessing": 510,
+  "rows_excluded_preprocessing": 14,
+  "rows_after_preprocessing": 496,
+  "unique_pidp_wave_raw": 510,
+  "duplicate_people_in_model_dataset": 0,
+  "train_rows": 396,
+  "test_rows": 100,
+  "train_test_overlap": 0,
+  "model_features_in": [
+    "loneliness_score",
+    "ghq_caseness_score",
+    "sf12_mental"
+  ],
+  "leaked_forbidden_inputs": [],
+  "missing_cells_before_imputation": {
+    "train": {
+      "loneliness_score": 3,
+      "ghq_caseness_score": 3,
+      "sf12_mental": 5
+    },
+    "test": {
+      "loneliness_score": 0,
+      "ghq_caseness_score": 2,
+      "sf12_mental": 0
+    }
+  },
+  "train_medians_applied": {
+    "loneliness_score": 2.0,
+    "ghq_caseness_score": 1.0,
+    "sf12_mental": 43.37
+  },
+  "seed_stability": {
+    "seeds_tested": [
+      42,
+      0,
+      7,
+      123,
+      2024
+    ],
+    "stable": true,
+    "runs": [
+      {
+        "seed": 42,
+        "silhouette_score": 0.5426,
+        "davies_bouldin_score": 0.7626,
+        "inertia": 4041.37,
+        "clusters": {
+          "Cluster_0": {
+            "size": 177,
+            "percentage": 44.7,
+            "means_original": {
+              "loneliness_score": 2.32,
+              "ghq_caseness_score": 5.33,
+              "sf12_mental": 33.53
+            }
+          },
+          "Cluster_1": {
+            "size": 219,
+            "percentage": 55.3,
+            "means_original": {
+              "loneliness_score": 1.21,
+              "ghq_caseness_score": 0.79,
+              "sf12_mental": 49.38
+            }
+          }
+        }
+      },
+      {
+        "seed": 0,
+        "silhouette_score": 0.5426,
+        "davies_bouldin_score": 0.7626,
+        "inertia": 4041.37,
+        "clusters": {
+          "Cluster_0": {
+            "size": 177,
+            "percentage": 44.7,
+            "means_original": {
+              "loneliness_score": 2.32,
+              "ghq_caseness_score": 5.33,
+              "sf12_mental": 33.53
+            }
+          },
+          "Cluster_1": {
+            "size": 219,
+            "percentage": 55.3,
+            "means_original": {
+              "loneliness_score": 1.21,
+              "ghq_caseness_score": 0.79,
+              "sf12_mental": 49.38
+            }
+          }
+        }
+      },
+      {
+        "seed": 7,
+        "silhouette_score": 0.5426,
+        "davies_bouldin_score": 0.7626,
+        "inertia": 4041.37,
+        "clusters": {
+          "Cluster_0": {
+            "size": 177,
+            "percentage": 44.7,
+            "means_original": {
+              "loneliness_score": 2.32,
+              "ghq_caseness_score": 5.33,
+              "sf12_mental": 33.53
+            }
+          },
+          "Cluster_1": {
+            "size": 219,
+            "percentage": 55.3,
+            "means_original": {
+              "loneliness_score": 1.21,
+              "ghq_caseness_score": 0.79,
+              "sf12_mental": 49.38
+            }
+          }
+        }
+      },
+      {
+        "seed": 123,
+        "silhouette_score": 0.5426,
+        "davies_bouldin_score": 0.7626,
+        "inertia": 4041.37,
+        "clusters": {
+          "Cluster_0": {
+            "size": 177,
+            "percentage": 44.7,
+            "means_original": {
+              "loneliness_score": 2.32,
+              "ghq_caseness_score": 5.33,
+              "sf12_mental": 33.53
+            }
+          },
+          "Cluster_1": {
+            "size": 219,
+            "percentage": 55.3,
+            "means_original": {
+              "loneliness_score": 1.21,
+              "ghq_caseness_score": 0.79,
+              "sf12_mental": 49.38
+            }
+          }
+        }
+      },
+      {
+        "seed": 2024,
+        "silhouette_score": 0.5426,
+        "davies_bouldin_score": 0.7626,
+        "inertia": 4041.37,
+        "clusters": {
+          "Cluster_0": {
+            "size": 177,
+            "percentage": 44.7,
+            "means_original": {
+              "loneliness_score": 2.32,
+              "ghq_caseness_score": 5.33,
+              "sf12_mental": 33.53
+            }
+          },
+          "Cluster_1": {
+            "size": 219,
+            "percentage": 55.3,
+            "means_original": {
+              "loneliness_score": 1.21,
+              "ghq_caseness_score": 0.79,
+              "sf12_mental": 49.38
+            }
+          }
+        }
+      }
+    ]
+  },
+  "train_vs_test_comparison": {
+    "train": {
+      "n": 396,
+      "silhouette_score": 0.5426,
+      "davies_bouldin_score": 0.7626,
+      "clusters": {
+        "Cluster_0": {
+          "size": 177,
+          "percentage": 44.7,
+          "means_original": {
+            "loneliness_score": 2.32,
+            "ghq_caseness_score": 5.33,
+            "sf12_mental": 33.53
+          },
+          "medians_original": {
+            "loneliness_score": 2.0,
+            "ghq_caseness_score": 5.0,
+            "sf12_mental": 33.79
+          }
+        },
+        "Cluster_1": {
+          "size": 219,
+          "percentage": 55.3,
+          "means_original": {
+            "loneliness_score": 1.21,
+            "ghq_caseness_score": 0.79,
+            "sf12_mental": 49.38
+          },
+          "medians_original": {
+            "loneliness_score": 1.0,
+            "ghq_caseness_score": 0.0,
+            "sf12_mental": 51.73
+          }
+        }
+      }
+    },
+    "test": {
+      "n": 100,
+      "silhouette_score": 0.5337,
+      "davies_bouldin_score": 0.7883,
+      "clusters": {
+        "Cluster_0": {
+          "count": 47,
+          "percentage": 47.0,
+          "original_units": {
+            "loneliness_score": {
+              "mean": 2.36,
+              "median": 2.0,
+              "std": 0.53,
+              "min": 1.0,
+              "max": 3.0
+            },
+            "ghq_caseness_score": {
+              "mean": 4.66,
+              "median": 4.0,
+              "std": 3.4,
+              "min": 0.0,
+              "max": 12.0
+            },
+            "sf12_mental": {
+              "mean": 35.87,
+              "median": 37.16,
+              "std": 12.53,
+              "min": 10.3,
+              "max": 66.36
+            }
+          },
+          "internet_use_frequency_counts": {
+            "daily": 0,
+            "several_times_week": 0,
+            "several_times_month": 0,
+            "once_month": 0,
+            "less_once_month": 0,
+            "never": 0,
+            "inapplicable_or_missing": 47
+          }
+        },
+        "Cluster_1": {
+          "count": 53,
+          "percentage": 53.0,
+          "original_units": {
+            "loneliness_score": {
+              "mean": 1.17,
+              "median": 1.0,
+              "std": 0.38,
+              "min": 1.0,
+              "max": 2.0
+            },
+            "ghq_caseness_score": {
+              "mean": 0.98,
+              "median": 0.0,
+              "std": 2.07,
+              "min": 0.0,
+              "max": 10.0
+            },
+            "sf12_mental": {
+              "mean": 47.73,
+              "median": 49.04,
+              "std": 8.82,
+              "min": 17.82,
+              "max": 64.37
+            }
+          },
+          "internet_use_frequency_counts": {
+            "daily": 0,
+            "several_times_week": 0,
+            "several_times_month": 0,
+            "once_month": 0,
+            "less_once_month": 0,
+            "never": 0,
+            "inapplicable_or_missing": 53
+          }
+        }
+      }
+    }
+  },
+  "mart3_ukhls_checks": {
+    "age_range_raw": [
+      16,
+      17,
+      18
+    ],
+    "age_range_model": [
+      16,
+      17,
+      18
+    ],
+    "all_ages_16_to_18": true,
+    "one_row_per_pidp_x_wave": true,
+    "well_being_score_ranges": {
+      "loneliness_score": {
+        "min": 1.0,
+        "max": 3.0
+      },
+      "ghq_caseness_score": {
+        "min": 0.0,
+        "max": 12.0
+      },
+      "sf12_mental": {
+        "min": 4.38,
+        "max": 66.93
+      }
+    },
+    "raw_net_use_code_counts": {
+      "NULL": 508,
+      "1": 2
+    },
+    "model_net_use_category_counts": {
+      "inapplicable_or_missing": 496
+    },
+    "net_use_verified_meaning": "o_netuse is ordinal internet-use frequency (1=Every day/almost every day .. 6=Never use, -8=Inapplicable), NOT hours.",
+    "single_wave_limitation": "Only UKHLS Wave 15 (wave_number=15) is present; one wave cannot show a trend over time."
+  },
+  "validation_status": "usable"
+}

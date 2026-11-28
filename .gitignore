@@ -22,3 +22,6 @@ data/*
 .idea/
 Thumbs.db
 .DS_Store
+
+backend/src/model/nature_cognitive/data/
+backend/src/model/nature_cognitive/artifacts/*.joblib
