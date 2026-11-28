@@ -1,0 +1,93 @@
+{
+  "mart": "Mart 3 \u2014 UKHLS Wave 15",
+  "model_name": "ukhls_kmeans",
+  "model_path": "ukhls_kmeans.joblib",
+  "test_dataset": "ukhls_features_test.csv",
+  "train_rows": 396,
+  "test_rows": 100,
+  "train_test_person_overlap": 0,
+  "refitted_on_test": false,
+  "nonempty_clusters_count": 2,
+  "metrics_applicable": true,
+  "silhouette_score": 0.5337,
+  "davies_bouldin_score": 0.7883,
+  "clusters": {
+    "Cluster_0": {
+      "count": 47,
+      "percentage": 47.0,
+      "original_units": {
+        "loneliness_score": {
+          "mean": 2.36,
+          "median": 2.0,
+          "std": 0.53,
+          "min": 1.0,
+          "max": 3.0
+        },
+        "ghq_caseness_score": {
+          "mean": 4.66,
+          "median": 4.0,
+          "std": 3.4,
+          "min": 0.0,
+          "max": 12.0
+        },
+        "sf12_mental": {
+          "mean": 35.87,
+          "median": 37.16,
+          "std": 12.53,
+          "min": 10.3,
+          "max": 66.36
+        }
+      },
+      "internet_use_frequency_counts": {
+        "daily": 0,
+        "several_times_week": 0,
+        "several_times_month": 0,
+        "once_month": 0,
+        "less_once_month": 0,
+        "never": 0,
+        "inapplicable_or_missing": 47
+      }
+    },
+    "Cluster_1": {
+      "count": 53,
+      "percentage": 53.0,
+      "original_units": {
+        "loneliness_score": {
+          "mean": 1.17,
+          "median": 1.0,
+          "std": 0.38,
+          "min": 1.0,
+          "max": 2.0
+        },
+        "ghq_caseness_score": {
+          "mean": 0.98,
+          "median": 0.0,
+          "std": 2.07,
+          "min": 0.0,
+          "max": 10.0
+        },
+        "sf12_mental": {
+          "mean": 47.73,
+          "median": 49.04,
+          "std": 8.82,
+          "min": 17.82,
+          "max": 64.37
+        }
+      },
+      "internet_use_frequency_counts": {
+        "daily": 0,
+        "several_times_week": 0,
+        "several_times_month": 0,
+        "once_month": 0,
+        "less_once_month": 0,
+        "never": 0,
+        "inapplicable_or_missing": 53
+      }
+    }
+  },
+  "notes": [
+    "Imputer, scaler, encoder, and K-means were NOT refitted on test rows.",
+    "K-means has no known class labels; classification accuracy and F1 are not used.",
+    "net_use_category reflects UKHLS Wave 15 ordinal internet-use frequency codes and is NOT reported as hours."
+  ]
+}
