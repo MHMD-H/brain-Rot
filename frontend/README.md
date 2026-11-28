@@ -6,8 +6,11 @@ Three Streamlit pages share one mart selector. The interface uses the five imple
 
 ```powershell
 python -m pip install -r frontend/requirements.txt
-python -m streamlit run frontend/app.py
+cd frontend
+python -m streamlit run app.py
 ```
+
+Run from `frontend/` so Streamlit loads `.streamlit/config.toml` and uses the intended light theme. Restart an already running app after changing the theme.
 
 Without SQL Server or a validated run artifact, all pages remain usable and state explicitly what is missing. `Generate Report` creates a downloadable, definition-grounded Markdown note without an LLM or individual data. It deliberately declines numerical/causal claims that cannot be supported. An LLM integration may later consume only these definitions and validated aggregate summaries; no key or survey response is sent by this app.
 

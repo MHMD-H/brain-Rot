@@ -18,12 +18,15 @@ if "page" not in st.session_state:
 
 
 def banner(mart):
-    st.markdown('<div class="brand">Brain Rot <span>Insights</span></div>', unsafe_allow_html=True)
+    brand_col, mart_col = st.columns([2, 1], vertical_alignment="bottom")
+    with brand_col:
+        st.markdown('<div class="brand">Brain Rot <span>Insights</span></div><div class="brand-subtitle">Research evidence across five independent data marts</div>', unsafe_allow_html=True)
+    with mart_col:
+        st.selectbox("Selected data mart", list(MARTS), format_func=lambda key: MARTS[key].title, key="mart")
     st.radio("Explore", ["Mart Overview", "Cluster Explorer", "Ask the Analysis"], horizontal=True,
              key="page", label_visibility="collapsed")
-    st.selectbox("Selected data mart", list(MARTS), format_func=lambda key: MARTS[key].title, key="mart")
     selected = MARTS[st.session_state.mart]
-    st.caption(f"Source view: `{selected.view}` · {selected.database}")
+    st.markdown(f'<div class="source-line">Selected source: <strong>{selected.source}</strong> &nbsp; | &nbsp; Gold view: <code>{selected.database}.{selected.view}</code></div>', unsafe_allow_html=True)
 
 
 def heading(title, subtitle):
@@ -32,52 +35,61 @@ def heading(title, subtitle):
 
 
 def note(mart):
-    with st.expander("Definitions and limitations", expanded=True):
-        st.markdown(f"**Research question**  \n{mart.question}")
-        st.markdown(f"**Source:** {mart.source}  \n**Population:** {mart.population}  \n**Age scope:** {mart.age}  \n**Grain:** {mart.grain}")
+    with st.container(border=True):
+        st.subheader("Read the measures")
         st.markdown("**Measures**")
         for measure in mart.measures:
             st.markdown(f"- {measure}")
-        st.markdown("**Interpretation limits**")
+        st.markdown("**What these results cannot show**")
         for caveat in mart.limitations:
             st.markdown(f"- {caveat}")
 
 
 def overview(mart):
-    heading("Mart Overview", "Trace each measure to its source before reading the chart.")
+    heading("Mart Overview", "Start with the research question, then inspect a verified measure.")
     st.markdown(f'<div class="question">{mart.question}</div>', unsafe_allow_html=True)
-    note(mart)
-    st.subheader("Validated Gold aggregates")
-    chart = st.selectbox("Chart", list(mart.charts), key=f"chart_{mart.key}")
-    country = None
-    if mart.key in ("youth", "parent"):
+    st.markdown(
+        '<div class="meta-strip">'
+        f'<div class="meta-item"><span class="meta-label">Population</span><span class="meta-value">{mart.population}</span></div>'
+        f'<div class="meta-item"><span class="meta-label">Age scope</span><span class="meta-value">{mart.age}</span></div>'
+        f'<div class="meta-item"><span class="meta-label">Row grain</span><span class="meta-value">{mart.grain}</span></div>'
+        '</div>', unsafe_allow_html=True,
+    )
+    results_col, definitions_col = st.columns([1.5, 1], gap="large")
+    with results_col:
+        st.subheader("Verified Gold results")
+        chart = st.selectbox("Measure to explore", list(mart.charts), key=f"chart_{mart.key}")
+        country = None
+        if mart.key in ("youth", "parent"):
+            try:
+                with st.spinner("Loading available countries…"):
+                    options = countries(mart.key)
+                country = st.selectbox("Country", ["All countries", *options], key=f"country_{mart.key}")
+                country = None if country == "All countries" else country
+            except DataUnavailable:
+                st.caption("Country filtering will be available when validated Gold data is connected.")
         try:
-            with st.spinner("Loading available countries…"):
-                options = countries(mart.key)
-            country = st.selectbox("Country", ["All countries", *options], key=f"country_{mart.key}")
-            country = None if country == "All countries" else country
+            with st.spinner("Loading aggregate results…"):
+                rows, label = aggregates(mart.key, chart, country)
+            if not rows:
+                st.info("No aggregate rows match this selection. Try another measure or country.")
+            else:
+                import pandas as pd
+                frame = pd.DataFrame(rows)
+                valid = frame[frame["measured_count"] > 0].dropna(subset=["mean"])
+                st.metric("Rows in selected groups", f"{frame['row_count'].sum():,}", help="Unweighted rows in the selected Gold view and country. For the experiment, these are aggregate group × task rows, not participants.")
+                if valid.empty:
+                    st.info("The selected measure has no non-null values for these groups.")
+                else:
+                    st.bar_chart(valid.set_index("category")["mean"], x_label="Group", y_label=label,
+                                 color="#087F8C", use_container_width=True)
+                    st.dataframe(valid.rename(columns={"category": "Group", "row_count": "Rows", "measured_count": "Non-null measures", "mean": label}),
+                                 hide_index=True, use_container_width=True)
+                st.caption(f"Source: `{mart.database}.{mart.view}` · Mean over non-null {mart.charts[chart][1]} values. Unweighted descriptive aggregate; no significance or causal claim.")
         except DataUnavailable as exc:
-            st.info(str(exc))
-    try:
-        with st.spinner("Loading aggregate results…"):
-            rows, label = aggregates(mart.key, chart, country)
-        if not rows:
-            st.info("No aggregate rows match this selection. Try another chart or country.")
-            return
-        import pandas as pd
-        frame = pd.DataFrame(rows)
-        valid = frame[frame["measured_count"] > 0].dropna(subset=["mean"])
-        st.metric("Rows in selected groups", f"{frame['row_count'].sum():,}", help="Unweighted rows in the selected Gold view and country. For the experiment, these are aggregate group × task rows, not participants.")
-        if valid.empty:
-            st.info("The selected measure has no non-null values for these groups.")
-        else:
-            st.bar_chart(valid.set_index("category")["mean"], x_label="Group", y_label=label,
-                         color="#087F8C", use_container_width=True)
-            st.dataframe(valid.rename(columns={"category": "Group", "row_count": "Rows", "measured_count": "Non-null measures", "mean": label}),
-                         hide_index=True, use_container_width=True)
-        st.caption(f"Source: `{mart.database}.{mart.view}` · Mean over non-null {mart.charts[chart][1]} values. Unweighted descriptive aggregate; no significance or causal claim.")
-    except DataUnavailable as exc:
-        st.info("Results not available yet. " + str(exc))
+            st.info("Results not available yet. " + str(exc))
+    with definitions_col:
+        note(mart)
 
 
 def cluster(mart):
@@ -130,7 +142,8 @@ def answer(mart, question, run):
 
 
 def ask(mart):
-    heading("Ask the Analysis", "A source-aware research note from verified definitions and available aggregate runs.")
+    heading("Ask the Analysis", "Ask about the selected mart and create a source-aware research note.")
+    st.info("This page currently writes a definition-grounded report. A local LLM is not connected yet; numerical and cluster claims require validated results.")
     st.subheader("Suggested questions")
     cols = st.columns(3)
     for i, question in enumerate(mart.questions):
