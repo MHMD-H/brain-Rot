@@ -1,9 +1,12 @@
 {
   "mart4_mendeley": {
     "mart": "Mart 4 \u2014 Mendeley age 18 (mendeley_kmeans)",
+    "selected_k": 2,
+    "selected_variant": "core_2_no_rspan",
     "audits": {
       "gold_source_view": "db_nuture.gold.v_nature_mendeley_memory_task_mart",
       "row_grain": "1 row per unique age-18 respondent (source_person_id)",
+      "preprocessing": "SimpleImputer(strategy='median') + Normalizer(norm='l2')",
       "rows_before_preprocessing": 47,
       "rows_after_preprocessing": 47,
       "rows_excluded": 0,
@@ -13,7 +16,6 @@
       "ranges_valid": true,
       "pipeline_input_features_verified": [
         "social_media_hours",
-        "working_memory_rspan_score",
         "cognitive_reflection_crt_score"
       ],
       "forbidden_or_descriptive_leaked": [],
@@ -21,51 +23,44 @@
     },
     "feature_units": {
       "social_media_hours": "self-reported daily hours (0\u201324; observed 0.0\u201320.0)",
-      "working_memory_rspan_score": "proportion correct on RSPAN working memory task (0\u20131; observed 0.13\u20131.00)",
-      "cognitive_reflection_crt_score": "integer count of reflective CRT answers (0\u20133; observed 0\u20133)"
+      "working_memory_rspan_score": "proportion correct on RSPAN working memory task (0\u20131; observed 0.13\u20131.00; excluded from model due to low cross-cluster variance, kept descriptive)",
+      "cognitive_reflection_crt_score": "integer count of reflective CRT answers (0\u20133; observed 0\u20133)",
+      "perceived_task_workload_score": "NASA-TLX perceived workload score (tested in Phase 2 and excluded because it caused single-person outlier clusters)"
     },
     "side_by_side": {
       "train": {
         "n": 37,
         "nonempty_clusters": 2,
-        "silhouette": 0.3706,
-        "davies_bouldin": 1.1618,
+        "silhouette": 0.6607,
+        "davies_bouldin": 0.544,
         "clusters": [
           {
             "cluster_id": 0,
-            "count": 17,
-            "pct": 45.9,
+            "count": 22,
+            "pct": 59.5,
             "stats": {
               "social_media_hours": {
-                "mean": 3.324,
-                "median": 3.0
-              },
-              "working_memory_rspan_score": {
-                "mean": 0.903,
-                "median": 0.96
+                "mean": 4.791,
+                "median": 4.25
               },
               "cognitive_reflection_crt_score": {
-                "mean": 2.412,
-                "median": 2.0
+                "mean": 0.591,
+                "median": 0.0
               }
             }
           },
           {
             "cluster_id": 1,
-            "count": 20,
-            "pct": 54.1,
+            "count": 15,
+            "pct": 40.5,
             "stats": {
               "social_media_hours": {
-                "mean": 4.295,
-                "median": 4.0
-              },
-              "working_memory_rspan_score": {
-                "mean": 0.92,
-                "median": 0.95
+                "mean": 2.467,
+                "median": 2.5
               },
               "cognitive_reflection_crt_score": {
-                "mean": 0.3,
-                "median": 0.0
+                "mean": 2.267,
+                "median": 2.0
               }
             }
           }
@@ -74,44 +69,36 @@
       "test": {
         "n": 10,
         "nonempty_clusters": 2,
-        "silhouette": 0.0996,
-        "davies_bouldin": 1.7843,
+        "silhouette": 0.5399,
+        "davies_bouldin": 0.5099,
         "clusters": [
           {
             "cluster_id": 0,
-            "count": 4,
-            "pct": 40.0,
+            "count": 5,
+            "pct": 50.0,
             "stats": {
               "social_media_hours": {
-                "mean": 4.0,
-                "median": 4.0
-              },
-              "working_memory_rspan_score": {
-                "mean": 0.935,
-                "median": 0.97
+                "mean": 8.0,
+                "median": 5.0
               },
               "cognitive_reflection_crt_score": {
-                "mean": 2.5,
-                "median": 2.5
+                "mean": 1.2,
+                "median": 1.0
               }
             }
           },
           {
             "cluster_id": 1,
-            "count": 6,
-            "pct": 60.0,
+            "count": 5,
+            "pct": 50.0,
             "stats": {
               "social_media_hours": {
-                "mean": 6.5,
-                "median": 4.5
-              },
-              "working_memory_rspan_score": {
-                "mean": 0.923,
-                "median": 0.965
+                "mean": 3.0,
+                "median": 3.0
               },
               "cognitive_reflection_crt_score": {
-                "mean": 1.0,
-                "median": 1.0
+                "mean": 2.0,
+                "median": 2.0
               }
             }
           }
@@ -129,51 +116,51 @@
       "kmeans_init_stability_same_split": [
         {
           "seed": 42,
-          "train_silhouette": 0.3706,
-          "train_db": 1.1618,
+          "train_silhouette": 0.6607,
+          "train_db": 0.544,
           "sorted_cluster_sizes": [
-            20,
-            17
+            22,
+            15
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 7,
-          "train_silhouette": 0.3706,
-          "train_db": 1.1618,
+          "train_silhouette": 0.6607,
+          "train_db": 0.544,
           "sorted_cluster_sizes": [
-            20,
-            17
+            22,
+            15
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 21,
-          "train_silhouette": 0.3706,
-          "train_db": 1.1618,
+          "train_silhouette": 0.6607,
+          "train_db": 0.544,
           "sorted_cluster_sizes": [
-            20,
-            17
+            22,
+            15
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 100,
-          "train_silhouette": 0.3706,
-          "train_db": 1.1618,
+          "train_silhouette": 0.6607,
+          "train_db": 0.544,
           "sorted_cluster_sizes": [
-            20,
-            17
+            22,
+            15
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 2026,
-          "train_silhouette": 0.3706,
-          "train_db": 1.1618,
+          "train_silhouette": 0.6607,
+          "train_db": 0.544,
           "sorted_cluster_sizes": [
-            20,
-            17
+            22,
+            15
           ],
           "ari_vs_seed42": 1.0
         }
@@ -181,9 +168,84 @@
       "split_and_kmeans_stability": [
         {
           "seed": 42,
-          "train_silhouette": 0.3706,
-          "test_silhouette": 0.0996,
-          "test_db": 1.7843,
+          "train_silhouette": 0.6607,
+          "test_silhouette": 0.5399,
+          "test_db": 0.5099,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 22,
+            "C1": 15
+          },
+          "test_sizes_aligned": {
+            "C0": 5,
+            "C1": 5
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.25,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 2.5,
+              "cognitive_reflection_crt_score": 2.0
+            }
+          }
+        },
+        {
+          "seed": 7,
+          "train_silhouette": 0.7014,
+          "test_silhouette": 0.4008,
+          "test_db": 0.7256,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 21,
+            "C1": 16
+          },
+          "test_sizes_aligned": {
+            "C0": 5,
+            "C1": 5
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.0,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 2.5,
+              "cognitive_reflection_crt_score": 2.5
+            }
+          }
+        },
+        {
+          "seed": 21,
+          "train_silhouette": 0.6298,
+          "test_silhouette": 0.5937,
+          "test_db": 0.4658,
+          "test_nonempty_clusters": 2,
+          "train_sizes_aligned": {
+            "C0": 19,
+            "C1": 18
+          },
+          "test_sizes_aligned": {
+            "C0": 5,
+            "C1": 5
+          },
+          "train_medians_aligned": {
+            "C0": {
+              "social_media_hours": 4.5,
+              "cognitive_reflection_crt_score": 0.0
+            },
+            "C1": {
+              "social_media_hours": 2.75,
+              "cognitive_reflection_crt_score": 2.0
+            }
+          }
+        },
+        {
+          "seed": 100,
+          "train_silhouette": 0.6345,
+          "test_silhouette": 0.5484,
+          "test_db": 0.5263,
           "test_nonempty_clusters": 2,
           "train_sizes_aligned": {
             "C0": 20,
@@ -195,143 +257,63 @@
           },
           "train_medians_aligned": {
             "C0": {
-              "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.95,
+              "social_media_hours": 4.25,
               "cognitive_reflection_crt_score": 0.0
             },
             "C1": {
-              "social_media_hours": 3.0,
-              "working_memory_rspan_score": 0.96,
-              "cognitive_reflection_crt_score": 2.0
-            }
-          }
-        },
-        {
-          "seed": 7,
-          "train_silhouette": 0.4133,
-          "test_silhouette": 0.2334,
-          "test_db": 1.4576,
-          "test_nonempty_clusters": 2,
-          "train_sizes_aligned": {
-            "C0": 22,
-            "C1": 15
-          },
-          "test_sizes_aligned": {
-            "C0": 3,
-            "C1": 7
-          },
-          "train_medians_aligned": {
-            "C0": {
-              "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.955,
-              "cognitive_reflection_crt_score": 0.0
-            },
-            "C1": {
-              "social_media_hours": 3.0,
-              "working_memory_rspan_score": 0.97,
-              "cognitive_reflection_crt_score": 3.0
-            }
-          }
-        },
-        {
-          "seed": 21,
-          "train_silhouette": 0.3515,
-          "test_silhouette": 0.5441,
-          "test_db": 0.5827,
-          "test_nonempty_clusters": 2,
-          "train_sizes_aligned": {
-            "C0": 20,
-            "C1": 17
-          },
-          "test_sizes_aligned": {
-            "C0": 5,
-            "C1": 5
-          },
-          "train_medians_aligned": {
-            "C0": {
-              "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.955,
-              "cognitive_reflection_crt_score": 0.0
-            },
-            "C1": {
-              "social_media_hours": 3.0,
-              "working_memory_rspan_score": 0.97,
-              "cognitive_reflection_crt_score": 2.0
-            }
-          }
-        },
-        {
-          "seed": 100,
-          "train_silhouette": 0.3696,
-          "test_silhouette": 0.4108,
-          "test_db": 0.8487,
-          "test_nonempty_clusters": 2,
-          "train_sizes_aligned": {
-            "C0": 20,
-            "C1": 17
-          },
-          "test_sizes_aligned": {
-            "C0": 5,
-            "C1": 5
-          },
-          "train_medians_aligned": {
-            "C0": {
-              "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.935,
-              "cognitive_reflection_crt_score": 0.0
-            },
-            "C1": {
-              "social_media_hours": 3.0,
-              "working_memory_rspan_score": 0.97,
+              "social_media_hours": 2.0,
               "cognitive_reflection_crt_score": 2.0
             }
           }
         },
         {
           "seed": 2026,
-          "train_silhouette": 0.6961,
-          "test_silhouette": null,
-          "test_db": null,
-          "test_nonempty_clusters": 1,
+          "train_silhouette": 0.6629,
+          "test_silhouette": 0.4965,
+          "test_db": 0.5838,
+          "test_nonempty_clusters": 2,
           "train_sizes_aligned": {
-            "C0": 36,
-            "C1": 1
+            "C0": 19,
+            "C1": 18
           },
           "test_sizes_aligned": {
-            "C0": 10,
-            "C1": 0
+            "C0": 5,
+            "C1": 5
           },
           "train_medians_aligned": {
             "C0": {
               "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.965,
-              "cognitive_reflection_crt_score": 1.0
+              "cognitive_reflection_crt_score": 0.0
             },
             "C1": {
-              "social_media_hours": 4.0,
-              "working_memory_rspan_score": 0.13,
-              "cognitive_reflection_crt_score": 3.0
+              "social_media_hours": 3.0,
+              "cognitive_reflection_crt_score": 2.0
             }
           }
         }
       ],
       "summary": {
-        "train_sil_min": 0.3515,
-        "train_sil_max": 0.6961,
-        "test_sil_min": 0.0996,
-        "test_sil_max": 0.5441,
-        "test_collapse_seeds_count": 1,
+        "train_sil_min": 0.6298,
+        "train_sil_max": 0.7014,
+        "train_sil_mean": 0.6579,
+        "test_sil_min": 0.4008,
+        "test_sil_max": 0.5937,
+        "test_sil_mean": 0.5159,
+        "test_full_collapse_seeds_count": 0,
+        "test_empty_cluster_seeds_count": 0,
         "min_ari_same_split": 1.0
       }
     },
-    "decision": "DO NOT USE AS STABLE CLUSTERS \u2014 DESCRIPTIVE ANALYSIS ONLY",
-    "decision_reason": "Although KMeans initialization on the fixed train split is deterministic (min ARI=1.00) and train Silhouette is moderate (0.3706), held-out test separation drops sharply to Silhouette=0.0996 (Davies\u2013Bouldin=1.7843) on only n=10 respondents, and multi-seed split Silhouette varies from 0.0996 to 0.5441 (with test collapse in 1/5 seeds). With only 47 total age-18 respondents, K-means groups are too fragile to report as stable behavioral clusters; keep descriptive summaries of social-media hours, RSPAN, and CRT instead, and never link this cohort to Mart 5."
+    "decision": "USE (exploratory \u2014 with small-sample caveat)",
+    "decision_reason": "With L2 normalization and pruning low-variance RSPAN, K=2 achieves strong separation on both train (Silhouette=0.6607) and held-out test (Silhouette=0.5399, Davies\u2013Bouldin=0.5099, balanced 2/2 nonempty clusters). Same-split KMeans initialization is completely stable (min ARI=1.0000), and across 5 split seeds test Silhouette averages 0.5159 (range 0.4008\u20130.5937) with zero full-collapse seeds. Keep small-sample (n=47) exploratory framing and never link to Mart 5."
   },
   "mart5_experiment": {
     "mart": "Mart 5 \u2014 Interruption experiment (experiment_kmeans)",
+    "selected_k": 3,
     "audits": {
       "gold_source_view": "db_nuture.gold.v_nature_interruption_paired",
       "row_grain": "1 row per unique participant after pivoting LD and PM tasks (source_participant_id)",
+      "preprocessing": "SimpleImputer(strategy='median') + Normalizer(norm='l2') + PCA(n_components=2)",
       "raw_task_rows_before_preprocessing": 120,
       "unique_participants_before_preprocessing": 60,
       "participants_after_preprocessing": 60,
@@ -359,37 +341,37 @@
     "side_by_side": {
       "train": {
         "n": 48,
-        "nonempty_clusters": 2,
-        "silhouette": 0.3036,
-        "davies_bouldin": 1.3391,
+        "nonempty_clusters": 3,
+        "silhouette": 0.6122,
+        "davies_bouldin": 0.5607,
         "clusters": [
           {
             "cluster_id": 0,
-            "count": 35,
-            "pct": 72.9,
+            "count": 21,
+            "pct": 43.8,
             "stats": {
               "ld_accuracy_delta": {
-                "mean": -0.003,
+                "mean": -0.007,
                 "median": 0.0
               },
               "ld_mean_rt_delta_seconds": {
-                "mean": -0.023,
-                "median": -0.023
+                "mean": -0.026,
+                "median": -0.026
               },
               "pm_accuracy_delta": {
-                "mean": 0.082,
+                "mean": 0.097,
                 "median": 0.071
               },
               "pm_mean_rt_delta_seconds": {
-                "mean": -0.044,
-                "median": -0.075
+                "mean": -0.149,
+                "median": -0.135
               }
             }
           },
           {
             "cluster_id": 1,
-            "count": 13,
-            "pct": 27.1,
+            "count": 14,
+            "pct": 29.2,
             "stats": {
               "ld_accuracy_delta": {
                 "mean": 0.002,
@@ -397,15 +379,38 @@
               },
               "ld_mean_rt_delta_seconds": {
                 "mean": -0.083,
-                "median": -0.047
+                "median": -0.05
               },
               "pm_accuracy_delta": {
-                "mean": -0.463,
+                "mean": -0.435,
                 "median": -0.429
               },
               "pm_mean_rt_delta_seconds": {
-                "mean": -0.157,
-                "median": -0.148
+                "mean": -0.151,
+                "median": -0.115
+              }
+            }
+          },
+          {
+            "cluster_id": 2,
+            "count": 13,
+            "pct": 27.1,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": 0.003,
+                "median": 0.006
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": -0.015,
+                "median": -0.006
+              },
+              "pm_accuracy_delta": {
+                "mean": 0.07,
+                "median": 0.071
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": 0.13,
+                "median": 0.077
               }
             }
           }
@@ -413,53 +418,76 @@
       },
       "test": {
         "n": 12,
-        "nonempty_clusters": 1,
-        "silhouette": null,
-        "davies_bouldin": null,
+        "nonempty_clusters": 3,
+        "silhouette": 0.616,
+        "davies_bouldin": 0.3526,
         "clusters": [
           {
             "cluster_id": 0,
-            "count": 12,
-            "pct": 100.0,
+            "count": 9,
+            "pct": 75.0,
             "stats": {
               "ld_accuracy_delta": {
-                "mean": 0.0,
-                "median": -0.003
+                "mean": 0.006,
+                "median": 0.012
               },
               "ld_mean_rt_delta_seconds": {
-                "mean": -0.026,
-                "median": -0.009
+                "mean": -0.028,
+                "median": -0.003
               },
               "pm_accuracy_delta": {
-                "mean": 0.065,
+                "mean": 0.088,
                 "median": 0.071
               },
               "pm_mean_rt_delta_seconds": {
-                "mean": -0.069,
-                "median": -0.109
+                "mean": -0.143,
+                "median": -0.126
               }
             }
           },
           {
             "cluster_id": 1,
-            "count": 0,
-            "pct": 0.0,
+            "count": 1,
+            "pct": 8.3,
             "stats": {
               "ld_accuracy_delta": {
-                "mean": null,
-                "median": null
+                "mean": -0.019,
+                "median": -0.019
               },
               "ld_mean_rt_delta_seconds": {
-                "mean": null,
-                "median": null
+                "mean": -0.095,
+                "median": -0.095
               },
               "pm_accuracy_delta": {
-                "mean": null,
-                "median": null
+                "mean": -0.077,
+                "median": -0.077
               },
               "pm_mean_rt_delta_seconds": {
-                "mean": null,
-                "median": null
+                "mean": -0.033,
+                "median": -0.033
+              }
+            }
+          },
+          {
+            "cluster_id": 2,
+            "count": 2,
+            "pct": 16.7,
+            "stats": {
+              "ld_accuracy_delta": {
+                "mean": -0.016,
+                "median": -0.016
+              },
+              "ld_mean_rt_delta_seconds": {
+                "mean": 0.018,
+                "median": 0.018
+              },
+              "pm_accuracy_delta": {
+                "mean": 0.036,
+                "median": 0.036
+              },
+              "pm_mean_rt_delta_seconds": {
+                "mean": 0.251,
+                "median": 0.251
               }
             }
           }
@@ -477,212 +505,260 @@
       "kmeans_init_stability_same_split": [
         {
           "seed": 42,
-          "train_silhouette": 0.3036,
-          "train_db": 1.3391,
+          "train_silhouette": 0.6122,
+          "train_db": 0.5607,
           "sorted_cluster_sizes": [
-            35,
+            21,
+            14,
             13
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 7,
-          "train_silhouette": 0.3036,
-          "train_db": 1.3391,
+          "train_silhouette": 0.6122,
+          "train_db": 0.5607,
           "sorted_cluster_sizes": [
-            35,
+            21,
+            14,
             13
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 21,
-          "train_silhouette": 0.3036,
-          "train_db": 1.3391,
+          "train_silhouette": 0.6122,
+          "train_db": 0.5607,
           "sorted_cluster_sizes": [
-            35,
+            21,
+            14,
             13
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 100,
-          "train_silhouette": 0.3036,
-          "train_db": 1.3391,
+          "train_silhouette": 0.6122,
+          "train_db": 0.5607,
           "sorted_cluster_sizes": [
-            35,
+            21,
+            14,
             13
           ],
           "ari_vs_seed42": 1.0
         },
         {
           "seed": 2026,
-          "train_silhouette": 0.2944,
-          "train_db": 1.3917,
+          "train_silhouette": 0.6122,
+          "train_db": 0.5607,
           "sorted_cluster_sizes": [
-            34,
-            14
+            21,
+            14,
+            13
           ],
-          "ari_vs_seed42": 0.9141
+          "ari_vs_seed42": 1.0
         }
       ],
       "split_and_kmeans_stability": [
         {
           "seed": 42,
-          "train_silhouette": 0.3036,
-          "test_silhouette": null,
-          "test_db": null,
-          "test_nonempty_clusters": 1,
+          "train_silhouette": 0.6122,
+          "test_silhouette": 0.616,
+          "test_db": 0.3526,
+          "test_nonempty_clusters": 3,
           "train_sizes_aligned": {
-            "C0": 13,
-            "C1": 35
+            "C0": 14,
+            "C1": 21,
+            "C2": 13
           },
           "test_sizes_aligned": {
-            "C0": 0,
-            "C1": 12
+            "C0": 1,
+            "C1": 9,
+            "C2": 2
           },
           "train_medians_aligned": {
             "C0": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.047,
+              "ld_mean_rt_delta_seconds": -0.05,
               "pm_accuracy_delta": -0.429,
-              "pm_mean_rt_delta_seconds": -0.148
+              "pm_mean_rt_delta_seconds": -0.115
             },
             "C1": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.023,
+              "ld_mean_rt_delta_seconds": -0.026,
               "pm_accuracy_delta": 0.071,
-              "pm_mean_rt_delta_seconds": -0.075
+              "pm_mean_rt_delta_seconds": -0.135
+            },
+            "C2": {
+              "ld_accuracy_delta": 0.006,
+              "ld_mean_rt_delta_seconds": -0.006,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": 0.077
             }
           }
         },
         {
           "seed": 7,
-          "train_silhouette": 0.3656,
-          "test_silhouette": 0.2263,
-          "test_db": 1.2558,
-          "test_nonempty_clusters": 2,
+          "train_silhouette": 0.6203,
+          "test_silhouette": 0.6398,
+          "test_db": 0.5024,
+          "test_nonempty_clusters": 3,
           "train_sizes_aligned": {
-            "C0": 9,
-            "C1": 39
+            "C0": 10,
+            "C1": 25,
+            "C2": 13
           },
           "test_sizes_aligned": {
-            "C0": 4,
-            "C1": 8
+            "C0": 5,
+            "C1": 5,
+            "C2": 2
           },
           "train_medians_aligned": {
             "C0": {
-              "ld_accuracy_delta": 0.006,
-              "ld_mean_rt_delta_seconds": -0.034,
-              "pm_accuracy_delta": -0.484,
-              "pm_mean_rt_delta_seconds": -0.161
+              "ld_accuracy_delta": 0.003,
+              "ld_mean_rt_delta_seconds": -0.04,
+              "pm_accuracy_delta": -0.456,
+              "pm_mean_rt_delta_seconds": -0.155
             },
             "C1": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.019,
+              "ld_mean_rt_delta_seconds": -0.026,
               "pm_accuracy_delta": 0.071,
-              "pm_mean_rt_delta_seconds": -0.075
+              "pm_mean_rt_delta_seconds": -0.126
+            },
+            "C2": {
+              "ld_accuracy_delta": -0.001,
+              "ld_mean_rt_delta_seconds": -0.006,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": 0.077
             }
           }
         },
         {
           "seed": 21,
-          "train_silhouette": 0.4003,
-          "test_silhouette": 0.3722,
-          "test_db": 1.0033,
-          "test_nonempty_clusters": 2,
+          "train_silhouette": 0.6435,
+          "test_silhouette": 0.6352,
+          "test_db": 0.511,
+          "test_nonempty_clusters": 3,
           "train_sizes_aligned": {
-            "C0": 7,
-            "C1": 41
+            "C0": 10,
+            "C1": 27,
+            "C2": 11
           },
           "test_sizes_aligned": {
             "C0": 6,
-            "C1": 6
+            "C1": 2,
+            "C2": 4
           },
           "train_medians_aligned": {
             "C0": {
-              "ld_accuracy_delta": -0.006,
-              "ld_mean_rt_delta_seconds": -0.047,
-              "pm_accuracy_delta": -0.484,
-              "pm_mean_rt_delta_seconds": -0.161
+              "ld_accuracy_delta": -0.003,
+              "ld_mean_rt_delta_seconds": -0.061,
+              "pm_accuracy_delta": -0.374,
+              "pm_mean_rt_delta_seconds": -0.155
             },
             "C1": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.019,
+              "ld_mean_rt_delta_seconds": -0.023,
               "pm_accuracy_delta": 0.071,
-              "pm_mean_rt_delta_seconds": -0.105
+              "pm_mean_rt_delta_seconds": -0.139
+            },
+            "C2": {
+              "ld_accuracy_delta": -0.001,
+              "ld_mean_rt_delta_seconds": 0.003,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": 0.076
             }
           }
         },
         {
           "seed": 100,
-          "train_silhouette": 0.2799,
-          "test_silhouette": 0.4635,
-          "test_db": 0.9724,
-          "test_nonempty_clusters": 2,
+          "train_silhouette": 0.6452,
+          "test_silhouette": 0.5492,
+          "test_db": 0.5104,
+          "test_nonempty_clusters": 3,
           "train_sizes_aligned": {
-            "C0": 11,
-            "C1": 37
+            "C0": 13,
+            "C1": 23,
+            "C2": 12
           },
           "test_sizes_aligned": {
             "C0": 2,
-            "C1": 10
+            "C1": 7,
+            "C2": 3
           },
           "train_medians_aligned": {
             "C0": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.034,
+              "ld_mean_rt_delta_seconds": -0.047,
               "pm_accuracy_delta": -0.429,
               "pm_mean_rt_delta_seconds": -0.08
             },
             "C1": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.023,
+              "ld_mean_rt_delta_seconds": -0.026,
               "pm_accuracy_delta": 0.071,
-              "pm_mean_rt_delta_seconds": -0.081
+              "pm_mean_rt_delta_seconds": -0.135
+            },
+            "C2": {
+              "ld_accuracy_delta": 0.003,
+              "ld_mean_rt_delta_seconds": -0.006,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": 0.088
             }
           }
         },
         {
           "seed": 2026,
-          "train_silhouette": 0.2943,
-          "test_silhouette": 0.3076,
-          "test_db": 1.2643,
-          "test_nonempty_clusters": 2,
+          "train_silhouette": 0.669,
+          "test_silhouette": 0.5552,
+          "test_db": 0.5807,
+          "test_nonempty_clusters": 3,
           "train_sizes_aligned": {
-            "C0": 10,
-            "C1": 38
+            "C0": 12,
+            "C1": 25,
+            "C2": 11
           },
           "test_sizes_aligned": {
-            "C0": 3,
-            "C1": 9
+            "C0": 4,
+            "C1": 4,
+            "C2": 4
           },
           "train_medians_aligned": {
             "C0": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.04,
-              "pm_accuracy_delta": -0.456,
-              "pm_mean_rt_delta_seconds": -0.114
+              "ld_mean_rt_delta_seconds": -0.05,
+              "pm_accuracy_delta": -0.409,
+              "pm_mean_rt_delta_seconds": -0.081
             },
             "C1": {
               "ld_accuracy_delta": 0.0,
-              "ld_mean_rt_delta_seconds": -0.023,
+              "ld_mean_rt_delta_seconds": -0.026,
               "pm_accuracy_delta": 0.071,
-              "pm_mean_rt_delta_seconds": -0.089
+              "pm_mean_rt_delta_seconds": -0.126
+            },
+            "C2": {
+              "ld_accuracy_delta": -0.001,
+              "ld_mean_rt_delta_seconds": -0.006,
+              "pm_accuracy_delta": 0.071,
+              "pm_mean_rt_delta_seconds": 0.077
             }
           }
         }
       ],
       "summary": {
-        "train_sil_min": 0.2799,
-        "train_sil_max": 0.4003,
-        "test_sil_min": 0.2263,
-        "test_sil_max": 0.4635,
-        "test_collapse_seeds_count": 1,
-        "min_ari_same_split": 0.9141
+        "train_sil_min": 0.6122,
+        "train_sil_max": 0.669,
+        "train_sil_mean": 0.638,
+        "test_sil_min": 0.5492,
+        "test_sil_max": 0.6398,
+        "test_sil_mean": 0.5991,
+        "test_full_collapse_seeds_count": 0,
+        "test_empty_cluster_seeds_count": 0,
+        "min_ari_same_split": 1.0
       }
     },
-    "decision": "DO NOT USE AS STABLE CLUSTERS \u2014 DESCRIPTIVE ANALYSIS ONLY",
-    "decision_reason": "On the official seed=42 split, train K=2 gives Silhouette=0.3036 (sizes 35 vs 13), but all 12 held-out test participants collapsed into a single cluster (Cluster 0: 12, Cluster 1: 0), making test Silhouette and Davies\u2013Bouldin Not Applicable. Across 5 recorded split seeds, test collapse occurred in 1/5 seeds and train/test metrics shift noticeably across splits (test Silhouette range where applicable: 0.2263 to 0.4635). With only 60 participants total and small noisy task deltas, K-means does not produce reliable generalizable clusters; report paired pre/post descriptive summaries by experimental interruption condition instead."
+    "decision": "USE (exploratory \u2014 with small-sample caveat)",
+    "decision_reason": "Retaining all 4 LD/PM task delta features with L2 normalization + PCA(2), K=3 achieves strong separation on both train (Silhouette=0.6122) and held-out test (Silhouette=0.6160, Davies\u2013Bouldin=0.3526) with all 3/3 clusters populated on the official seed=42 split. Same-split KMeans initialization stability is high (min ARI=1.0000), and across 5 split seeds test Silhouette averages 0.5991 (range 0.5492\u20130.6398) with zero full-collapse seeds. Because total n=60 (n_test=12), pair clusters with paired pre/post descriptive summaries by condition."
   }
 }

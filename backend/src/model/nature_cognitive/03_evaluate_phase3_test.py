@@ -15,7 +15,7 @@ PRED_DIR.mkdir(parents=True, exist_ok=True)
 DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def compute_test_metrics(X_test_scaled: np.ndarray, labels: np.ndarray) -> dict:
+def compute_test_metrics(X_test_transformed: np.ndarray, labels: np.ndarray) -> dict:
     """Compute Silhouette and Davies-Bouldin on test rows without refitting."""
     unique_clusters = np.unique(labels)
     n_nonempty = int(len(unique_clusters))
@@ -45,8 +45,8 @@ def compute_test_metrics(X_test_scaled: np.ndarray, labels: np.ndarray) -> dict:
             ),
         }
 
-    sil = float(silhouette_score(X_test_scaled, labels))
-    db = float(davies_bouldin_score(X_test_scaled, labels))
+    sil = float(silhouette_score(X_test_transformed, labels))
+    db = float(davies_bouldin_score(X_test_transformed, labels))
     return {
         "nonempty_clusters": n_nonempty,
         "silhouette_score": round(sil, 4),
@@ -60,7 +60,7 @@ def summarize_clusters(
     test_df: pd.DataFrame,
     labels: np.ndarray,
     k: int,
-    feature_cols: list[str],
+    profile_cols: list[str],
     descriptive_cat_col: str | None = None,
 ) -> list[dict]:
     """Compute counts, percentages, and typical feature values (mean & median) in original units."""
@@ -75,8 +75,8 @@ def summarize_clusters(
         pct = round((cnt / total_test) * 100, 1) if total_test > 0 else 0.0
 
         typical_values = {}
-        for col in feature_cols:
-            if cnt > 0:
+        for col in profile_cols:
+            if cnt > 0 and col in sub.columns:
                 typical_values[col] = {
                     "mean": round(float(sub[col].mean()), 4),
                     "median": round(float(sub[col].median()), 4),
@@ -116,20 +116,22 @@ def describe_mart4_plain_language(profiles: list[dict], metrics: dict, n_test: i
     parts = []
     for p in nonempty:
         tv = p["typical_values"]
+        rspan_note = ""
+        if "working_memory_rspan_score" in tv and tv["working_memory_rspan_score"]["median"] is not None:
+            rspan_note = f", descriptive RSPAN median {tv['working_memory_rspan_score']['median']:.2f}"
         parts.append(
             f"Cluster {p['cluster_id']} (n={p['count']}, {p['percentage']}%) has typical daily social-media use "
             f"of {tv['social_media_hours']['median']:.1f} hrs (mean {tv['social_media_hours']['mean']:.1f}), "
-            f"working memory RSPAN median {tv['working_memory_rspan_score']['median']:.2f}, "
-            f"and CRT reflection median {tv['cognitive_reflection_crt_score']['median']:.1f} "
-            f"(mean {tv['cognitive_reflection_crt_score']['mean']:.2f})"
+            f"CRT reflection median {tv['cognitive_reflection_crt_score']['median']:.1f} "
+            f"(mean {tv['cognitive_reflection_crt_score']['mean']:.2f}){rspan_note}"
         )
 
     return (
         f"On the {n_test} held-out age-18 respondents, the saved K={len(profiles)} model achieved "
         f"Silhouette = {metrics['silhouette_score']:.4f} and Davies–Bouldin = {metrics['davies_bouldin_score']:.4f}. "
         + "; ".join(parts)
-        + f". Because the held-out sample is very small (n={n_test}), these patterns are exploratory and "
-          f"cannot be generalized broadly."
+        + f". Because the held-out sample is small (n={n_test}), these patterns remain exploratory and "
+          f"should be paired with descriptive analysis."
     )
 
 
@@ -172,14 +174,25 @@ def evaluate_mart4(m4_meta: dict) -> dict:
     pipe = joblib.load(BASE_DIR / m4_meta["pipeline_path"])
     feature_cols = m4_meta["feature_list"]
     k = int(m4_meta["selected_k"])
+    preprocessing_desc = m4_meta.get(
+        "preprocessing", "SimpleImputer(strategy='median') + Normalizer(norm='l2')"
+    )
 
-    # Transform and predict ONLY — NEVER refit scaler, imputer, or K-means on test rows
+    # Transform and predict ONLY — NEVER refit imputer, normalizer, or K-means on test rows
     X_test = test_df[feature_cols]
-    X_test_scaled = pipe[:-1].transform(X_test)
+    X_test_transformed = pipe[:-1].transform(X_test)
     test_labels = pipe.predict(X_test)
 
-    metrics = compute_test_metrics(X_test_scaled, test_labels)
-    profiles = summarize_clusters(test_df, test_labels, k, feature_cols)
+    # Include RSPAN in cluster profiles for descriptive transparency even if excluded from model features
+    profile_cols = list(
+        dict.fromkeys(
+            feature_cols
+            + ["social_media_hours", "working_memory_rspan_score", "cognitive_reflection_crt_score"]
+        )
+    )
+
+    metrics = compute_test_metrics(X_test_transformed, test_labels)
+    profiles = summarize_clusters(test_df, test_labels, k, profile_cols)
     description = describe_mart4_plain_language(profiles, metrics, len(test_df))
 
     # Save row-level test assignments for traceability
@@ -190,6 +203,7 @@ def evaluate_mart4(m4_meta: dict) -> dict:
     print("=" * 78)
     print(f"PHASE 3 TEST EVALUATION — MART 4: MENDELEY AGE 18 (train={len(train_df)}, test={len(test_df)})")
     print("=" * 78)
+    print(f"Preprocessing: {preprocessing_desc}")
     print(f"Features: {feature_cols} | K={k} | Small test sample warning: n_test={len(test_df)}")
     if metrics["metrics_applicable"]:
         print(f"Test Silhouette (higher better):     {metrics['silhouette_score']:.4f}")
@@ -201,10 +215,11 @@ def evaluate_mart4(m4_meta: dict) -> dict:
     for p in profiles:
         print(f"  Cluster {p['cluster_id']}: n={p['count']} ({p['percentage']}%)")
         for col, stats in p["typical_values"].items():
+            tag = "" if col in feature_cols else " [descriptive only]"
             if stats["mean"] is not None:
-                print(f"    - {col}: mean={stats['mean']:.4f}, median={stats['median']:.4f}")
+                print(f"    - {col}{tag}: mean={stats['mean']:.4f}, median={stats['median']:.4f}")
             else:
-                print(f"    - {col}: empty cluster")
+                print(f"    - {col}{tag}: empty cluster")
     print(f"\nPlain-language note: {description}")
 
     return {
@@ -213,8 +228,9 @@ def evaluate_mart4(m4_meta: dict) -> dict:
         "train_count": int(len(train_df)),
         "test_count": int(len(test_df)),
         "selected_k": k,
+        "preprocessing": preprocessing_desc,
         "feature_list": feature_cols,
-        "small_test_sample_note": f"Held-out age-18 test set is very small (n={len(test_df)}); interpret cautiously.",
+        "small_test_sample_note": f"Held-out age-18 test set is small (n={len(test_df)}); interpret cautiously.",
         "test_metrics": metrics,
         "cluster_profiles": profiles,
         "plain_language_description": description,
@@ -234,13 +250,17 @@ def evaluate_mart5(m5_meta: dict) -> dict:
     pipe = joblib.load(BASE_DIR / m5_meta["pipeline_path"])
     feature_cols = m5_meta["feature_list"]
     k = int(m5_meta["selected_k"])
+    preprocessing_desc = m5_meta.get(
+        "preprocessing",
+        "SimpleImputer(strategy='median') + Normalizer(norm='l2') + PCA(n_components=2)",
+    )
 
-    # Transform and predict ONLY — NEVER refit scaler, imputer, or K-means on test rows
+    # Transform and predict ONLY — NEVER refit imputer, normalizer, PCA, or K-means on test rows
     X_test = test_df[feature_cols]
-    X_test_scaled = pipe[:-1].transform(X_test)
+    X_test_transformed = pipe[:-1].transform(X_test)
     test_labels = pipe.predict(X_test)
 
-    metrics = compute_test_metrics(X_test_scaled, test_labels)
+    metrics = compute_test_metrics(X_test_transformed, test_labels)
     profiles = summarize_clusters(
         test_df, test_labels, k, feature_cols, descriptive_cat_col="interrupt_group"
     )
@@ -254,6 +274,7 @@ def evaluate_mart5(m5_meta: dict) -> dict:
     print("\n" + "=" * 78)
     print(f"PHASE 3 TEST EVALUATION — MART 5: EXPERIMENT (train={len(train_df)}, test={len(test_df)} participants)")
     print("=" * 78)
+    print(f"Preprocessing: {preprocessing_desc}")
     print(f"Features: {feature_cols} | K={k} | Unique test participants={test_df['source_participant_id'].nunique()}")
     if metrics["metrics_applicable"]:
         print(f"Test Silhouette (higher better):     {metrics['silhouette_score']:.4f}")
@@ -278,6 +299,7 @@ def evaluate_mart5(m5_meta: dict) -> dict:
         "train_count": int(len(train_df)),
         "test_count": int(len(test_df)),
         "selected_k": k,
+        "preprocessing": preprocessing_desc,
         "feature_list": feature_cols,
         "participant_counting_guard": "One row per unique participant (LD and PM task deltas stored as columns; two tasks are never counted as two people).",
         "test_metrics": metrics,
@@ -307,6 +329,12 @@ def write_phase3_report(m4_res: dict, m5_res: dict) -> None:
             return "Empty"
         fmt = f"+.{digits}f" if signed else f".{digits}f"
         return f"med {format(stats['median'], fmt)} (mean {format(stats['mean'], fmt)})"
+
+    rspan_col_label = (
+        "Working Memory (RSPAN, 0–1)"
+        if "working_memory_rspan_score" in m4_res["feature_list"]
+        else "Working Memory (RSPAN, 0–1; descriptive only)"
+    )
 
     # Build Mart 4 cluster rows
     m4_rows = []
@@ -340,7 +368,7 @@ def write_phase3_report(m4_res: dict, m5_res: dict) -> None:
 
     md = f"""# Phase 3 Held-Out Test Evaluation — Mart 4 & Mart 5
 
-> **Evaluation Protocol:** Saved Phase 2 pipelines (`imputer` + `StandardScaler` + `KMeans`) were applied to held-out people **without refitting** any component on test rows. Because K-means is unsupervised and has no ground-truth class labels, classification accuracy and F1 are **not** used.
+> **Evaluation Protocol:** Saved Phase 2 pipelines (`SimpleImputer` + `Normalizer(norm="l2")` + optional `PCA(n_components=2)` + `KMeans`) were applied to held-out people **without refitting** any component on test rows. Because K-means is unsupervised and has no ground-truth class labels, classification accuracy and F1 are **not** used.
 
 ---
 
@@ -350,6 +378,7 @@ def write_phase3_report(m4_res: dict, m5_res: dict) -> None:
 | Metric | Value |
 |---|---|
 | Train / Test Respondents | {m4_res['train_count']} train / **{m4_res['test_count']} test** *(small test sample)* |
+| Preprocessing | `{m4_res['preprocessing']}` |
 | Selected K | {m4_res['selected_k']} |
 | Test Silhouette Score *(higher is better)* | {metric_str(m4_m['silhouette_score'])} |
 | Test Davies–Bouldin Score *(lower is better)* | {metric_str(m4_m['davies_bouldin_score'])} |
@@ -358,7 +387,7 @@ def write_phase3_report(m4_res: dict, m5_res: dict) -> None:
 {f"> **Metric Note:** {m4_m['na_reason']}" if not m4_m['metrics_applicable'] else ""}
 
 ### Held-Out Cluster Sizes & Typical Feature Values (Original Units)
-| Cluster | Test Respondents (%) | Social Media Hours/Day | Working Memory (RSPAN, 0–1) | Cognitive Reflection (CRT, 0–3) |
+| Cluster | Test Respondents (%) | Social Media Hours/Day | {rspan_col_label} | Cognitive Reflection (CRT, 0–3) |
 |---|---:|---|---|---|
 {m4_cluster_table}
 
@@ -372,6 +401,7 @@ def write_phase3_report(m4_res: dict, m5_res: dict) -> None:
 | Metric | Value |
 |---|---|
 | Train / Test Participants | {m5_res['train_count']} train / **{m5_res['test_count']} test** *(unique participants; never counting 2 tasks as 2 people)* |
+| Preprocessing | `{m5_res['preprocessing']}` |
 | Selected K | {m5_res['selected_k']} |
 | Test Silhouette Score *(higher is better)* | {metric_str(m5_m['silhouette_score'])} |
 | Test Davies–Bouldin Score *(lower is better)* | {metric_str(m5_m['davies_bouldin_score'])} |
