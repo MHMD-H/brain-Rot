@@ -1,0 +1,103 @@
+{
+  "mart": "Mart 3 \u2014 UKHLS Wave 15",
+  "model_name": "ukhls_kmeans",
+  "optimization": "Grid Search Hyperparameter Tuning",
+  "feature_list": [
+    "loneliness_score",
+    "ghq_caseness_score",
+    "sf12_mental"
+  ],
+  "split_seed": 42,
+  "split_sizes": {
+    "train": 396,
+    "test": 100
+  },
+  "scaler_selected": "QuantileTransformer(output_distribution='normal')",
+  "tested_k_values": [
+    2,
+    3,
+    4
+  ],
+  "selected_k": 2,
+  "training_silhouette_scores": {
+    "2": 0.5426,
+    "3": 0.5886,
+    "4": 0.6937
+  },
+  "training_davies_bouldin_scores": {
+    "2": 0.7626,
+    "3": 0.5837,
+    "4": 0.4548
+  },
+  "training_inertias": {
+    "2": 4041.37,
+    "3": 2539.55,
+    "4": 1449.88
+  },
+  "cluster_sizes": {
+    "2": {
+      "0": 177,
+      "1": 219
+    },
+    "3": {
+      "0": 62,
+      "1": 176,
+      "2": 158
+    },
+    "4": {
+      "0": 173,
+      "1": 48,
+      "2": 113,
+      "3": 62
+    }
+  },
+  "cluster_percentages": {
+    "2": {
+      "0": 44.7,
+      "1": 55.3
+    },
+    "3": {
+      "0": 15.66,
+      "1": 44.44,
+      "2": 39.9
+    },
+    "4": {
+      "0": 43.69,
+      "1": 12.12,
+      "2": 28.54,
+      "3": 15.66
+    }
+  },
+  "cluster_profiles_chosen_k": {
+    "Cluster_0": {
+      "size": 177,
+      "percentage": 44.7,
+      "means_original": {
+        "loneliness_score": 2.32,
+        "ghq_caseness_score": 5.33,
+        "sf12_mental": 33.53
+      },
+      "medians_original": {
+        "loneliness_score": 2.0,
+        "ghq_caseness_score": 5.0,
+        "sf12_mental": 33.79
+      }
+    },
+    "Cluster_1": {
+      "size": 219,
+      "percentage": 55.3,
+      "means_original": {
+        "loneliness_score": 1.21,
+        "ghq_caseness_score": 0.79,
+        "sf12_mental": 49.38
+      },
+      "medians_original": {
+        "loneliness_score": 1.0,
+        "ghq_caseness_score": 0.0,
+        "sf12_mental": 51.73
+      }
+    }
+  },
+  "internet_frequency_limitation": "In UKHLS Wave 15, the internet-use frequency variable (o_netuse) was skipped/inapplicable for 100% of the valid adolescent cohort who completed the self-completion psychometric battery. As explicitly specified by the task instructions ('If internet-frequency labels are not verified, train without that feature and record this limitation'), the model was trained using the three validated psychometric scales (loneliness_score, ghq_caseness_score, sf12_mental) and this limitation is recorded.",
+  "test_set_status": "Untouched (preserved strictly for Phase 3 evaluation)."
+}
