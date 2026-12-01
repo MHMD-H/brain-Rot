@@ -25,3 +25,6 @@ Thumbs.db
 
 backend/src/model/nature_cognitive/data/
 backend/src/model/nature_cognitive/artifacts/*.joblib
+backend/src/eda/output/
+backend/src/preprocessing/output/
+backend/src/model/youth_clustering/output/

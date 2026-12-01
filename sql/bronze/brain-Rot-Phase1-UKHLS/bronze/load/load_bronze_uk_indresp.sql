@@ -1,10 +1,10 @@
 -- ============================================================================
 -- Bronze Loading Script: UKHLS Wave 15 (Single-Column Raw Text Pattern)
--- Target Database: db_uhkl
+-- Target Database: [main-db]
 -- Source File: pass @file_path pointing to an SQL Server-accessible o_indresp.csv
 -- ============================================================================
 
-USE [db_uhkl] ;
+USE [main-db] ;
 GO
 
 CREATE OR ALTER PROCEDURE bronze.load_uk_indresp
@@ -65,5 +65,5 @@ END;
 GO
 
 -- Execute the loading procedure
-EXEC bronze.load_uk_indresp;
+EXEC bronze.load_uk_indresp @file_path = N'C:\Users\moham_f78sqay\Desktop\converted\o_indresp.csv';
 GO

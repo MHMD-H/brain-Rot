@@ -1,4 +1,4 @@
-USE [db_nuture];
+USE [main-db];
 GO
 CREATE OR ALTER VIEW gold.v_nature_mendeley_age_18 AS
 SELECT N'Mendeley_survey' AS source_id, f.participant_id AS source_person_id,
@@ -13,8 +13,11 @@ GO
 CREATE OR ALTER VIEW gold.v_nature_mendeley_memory_task_mart AS
 SELECT N'Mendeley_survey' AS source_id,
        f.participant_id AS source_person_id, f.mendeley_fact_id,
-       d.respondent_sk, d.age_years, d.gender_label, d.mmi_tier,
-       f.social_media_hours,
+       d.respondent_sk, d.age_years, d.gender_label, s.gender_group,
+       s.crt_performance_group, d.mmi_tier,
+       f.social_media_hours, s.usage_hours,
+       s.usage_original_value, s.usage_original_unit,
+       s.usage_source_question, s.usage_conversion_rule,
        f.rspan_score AS working_memory_rspan_score,
        f.crt_reflective_score AS cognitive_reflection_crt_score,
        f.n_tlx_av_score AS perceived_task_workload_score,
@@ -23,6 +26,7 @@ SELECT N'Mendeley_survey' AS source_id,
 FROM gold.fact_nature_mendeley_cognition AS f
 JOIN gold.dim_nature_mendeley_respondent AS d
   ON d.respondent_sk=f.respondent_sk
+JOIN silver.v_nature_mendeley_age_18 AS s ON s.participant_id=f.participant_id
 WHERE d.age_years=18;
 GO
 -- Existing fact already has folder_id x task x phase grain and FK constraints.
@@ -44,7 +48,8 @@ GO
 -- Pair the same participant and task before comparing phases; one row per
 -- folder_id x task, without treating trials or phases as independent people.
 CREATE OR ALTER VIEW gold.v_nature_interruption_paired AS
-SELECT source_id, source_participant_id, interrupt_group, task_code,
+SELECT e.source_id, e.source_participant_id, e.interrupt_group, e.task_code,
+       MAX(s.usage_hours) AS usage_hours,
        MAX(CASE WHEN measure_phase='pre' THEN accuracy END) AS pre_accuracy,
        MAX(CASE WHEN measure_phase='post' THEN accuracy END) AS post_accuracy,
        MAX(CASE WHEN measure_phase='pre' THEN mean_rt_seconds END) AS pre_mean_rt_seconds,
@@ -58,8 +63,10 @@ SELECT source_id, source_participant_id, interrupt_group, task_code,
        MAX(CASE WHEN measure_phase='post' THEN mean_rt_seconds END)
          - MAX(CASE WHEN measure_phase='pre' THEN mean_rt_seconds END) AS mean_rt_delta_seconds,
        CAST(NULL AS INT) AS age_years
-FROM gold.v_nature_experiment_pre_post
-GROUP BY source_id, source_participant_id, interrupt_group, task_code
+FROM gold.v_nature_experiment_pre_post AS e
+JOIN silver.v_nature_interruption_join_fields AS s
+  ON s.source_participant_id=e.source_participant_id
+GROUP BY e.source_id, e.source_participant_id, e.interrupt_group, e.task_code
 HAVING COUNT_BIG(*)=2 AND COUNT_BIG(DISTINCT measure_phase)=2;
 GO
 -- Average *participant-level paired deltas*, not individual repeated trials.
@@ -71,4 +78,23 @@ SELECT source_id, interrupt_group, task_code,
        COUNT(mean_rt_delta_seconds) AS paired_rt_participant_count
 FROM gold.v_nature_interruption_paired
 GROUP BY source_id, interrupt_group, task_code;
+GO
+
+-- Seconds-based tertiles are calculated within each task. Lower response time
+-- means the 'high' speed group; these are not CRT scores or linked people.
+CREATE OR ALTER VIEW gold.v_nature_interruption_rt_bands AS
+WITH cutoffs AS (
+  SELECT p.*,
+         PERCENTILE_CONT(0.333333) WITHIN GROUP (ORDER BY post_mean_rt_seconds)
+           OVER (PARTITION BY task_code) AS rt_one_third_seconds,
+         PERCENTILE_CONT(0.666667) WITHIN GROUP (ORDER BY post_mean_rt_seconds)
+           OVER (PARTITION BY task_code) AS rt_two_thirds_seconds
+  FROM gold.v_nature_interruption_paired AS p
+  WHERE post_mean_rt_seconds IS NOT NULL
+)
+SELECT cutoffs.*,
+       CASE WHEN post_mean_rt_seconds <= rt_one_third_seconds THEN N'high'
+            WHEN post_mean_rt_seconds <= rt_two_thirds_seconds THEN N'medium'
+            ELSE N'low' END AS rt_performance_group
+FROM cutoffs;
 GO

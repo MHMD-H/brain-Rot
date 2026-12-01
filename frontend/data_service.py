@@ -1,19 +1,11 @@
 """Read-only, allowlisted aggregate queries. No individual rows leave SQL Server."""
 
-import json
-import importlib
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 from catalog import MARTS
-import model_adapter
-
-
-# Streamlit reruns retain imported modules; refresh this small adapter when the
-# data-service module reloads after a source-code change.
-source_runs = importlib.reload(model_adapter).source_runs
 
 load_dotenv(Path(__file__).with_name(".env"), override=False)
 
@@ -138,7 +130,7 @@ def youth_duration_q7_distribution(country=None):
     q7_labels = ("Very positive", "Rather positive", "Neither positive nor negative",
                  "Rather negative", "Very negative", "Don't know", "Inapplicable", "Missing", "Other unrecognized answer")
     try:
-        with _connect("db_fl579") as connection:
+        with _connect("main-db") as connection:
             rows = connection.cursor().execute(sql, *([country] if country else [])).fetchall()
         totals = {}
         for duration_code, _, count in rows:
@@ -151,30 +143,3 @@ def youth_duration_q7_distribution(country=None):
         raise
     except Exception as exc:
         raise DataUnavailable("The Q3b–Q7 aggregate query failed. Check the youth Gold view and SELECT permission.") from exc
-
-
-def model_runs(mart_key, include_exploratory=False):
-    """Reviewed source summaries plus optional local validated aggregate runs."""
-    path = Path(__file__).parent / "local" / "cluster_runs.json"
-    try:
-        result = source_runs(mart_key)
-        if not include_exploratory:
-            result = [run for run in result if run["validation_status"] == "validated"]
-        if not path.exists():
-            return result
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        runs = payload.get("runs", [])
-        for run in runs:
-            if run.get("mart_key") != mart_key or run.get("validation_status") != "validated":
-                continue
-            required = ("run_id", "source_view", "features", "preprocessing", "metrics", "clusters", "validation_reference")
-            if not all(run.get(name) for name in required) or run["source_view"] != MARTS[mart_key].view:
-                continue
-            if not all("id" in c and "size" in c and "profile" in c for c in run["clusters"]):
-                continue
-            result.append(run)
-        return result
-    except model_adapter.ModelMergeConflict as exc:
-        raise DataUnavailable("The model report contains unresolved Git merge markers. Resolve the report conflict before displaying these clusters.") from exc
-    except (ValueError, TypeError, KeyError, OSError) as exc:
-        raise DataUnavailable("A model summary is missing or inconsistent. Check the source validation reports and local aggregate artifact.") from exc

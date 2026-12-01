@@ -13,7 +13,29 @@
 --   5. Survey Weight Validity (Positive weights, null checks)
 -- ============================================================================
 
-USE [db_uhkl];
+USE [main-db];
+GO
+
+IF OBJECT_ID(N'silver.data_quality_results', N'U') IS NULL
+BEGIN
+    CREATE TABLE silver.data_quality_results (
+        quality_result_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        batch_id UNIQUEIDENTIFIER NOT NULL,
+        source_name NVARCHAR(200) NOT NULL,
+        checked_table NVARCHAR(257) NOT NULL,
+        check_name NVARCHAR(200) NOT NULL,
+        started_at DATETIME2(3) NOT NULL,
+        finished_at DATETIME2(3) NULL,
+        rows_checked BIGINT NULL,
+        rows_failed BIGINT NULL,
+        status VARCHAR(20) NOT NULL,
+        details NVARCHAR(2000) NULL,
+        CONSTRAINT CK_quality_rows_checked CHECK (rows_checked IS NULL OR rows_checked >= 0),
+        CONSTRAINT CK_quality_rows_failed CHECK (rows_failed IS NULL OR rows_failed >= 0),
+        CONSTRAINT CK_quality_time CHECK (finished_at IS NULL OR finished_at >= started_at),
+        CONSTRAINT CK_quality_status CHECK (status IN ('RUNNING', 'PASS', 'WARN', 'FAIL'))
+    );
+END;
 GO
 
 SET NOCOUNT ON;

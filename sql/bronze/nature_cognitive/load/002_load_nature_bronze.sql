@@ -1,4 +1,4 @@
-USE [db_nuture];
+USE [main-db];
 
 GO
 
@@ -36,7 +36,7 @@ EXEC sys.sp_executesql @sql;
 SELECT @rows_loaded = COUNT_BIG(1) FROM bronze.nature_q_raw;
 SET @finished_at = SYSUTCDATETIME();
 
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, @current_table, @started_at, @finished_at, @rows_loaded, @rows_loaded, 'SUCCESS', N'Full-load Bronze landing: q.csv');
 
 UPDATE bronze.source_files SET verified_at = @finished_at WHERE source_file_id = @source_file_id AND recorded_row_count = @rows_loaded;
@@ -53,7 +53,7 @@ EXEC sys.sp_executesql @sql;
 SELECT @rows_loaded = COUNT_BIG(1) FROM bronze.nature_acc_raw;
 SET @finished_at = SYSUTCDATETIME();
 
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, @current_table, @started_at, @finished_at, @rows_loaded, @rows_loaded, 'SUCCESS', N'Full-load Bronze landing: acc.csv');
 
 UPDATE bronze.source_files SET verified_at = @finished_at WHERE source_file_id = @source_file_id AND recorded_row_count = @rows_loaded;
@@ -70,7 +70,7 @@ EXEC sys.sp_executesql @sql;
 SELECT @rows_loaded = COUNT_BIG(1) FROM bronze.nature_ddm_raw;
 SET @finished_at = SYSUTCDATETIME();
 
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, @current_table, @started_at, @finished_at, @rows_loaded, @rows_loaded, 'SUCCESS', N'Full-load Bronze landing: ddm.csv');
 
 UPDATE bronze.source_files SET verified_at = @finished_at WHERE source_file_id = @source_file_id AND recorded_row_count = @rows_loaded;
@@ -87,7 +87,7 @@ EXEC sys.sp_executesql @sql;
 SELECT @rows_loaded = COUNT_BIG(1) FROM bronze.nature_rt_raw;
 SET @finished_at = SYSUTCDATETIME();
 
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, @current_table, @started_at, @finished_at, @rows_loaded, @rows_loaded, 'SUCCESS', N'Full-load Bronze landing: rt.csv');
 
 UPDATE bronze.source_files SET verified_at = @finished_at WHERE source_file_id = @source_file_id AND recorded_row_count = @rows_loaded;
@@ -104,14 +104,14 @@ EXEC sys.sp_executesql @sql;
 SELECT @rows_loaded = COUNT_BIG(1) FROM bronze.nature_mendeley_raw;
 SET @finished_at = SYSUTCDATETIME();
 
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, @current_table, @started_at, @finished_at, @rows_loaded, @rows_loaded, 'SUCCESS', N'Full-load Bronze landing: mendeley_data.csv.csv');
 
 UPDATE bronze.source_files SET verified_at = @finished_at WHERE source_file_id = @source_file_id AND recorded_row_count = @rows_loaded;
 
 END TRY
 BEGIN CATCH
-INSERT INTO bronze.ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
+INSERT INTO bronze.nature_ingestion_log (batch_id, source_name, source_file_id, target_table, started_at, finished_at, rows_read, rows_loaded, status, message)
 VALUES (@batch_id, N'Nature_Cognitive', @source_file_id, COALESCE(@current_table, N'UNKNOWN'), COALESCE(@started_at, SYSUTCDATETIME()), SYSUTCDATETIME(), NULL, NULL, 'FAILED', ERROR_MESSAGE());
 THROW;
 END CATCH
@@ -153,7 +153,7 @@ l.rows_loaded,
 DATEDIFF(MILLISECOND, l.started_at, l.finished_at) AS duration_ms,
 l.status,
 l.message
-FROM bronze.ingestion_log l
+FROM bronze.nature_ingestion_log l
 LEFT JOIN bronze.source_files sf ON l.source_file_id = sf.source_file_id
 WHERE l.source_name = N'Nature_Cognitive'
 ORDER BY l.ingestion_id DESC;

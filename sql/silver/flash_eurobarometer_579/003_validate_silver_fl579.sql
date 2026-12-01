@@ -1,6 +1,9 @@
+USE [main-db];
+GO
+
 -- Run after a successful 002. Each query is a separate validation dimension.
 -- Select the most recent successful transformation batch for audit queries.
-DECLARE @batch UNIQUEIDENTIFIER=(SELECT TOP(1) batch_id FROM silver.transformation_log WHERE source_name=N'Flash Eurobarometer 579' AND status='SUCCESS' ORDER BY transformation_id DESC);
+DECLARE @batch UNIQUEIDENTIFIER=(SELECT TOP(1) batch_id FROM silver.eb_fl579_transformation_log WHERE source_name=N'Flash Eurobarometer 579' AND status='SUCCESS' ORDER BY transformation_id DESC);
 -- Row reconciliation (both samples).
 SELECT N'youths' AS sample,
  (SELECT COUNT_BIG(*) FROM bronze.eb_fl579_youths) AS bronze_rows,

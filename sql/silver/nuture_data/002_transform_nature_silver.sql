@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\002_transform_nature_silver.sql
    ========================================================================= */
-USE [db_nuture];
+USE [main-db];
 GO
 
 CREATE OR ALTER PROCEDURE silver.transform_nature_silver
@@ -146,7 +146,7 @@ BEGIN
         WHERE batch_id = @batch_id AND source_table = N'bronze.nature_q_raw' AND rejection_category = 'DUPLICATE_ROW';
         SET @finished_at = SYSUTCDATETIME();
 
-        INSERT INTO silver.transformation_log (
+        INSERT INTO silver.nature_transformation_log (
             batch_id, source_name, source_table, target_table, started_at, finished_at,
             bronze_rows_read, silver_rows_accepted, rows_rejected, duplicate_rows_removed,
             reconciliation_status, status, message
@@ -228,7 +228,7 @@ BEGIN
         WHERE batch_id = @batch_id AND source_table = N'bronze.nature_acc_raw + bronze.nature_ddm_raw' AND rejection_category = 'DUPLICATE_ROW';
         SET @finished_at = SYSUTCDATETIME();
 
-        INSERT INTO silver.transformation_log (
+        INSERT INTO silver.nature_transformation_log (
             batch_id, source_name, source_table, target_table, started_at, finished_at,
             bronze_rows_read, silver_rows_accepted, rows_rejected, duplicate_rows_removed,
             reconciliation_status, status, message
@@ -352,7 +352,7 @@ BEGIN
         WHERE batch_id = @batch_id AND source_table = N'bronze.nature_rt_raw' AND rejection_category = 'DUPLICATE_ROW';
         SET @finished_at = SYSUTCDATETIME();
 
-        INSERT INTO silver.transformation_log (
+        INSERT INTO silver.nature_transformation_log (
             batch_id, source_name, source_table, target_table, started_at, finished_at,
             bronze_rows_read, silver_rows_accepted, rows_rejected, duplicate_rows_removed,
             reconciliation_status, status, message
@@ -482,7 +482,7 @@ BEGIN
         WHERE batch_id = @batch_id AND source_table = N'bronze.nature_mendeley_raw' AND rejection_category = 'DUPLICATE_ROW';
         SET @finished_at = SYSUTCDATETIME();
 
-        INSERT INTO silver.transformation_log (
+        INSERT INTO silver.nature_transformation_log (
             batch_id, source_name, source_table, target_table, started_at, finished_at,
             bronze_rows_read, silver_rows_accepted, rows_rejected, duplicate_rows_removed,
             reconciliation_status, status, message
@@ -500,7 +500,7 @@ BEGIN
         IF @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
 
-        INSERT INTO silver.transformation_log (
+        INSERT INTO silver.nature_transformation_log (
             batch_id, source_name, source_table, target_table, started_at, finished_at,
             bronze_rows_read, silver_rows_accepted, rows_rejected, duplicate_rows_removed,
             reconciliation_status, status, message
@@ -516,7 +516,7 @@ END;
 GO
 
 /* Execute the transformation twice to prove repeatable / idempotent execution */
-DELETE FROM silver.transformation_log WHERE source_name = N'Nature_Cognitive';
+DELETE FROM silver.nature_transformation_log WHERE source_name = N'Nature_Cognitive';
 EXEC silver.transform_nature_silver;
 EXEC silver.transform_nature_silver;
 GO
@@ -533,7 +533,7 @@ SELECT
     duplicate_rows_removed,
     reconciliation_status,
     status
-FROM silver.transformation_log
+FROM silver.nature_transformation_log
 WHERE source_name = N'Nature_Cognitive'
 ORDER BY transform_id DESC;
 

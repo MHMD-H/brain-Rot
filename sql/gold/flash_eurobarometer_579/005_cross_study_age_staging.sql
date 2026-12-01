@@ -1,4 +1,4 @@
-USE db_fl579;
+USE [main-db];
 GO
 -- Compatibility name for reports. The integration and question provenance live
 -- in Silver; parent age describes the reported child, not the respondent.

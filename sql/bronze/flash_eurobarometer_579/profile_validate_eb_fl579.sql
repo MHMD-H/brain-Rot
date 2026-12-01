@@ -1,3 +1,6 @@
+USE [main-db];
+GO
+
 -- Read-only profiling for FL579 before any Silver transformation.
 -- Run in the locally selected database after loading the two CSV files.
 -- Source counts exclude the one header row in each CSV.

@@ -1,4 +1,4 @@
-USE db_fl579;
+USE [main-db];
 GO
 -- Youth business question: association of source-reported social-media duration
 -- and perceived impact among ages 16-18. Grain: one independent youth response.
@@ -6,7 +6,9 @@ GO
 -- Gold surrogate keys. Q7 is perception, not a clinical diagnosis.
 CREATE OR ALTER VIEW gold.v_eb_youth_16_18 AS
 SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
-       f.participant_id AS source_person_id, s.age_years,
+       f.participant_id AS source_person_id, s.age_years, s.country, s.gender_group, s.usage_hours,
+       s.usage_original_hours, s.usage_original_minutes,
+       s.usage_original_unit, s.usage_source_question, s.usage_conversion_rule,
        d.iso_country_code, d.country_label, d.interview_language,
        f.weight_w1, f.weight_w87,
        s.response_sd2 AS sd2_source_response,
@@ -66,6 +68,9 @@ CREATE OR ALTER VIEW gold.v_eb_parent_reported_child_16_18 AS
 -- independent parent response; item-specific Q8/Q10 meanings unverified.
 SELECT f.fact_id, f.participant_key, N'FL579_parent_v1.0.0' AS source_id,
        f.participant_id AS source_person_id, s.age_years AS reported_child_age_years,
+       s.age_years, s.country, s.gender_group, s.usage_hours, s.screen_hours,
+       s.screen_original_hours, s.screen_original_minutes,
+       s.screen_original_unit, s.screen_source_question, s.screen_conversion_rule,
        d.iso_country_code, d.country_label, d.interview_language,
        f.weight_w1, f.weight_w87,
        s.response_sd2 AS sd2_source_response, N'sd2' AS age_source_column,

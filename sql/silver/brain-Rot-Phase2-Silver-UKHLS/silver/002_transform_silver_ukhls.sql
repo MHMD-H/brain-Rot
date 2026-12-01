@@ -4,7 +4,7 @@
 -- Phase: 2 - Silver Layer (UKHLS Dataset)
 -- Source: bronze.uk_indresp_raw (Single-column raw lines from o_indresp.csv)
 -- Target: silver.ukhls_person_wave & silver.ukhls_rejected_records
--- Logging: silver.transformation_log
+-- Logging: silver.ukhls_transformation_log
 -- Guarantees:
 --   1. Direct ingestion from bronze.uk_indresp_raw (No split files or partition tables needed)
 --   2. Transactional & Idempotent (Safe to rerun)
@@ -13,7 +13,31 @@
 --   5. Full reconciliation between Bronze data rows and Silver accepted/rejected rows
 -- ============================================================================
 
-USE [db_uhkl] ;
+USE [main-db] ;
+GO
+
+IF OBJECT_ID(N'silver.ukhls_transformation_log', N'U') IS NULL
+BEGIN
+    CREATE TABLE silver.ukhls_transformation_log (
+        transformation_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        batch_id UNIQUEIDENTIFIER NOT NULL,
+        source_name NVARCHAR(200) NOT NULL,
+        source_table NVARCHAR(257) NULL,
+        target_table NVARCHAR(257) NOT NULL,
+        started_at DATETIME2(3) NOT NULL,
+        finished_at DATETIME2(3) NULL,
+        rows_read BIGINT NULL,
+        rows_written BIGINT NULL,
+        rows_rejected BIGINT NULL,
+        status VARCHAR(20) NOT NULL,
+        message NVARCHAR(2000) NULL,
+        CONSTRAINT CK_ukhls_transformation_log_rows_read CHECK (rows_read IS NULL OR rows_read >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_rows_written CHECK (rows_written IS NULL OR rows_written >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_rows_rejected CHECK (rows_rejected IS NULL OR rows_rejected >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_time CHECK (finished_at IS NULL OR finished_at >= started_at),
+        CONSTRAINT CK_ukhls_transformation_log_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED'))
+    );
+END;
 GO
 
 SET NOCOUNT ON;
@@ -27,7 +51,7 @@ DECLARE @transformation_id BIGINT;
 DECLARE @started_at DATETIME2(3) = SYSUTCDATETIME();
 
 -- Register transformation execution in RUNNING state
-INSERT INTO silver.transformation_log
+INSERT INTO silver.ukhls_transformation_log
 (
     batch_id, source_name, source_table, target_table,
     started_at, status, message
@@ -275,7 +299,7 @@ BEGIN TRY
     COMMIT TRANSACTION;
 
     -- Update transformation log with SUCCESS
-    UPDATE silver.transformation_log
+    UPDATE silver.ukhls_transformation_log
     SET finished_at = SYSUTCDATETIME(),
         rows_read = @rows_read,
         rows_written = @rows_written,
@@ -302,7 +326,7 @@ BEGIN CATCH
 
     DECLARE @error_msg NVARCHAR(2000) = ERROR_MESSAGE();
 
-    UPDATE silver.transformation_log
+    UPDATE silver.ukhls_transformation_log
     SET finished_at = SYSUTCDATETIME(),
         status = 'FAILED',
         message = @error_msg
