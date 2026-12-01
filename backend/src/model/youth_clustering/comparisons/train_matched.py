@@ -32,9 +32,16 @@ SOURCE_BLOCKS = {
     "mendeley": ["mendeley_avg_crt_score", "mendeley_avg_rspan_score"],
 }
 VARIANT_BLOCKS = {"chosen_seven": SOURCE_BLOCKS}
+UNIQUE_BLOCKS = {
+    "youth": ["youth_social_media_hours"],
+    "parent": ["parent_avg_total_screen_hours", "parent_avg_perceived_impact_ordinal"],
+    "ukhls": ["ukhls_avg_loneliness_score", "ukhls_avg_ghq_caseness_score"],
+    "mendeley": ["mendeley_avg_crt_score", "mendeley_avg_rspan_score"],
+    "interruption": ["interruption_avg_post_rt_seconds", "interruption_avg_accuracy_delta"],
+}
 NUMERIC = [column for block in SOURCE_BLOCKS.values() for column in block]
 CATEGORICAL = ["country", "gender_group"]
-ALL_NUMERIC = NUMERIC
+ALL_NUMERIC = [column for block in UNIQUE_BLOCKS.values() for column in block]
 DISPLAY_CATEGORICAL = ["country", "gender_group", "crt_performance_group", "interruption_task_code"]
 FEATURES = NUMERIC + CATEGORICAL
 DESCRIPTIVE_ONLY = [
@@ -251,7 +258,8 @@ def run(path=DEFAULT_CSV, output=None, k_values=range(2, 11), test_size=.2,
     weights = 1 / train.groupby(KEY)[KEY].transform("size")
     grid = []
     models = {}
-    for variant, blocks in VARIANT_BLOCKS.items():
+    variants = {"chosen_eleven": UNIQUE_BLOCKS} if unique_youth else VARIANT_BLOCKS
+    for variant, blocks in variants.items():
         columns = [column for part in blocks.values() for column in part] + CATEGORICAL
         for params in ParameterGrid({"n_clusters": k_values}):
             k = params["n_clusters"]
@@ -276,8 +284,9 @@ def run(path=DEFAULT_CSV, output=None, k_values=range(2, 11), test_size=.2,
         raise ValueError("All candidate K values created clusters with fewer than 1% of training respondents")
     best = max(eligible, key=lambda row: (row["silhouette"], -row["davies_bouldin"], -row["k"]))
     selected_variant = best["variant"]
-    selected_blocks = VARIANT_BLOCKS[selected_variant]
-    selected_features = [column for part in selected_blocks.values() for column in part] + CATEGORICAL
+    selected_blocks = variants[selected_variant]
+    selected_numeric = [column for part in selected_blocks.values() for column in part]
+    selected_features = selected_numeric + CATEGORICAL
     model = models[(selected_variant, best["k"])]
     test_features = model.named_steps["preprocess"].transform(test[selected_features])
     test_labels = model.named_steps["kmeans"].predict(test_features)
@@ -287,7 +296,7 @@ def run(path=DEFAULT_CSV, output=None, k_values=range(2, 11), test_size=.2,
     all_labels = model.predict(rows[selected_features])
     comparison = [max((item for item in eligible if item["variant"] == variant),
                       key=lambda item: (item["silhouette"], -item["davies_bouldin"], -item["k"]))
-                  for variant in VARIANT_BLOCKS
+                  for variant in variants
                   if any(item["variant"] == variant for item in eligible)]
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     report = {
@@ -304,16 +313,16 @@ def run(path=DEFAULT_CSV, output=None, k_values=range(2, 11), test_size=.2,
         "train_respondents": len(train_ids), "test_respondents": len(test_ids),
         "feature_columns": selected_features, "excluded_columns": EXCLUDED,
         "descriptive_only_columns": [column for column in PROFILE_COLUMNS if column not in selected_features],
-        "numeric_columns": NUMERIC, "categorical_columns": CATEGORICAL,
+        "numeric_columns": selected_numeric, "categorical_columns": CATEGORICAL,
         "display_categorical_columns": DISPLAY_CATEGORICAL,
         "missing_before": rows[selected_features].isna().sum().astype(int).to_dict(),
         "cohort_measures": {
             column: {"mean": round(float(rows[column].mean()), 4),
                      "std": round(float(rows[column].std()), 4),
                      "observed_rows": int(rows[column].notna().sum())}
-            for column in NUMERIC
+            for column in selected_numeric
         },
-        "explanation": "Matched scenarios are averaged to one row per youth before splitting; CRT and Reading Span remain averages of matched source groups, not individual test scores." if unique_youth else "Only rows matched to both Mendeley and interruption groups are modeled. The selected features are five numeric measures plus country and gender. Interruption measures are descriptive only.",
+        "explanation": "Matched scenarios are averaged to one row per youth before splitting. Eleven features include parent screen time, GHQ, and interruption response time/accuracy; these remain matched source-group averages, not individual measurements." if unique_youth else "Only rows matched to both Mendeley and interruption groups are modeled. The selected features are five numeric measures plus country and gender. Interruption measures are descriptive only.",
         "method": {"algorithm": "KMeans", "init": "k-means++", "n_init": 20,
                    "random_state": SEED, "k_values": k_values, "test_fraction": test_size,
                    "selection": "Highest training silhouette across predeclared feature variants and K, with every cluster representing >=1% or 20 distinct training youths; Davies–Bouldin breaks ties.",
@@ -327,7 +336,7 @@ def run(path=DEFAULT_CSV, output=None, k_values=range(2, 11), test_size=.2,
         "variant_comparison": comparison, "selected_variant": selected_variant,
         "selected_k": best["k"], "train_metrics": best,
         "test_metrics": test_metrics, "profiles_scope": "one row per FL579 youth assigned by the training-fitted model" if unique_youth else "matched final-mart rows assigned by the training-fitted model",
-        "clusters": profiles(rows, all_labels, NUMERIC, unique_youth), "q7_categories": Q7,
+        "clusters": profiles(rows, all_labels, selected_numeric, unique_youth), "q7_categories": Q7,
         "versions": {"python": sys.version.split()[0], "pandas": pd.__version__, "scikit_learn": sklearn.__version__},
         "limitations": [
             "Each cluster row represents one FL579 youth after averaging the matched scenarios." if unique_youth else "A cluster row is a youth × matched CRT tier × task combination, not a distinct person.",

@@ -213,7 +213,7 @@ def render():
                "Each training row receives 1 / that youth's row count. ")
         )
         st.write("**Training columns:** " + ", ".join(f"`{name}`" for name in run["feature_columns"]))
-        st.write(f"**Selected feature set:** `{run['selected_variant']}`. Five numeric measures plus country and gender were selected before searching K on training data.")
+        st.write(f"**Selected feature set:** `{run['selected_variant']}`. {len(run['numeric_columns'])} numeric measures plus country and gender were selected before searching K on training data.")
         st.write("**Descriptive and coverage columns:** " + ", ".join(f"`{name}`" for name in run["descriptive_only_columns"]))
         st.write("**Excluded from training and profiles:** " + ", ".join(f"`{name}`" for name in run["excluded_columns"]))
         st.caption("Q7 is shown afterward as context. Source group values follow the project's assumed integration; the join does not verify a person-level identity across studies.")

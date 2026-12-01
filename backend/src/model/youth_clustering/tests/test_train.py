@@ -87,6 +87,10 @@ def test_grid_uses_all_match_rows_and_keeps_respondents_in_one_split(tmp_path: P
 
     unique_result = run(csv, tmp_path / "unique", k_values=[2, 3], unique_youth=True)
     assert unique_result["analysis_grain"] == "one_youth"
+    assert unique_result["selected_variant"] == "chosen_eleven"
+    assert len(unique_result["feature_columns"]) == 11
+    assert "interruption_avg_accuracy_delta" in unique_result["feature_columns"]
+    assert "interruption_avg_accuracy_delta" not in result["feature_columns"]
     assert unique_result["matched_source_rows"] == 360
     assert unique_result["matched_rows"] == 180
     assert unique_result["collapsed_duplicate_rows"] == 180
