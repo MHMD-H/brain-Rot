@@ -1,3 +1,6 @@
+USE [main-db];
+GO
+
 -- Run after sql/setup/001_initialize_warehouse.sql in each team member's local database.
 -- Creates tables only; rerunning preserves existing tables and rows.
 

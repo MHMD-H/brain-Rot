@@ -1,4 +1,4 @@
-USE [db_fl579];
+USE [main-db];
 GO
 -- Read-only validation. Run after FL579 Gold 004, UKHLS Gold 005 and
 -- Nature Gold 004; all databases must be on the same SQL Server instance.
@@ -6,25 +6,25 @@ SET NOCOUNT ON;
 
 SELECT N'FL579 youth' AS mart, COUNT_BIG(*) AS rows FROM gold.v_eb_youth_16_18
 UNION ALL SELECT N'FL579 parent', COUNT_BIG(*) FROM gold.v_eb_parent_reported_child_16_18
-UNION ALL SELECT N'UKHLS Wave 15', COUNT_BIG(*) FROM [db_uhkl].gold.v_ukhls_16_18
-UNION ALL SELECT N'experiment pre/post', COUNT_BIG(*) FROM [db_nuture].gold.v_nature_experiment_pre_post
-UNION ALL SELECT N'experiment paired', COUNT_BIG(*) FROM [db_nuture].gold.v_nature_interruption_paired;
+UNION ALL SELECT N'UKHLS Wave 15', COUNT_BIG(*) FROM gold.v_ukhls_16_18
+UNION ALL SELECT N'experiment pre/post', COUNT_BIG(*) FROM gold.v_nature_experiment_pre_post
+UNION ALL SELECT N'experiment paired', COUNT_BIG(*) FROM gold.v_nature_interruption_paired;
 
 IF (SELECT COUNT_BIG(*) FROM gold.v_eb_youth_16_18)<>
    (SELECT COUNT_BIG(*) FROM silver.v_eb_youth_16_18)
  OR (SELECT COUNT_BIG(*) FROM gold.v_eb_parent_reported_child_16_18)<>
    (SELECT COUNT_BIG(*) FROM silver.v_eb_parent_reported_child_16_18)
- OR (SELECT COUNT_BIG(*) FROM [db_uhkl].gold.v_ukhls_16_18)<>
-   (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.v_ukhls_16_18)
+ OR (SELECT COUNT_BIG(*) FROM gold.v_ukhls_16_18)<>
+   (SELECT COUNT_BIG(*) FROM silver.v_ukhls_16_18)
     THROW 51100, 'Cohort-to-mart row reconciliation failed.', 1;
 
 IF EXISTS (SELECT 1 FROM gold.v_eb_youth_16_18 GROUP BY source_person_id HAVING COUNT_BIG(*)<>1)
  OR EXISTS (SELECT 1 FROM gold.v_eb_parent_reported_child_16_18 GROUP BY source_person_id HAVING COUNT_BIG(*)<>1)
- OR EXISTS (SELECT 1 FROM [db_uhkl].gold.v_ukhls_16_18
+ OR EXISTS (SELECT 1 FROM gold.v_ukhls_16_18
             GROUP BY source_person_id,wave_number HAVING COUNT_BIG(*)<>1)
- OR EXISTS (SELECT 1 FROM [db_nuture].gold.v_nature_experiment_pre_post
+ OR EXISTS (SELECT 1 FROM gold.v_nature_experiment_pre_post
             GROUP BY source_participant_id,task_code,measure_phase HAVING COUNT_BIG(*)<>1)
- OR EXISTS (SELECT 1 FROM [db_nuture].gold.v_nature_interruption_paired
+ OR EXISTS (SELECT 1 FROM gold.v_nature_interruption_paired
             GROUP BY source_participant_id,task_code HAVING COUNT_BIG(*)<>1)
     THROW 51101, 'Duplicate mart grain.', 1;
 
@@ -37,9 +37,9 @@ IF EXISTS (SELECT 1 FROM gold.v_eb_youth_16_18
             WHERE reported_child_age_years NOT BETWEEN 16 AND 18
                OR school_day_screen_minutes < 0 OR school_day_screen_minutes > 1440
                OR child_perceived_impact_ordinal NOT BETWEEN 1 AND 5)
- OR EXISTS (SELECT 1 FROM [db_uhkl].gold.v_ukhls_16_18
+ OR EXISTS (SELECT 1 FROM gold.v_ukhls_16_18
             WHERE age_years NOT BETWEEN 16 AND 18 OR social_media_hours IS NOT NULL)
- OR EXISTS (SELECT 1 FROM [db_nuture].gold.v_nature_experiment_pre_post
+ OR EXISTS (SELECT 1 FROM gold.v_nature_experiment_pre_post
             WHERE age_years IS NOT NULL OR accuracy NOT BETWEEN 0 AND 1
                OR mean_rt_seconds < 0 OR total_trials_count < responded_trials_count)
     THROW 51102, 'Invalid cohort, measure, or population.', 1;
@@ -50,9 +50,9 @@ IF EXISTS (SELECT 1 FROM gold.fact_eb_youths_survey f
  OR EXISTS (SELECT 1 FROM gold.fact_eb_parents_survey f
             LEFT JOIN gold.dim_eb_parents_participants d ON f.participant_key=d.participant_key
             WHERE d.participant_key IS NULL)
- OR EXISTS (SELECT 1 FROM [db_nuture].gold.fact_nature_task_performance f
-            LEFT JOIN [db_nuture].gold.dim_nature_participant p ON f.participant_sk=p.participant_sk
-            LEFT JOIN [db_nuture].gold.dim_nature_task_phase t ON f.task_phase_sk=t.task_phase_sk
+ OR EXISTS (SELECT 1 FROM gold.fact_nature_task_performance f
+            LEFT JOIN gold.dim_nature_participant p ON f.participant_sk=p.participant_sk
+            LEFT JOIN gold.dim_nature_task_phase t ON f.task_phase_sk=t.task_phase_sk
             WHERE p.participant_sk IS NULL OR t.task_phase_sk IS NULL)
     THROW 51103, 'Orphan dimension key.', 1;
 
@@ -95,11 +95,11 @@ IF EXISTS (SELECT 1 FROM gold.v_eb_youth_16_18 m
                   ISNULL(NULLIF(LTRIM(RTRIM(b.sd2)),N''),N'<missing>'))
     THROW 51106, 'Bronze question-to-Gold answer lineage failed.', 1;
 
-IF (SELECT COUNT_BIG(*) FROM [db_nuture].gold.v_nature_experiment_pre_post)<>
-   (SELECT COUNT_BIG(*) FROM [db_nuture].gold.fact_nature_task_performance f
-    JOIN [db_nuture].gold.dim_nature_task_phase t ON t.task_phase_sk=f.task_phase_sk
+IF (SELECT COUNT_BIG(*) FROM gold.v_nature_experiment_pre_post)<>
+   (SELECT COUNT_BIG(*) FROM gold.fact_nature_task_performance f
+    JOIN gold.dim_nature_task_phase t ON t.task_phase_sk=f.task_phase_sk
     WHERE t.measure_phase IN ('pre','post'))
- OR EXISTS (SELECT 1 FROM [db_nuture].gold.v_nature_interruption_paired
+ OR EXISTS (SELECT 1 FROM gold.v_nature_interruption_paired
             WHERE accuracy_delta NOT BETWEEN -1 AND 1
                OR pre_trials < pre_responded_trials OR post_trials < post_responded_trials)
     THROW 51105, 'Experiment fact-to-view reconciliation or paired measure failed.', 1;
@@ -120,5 +120,5 @@ FROM gold.v_eb_parent_reported_child_16_18;
 
 SELECT interrupt_group,task_code,paired_participant_count,
        avg_accuracy_delta,avg_mean_rt_delta_seconds,paired_rt_participant_count
-FROM [db_nuture].gold.v_nature_interruption_paired_summary;
+FROM gold.v_nature_interruption_paired_summary;
 GO

@@ -1,3 +1,6 @@
+USE [main-db];
+GO
+
 -- Run after setup and Bronze table creation, in the intended database.
 -- Create the Silver schema if setup has not already created it.
 IF SCHEMA_ID(N'silver') IS NULL EXEC(N'CREATE SCHEMA silver');

@@ -1,14 +1,14 @@
-USE [db_nuture];
+USE [main-db];
 GO
 
 IF SCHEMA_ID(N'gold') IS NULL
     EXEC(N'CREATE SCHEMA gold');
 GO
 
-DROP TABLE IF EXISTS gold.build_log;
+DROP TABLE IF EXISTS gold.nature_build_log;
 GO
 
-CREATE TABLE gold.build_log (
+CREATE TABLE gold.nature_build_log (
     build_id        BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     batch_id        UNIQUEIDENTIFIER NOT NULL,
     source_name     NVARCHAR(100) NOT NULL,
@@ -131,49 +131,9 @@ CREATE TABLE gold.fact_nature_mendeley_cognition (
 );
 GO
 
-CREATE TABLE gold.mart_nature_interruption_impact (
-    impact_row_id               INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    interrupt_group             VARCHAR(20) NOT NULL,
-    task_code                   VARCHAR(10) NOT NULL,
-    task_name                   VARCHAR(50) NOT NULL,
-    participant_count           INT NOT NULL,
-    avg_pre_accuracy            DECIMAL(10,6) NOT NULL,
-    avg_post_accuracy           DECIMAL(10,6) NOT NULL,
-    avg_accuracy_delta          DECIMAL(10,6) NOT NULL,
-    avg_pre_drift_rate          DECIMAL(12,6) NOT NULL,
-    avg_post_drift_rate         DECIMAL(12,6) NOT NULL,
-    avg_drift_rate_delta        DECIMAL(12,6) NOT NULL,
-    avg_pre_rt_ms               DECIMAL(12,3) NOT NULL,
-    avg_post_rt_ms              DECIMAL(12,3) NOT NULL,
-    avg_rt_delta_ms             DECIMAL(12,3) NOT NULL,
-    avg_bsmars_score            DECIMAL(10,4) NOT NULL,
-    avg_suq_score               DECIMAL(10,4) NOT NULL,
-    avg_meta_total_score        DECIMAL(10,4) NOT NULL,
-    created_at                  DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT UQ_gold_mart_interruption_impact UNIQUE (interrupt_group, task_code)
-);
-GO
-
-CREATE TABLE gold.mart_nature_cohort_comparison_summary (
-    cohort_summary_id           INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    study_cohort_name           VARCHAR(100) NOT NULL,
-    sub_group_label             VARCHAR(50) NOT NULL,
-    participant_count           INT NOT NULL,
-    primary_media_metric_name    VARCHAR(100) NOT NULL,
-    avg_primary_media_score     DECIMAL(12,4) NOT NULL,
-    secondary_media_metric_name VARCHAR(100) NOT NULL,
-    avg_secondary_media_score   DECIMAL(12,4) NOT NULL,
-    cognitive_metric_name       VARCHAR(100) NOT NULL,
-    avg_cognitive_performance   DECIMAL(12,4) NOT NULL,
-    workload_or_caution_metric  VARCHAR(100) NOT NULL,
-    avg_workload_or_caution     DECIMAL(12,4) NOT NULL,
-    created_at                  DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME()
-);
-GO
-
 SELECT TABLE_SCHEMA, TABLE_NAME, COUNT(*) AS column_count
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = 'gold'
-  AND (TABLE_NAME LIKE '%nature%' OR TABLE_NAME = 'build_log')
+  AND TABLE_NAME LIKE '%nature%'
 GROUP BY TABLE_SCHEMA, TABLE_NAME
 ORDER BY TABLE_NAME;

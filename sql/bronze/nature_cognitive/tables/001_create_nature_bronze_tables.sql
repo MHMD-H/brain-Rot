@@ -1,10 +1,10 @@
-USE [db_nuture];
+USE [main-db];
 
 GO
 
-IF OBJECT_ID(N'bronze.ingestion_log', N'U') IS NULL
+IF OBJECT_ID(N'bronze.nature_ingestion_log', N'U') IS NULL
 BEGIN
-CREATE TABLE bronze.ingestion_log (
+CREATE TABLE bronze.nature_ingestion_log (
 ingestion_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
 batch_id UNIQUEIDENTIFIER NOT NULL,
 source_name NVARCHAR(100) NOT NULL,
@@ -21,29 +21,12 @@ END;
 
 GO
 
-DELETE FROM bronze.ingestion_log
-WHERE target_table IN (
-N'bronze.ukhls_mendeley_raw', N'bronze.ukhls_q_raw',
-N'bronze.ukhls_acc_raw', N'bronze.ukhls_ddm_raw', N'bronze.ukhls_rt_raw'
-) OR source_name = N'Nature_Cognitive';
+DELETE FROM bronze.nature_ingestion_log
+WHERE source_name = N'Nature_Cognitive';
 
 DELETE FROM bronze.source_files
 WHERE file_name IN (N'mendeley_data.csv.csv', N'q.csv', N'acc.csv', N'ddm.csv', N'rt.csv')
 OR source_name = N'Nature_Cognitive';
-
-DROP PROCEDURE IF EXISTS bronze.load_ukhls_bronze;
-
-DROP TABLE IF EXISTS bronze.ukhls_mendeley_raw;
-
-DROP TABLE IF EXISTS bronze.ukhls_q_raw;
-
-DROP TABLE IF EXISTS bronze.ukhls_acc_raw;
-
-DROP TABLE IF EXISTS bronze.ukhls_ddm_raw;
-
-DROP TABLE IF EXISTS bronze.ukhls_rt_raw;
-
-GO
 
 DROP TABLE IF EXISTS bronze.nature_q_raw;
 

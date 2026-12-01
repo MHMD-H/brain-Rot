@@ -1,11 +1,14 @@
+USE [main-db];
+GO
+
 -- Run in the database selected by each team member, after table_eb_fl579.sql.
 -- Supply paths visible to the SQL Server service account. SQL Server reads
 -- the paths, not SSMS. This script stops until both paths are supplied.
 -- Verified source format for both files: UTF-8 without BOM, comma delimiter,
 -- double-quote CSV quoting, CRLF rows, one header row, data starting at row 2.
-DECLARE @YouthCsvPath NVARCHAR(4000) = NULL;
+DECLARE @YouthCsvPath NVARCHAR(4000) = N'C:\Users\moham_f78sqay\Desktop\converted\ZA9166_youths_v1-0-0.csv';
 
-DECLARE @ParentCsvPath NVARCHAR(4000) = NULL;
+DECLARE @ParentCsvPath NVARCHAR(4000) = N'C:\Users\moham_f78sqay\Desktop\converted\ZA9166_parents_v1-0-0.csv';
 
 IF NULLIF(@YouthCsvPath, N'') IS NULL OR NULLIF(@ParentCsvPath, N'') IS NULL
     THROW 50002, 'Set both CSV paths before loading.', 1;

@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\003_validate_nature_silver.sql
    ========================================================================= */
-USE [db_nuture];
+USE [main-db];
 GO
 
 CREATE OR ALTER PROCEDURE silver.validate_nature_silver
@@ -114,7 +114,7 @@ BEGIN
     FROM (
         SELECT *,
                ROW_NUMBER() OVER (PARTITION BY target_table ORDER BY transform_id DESC) AS rn
-        FROM silver.transformation_log
+        FROM silver.nature_transformation_log
         WHERE source_name = N'Nature_Cognitive'
     ) latest
     WHERE rn = 1

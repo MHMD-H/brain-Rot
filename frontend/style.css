@@ -31,7 +31,8 @@ h2, h3 { color: var(--ink) !important; letter-spacing: -.025em; }
 .empty-state strong { display: block; color: var(--ink); font-size: 1.12rem; margin-bottom: .35rem; }
 .empty-state p { color: var(--muted); margin: 0; max-width: 62ch; }
 /* Streamlit native controls share one light, legible theme. */
-[data-testid="stRadio"] [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; width: 100%; }
+[data-testid="stRadio"] [role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; width: 100%; }
+.cluster-notice { border-left: 4px solid var(--teal); background: var(--teal-tint); color: var(--ink); padding: .9rem 1.1rem; border-radius: 0 8px 8px 0; line-height: 1.5; margin: 1.2rem 0 1.5rem; }
 [data-testid="stRadio"] label { min-height: 48px; min-width: 0; border: 1px solid var(--line); padding: .45rem .75rem; background: var(--panel); border-radius: 9px; cursor: pointer; }
 [data-testid="stRadio"] label:has(input:checked) { border-color: var(--teal); background: var(--teal-tint); }
 [data-testid="stRadio"] label p { color: var(--ink) !important; font-weight: 600; }
@@ -64,6 +65,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="radio"
   .meta-strip { grid-template-columns: 1fr; }
   .meta-item, .meta-item + .meta-item { border-left: 0; border-bottom: 1px solid var(--line); padding: .7rem 0; }
   .meta-item:last-child { border-bottom: 0; }
+  [data-testid="stRadio"] [role="radiogroup"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-testid="stRadio"] label { padding: .45rem .4rem; }
   [data-testid="stRadio"] label p { font-size: .82rem; line-height: 1.2; }
   [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }

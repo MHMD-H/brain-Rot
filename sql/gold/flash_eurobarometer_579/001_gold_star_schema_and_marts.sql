@@ -1,6 +1,6 @@
 
 
-USE db_fl579;
+USE [main-db];
 GO
 
 -- Create Gold schema if not exists

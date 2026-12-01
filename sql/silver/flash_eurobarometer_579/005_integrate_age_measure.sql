@@ -1,4 +1,4 @@
-USE [db_fl579];
+USE [main-db];
 GO
 -- One source-local response per row. Age is the only shared numeric measure.
 -- Parent age refers to the reported child; it remains a distinct population.
@@ -26,11 +26,11 @@ SELECT N'UKHLS_wave15', CAST(u.pidp AS NVARCHAR(255)), CAST(u.wave_number AS INT
        N'person_wave_respondent', N'respondent', u.age_years, N'age_years', N'years',
        N'o_age_dv/wave15', N'Age derived from interview and birth dates (o_age_dv)',
        N'o_age_dv', CAST(u.age_dv AS NVARCHAR(255))
-FROM [db_uhkl].silver.v_ukhls_16_18 u
+FROM silver.v_ukhls_16_18 u
 UNION ALL
 SELECT N'Mendeley_survey', CAST(m.participant_id AS NVARCHAR(255)), NULL,
        N'survey_respondent', N'respondent', m.age_years, N'age_years', N'years',
        N'Age/source_release_unverified', N'Age (source field; full item wording unverified)',
        N'Age', CAST(m.age_years AS NVARCHAR(255))
-FROM [db_nuture].silver.v_nature_mendeley_age_18 m;
+FROM silver.v_nature_mendeley_age_18 m;
 GO

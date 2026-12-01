@@ -1,3 +1,30 @@
+USE [main-db];
+GO
+
+IF OBJECT_ID(N'silver.eb_fl579_transformation_log', N'U') IS NULL
+BEGIN
+    CREATE TABLE silver.eb_fl579_transformation_log (
+        transformation_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        batch_id UNIQUEIDENTIFIER NOT NULL,
+        source_name NVARCHAR(200) NOT NULL,
+        source_table NVARCHAR(257) NULL,
+        target_table NVARCHAR(257) NOT NULL,
+        started_at DATETIME2(3) NOT NULL,
+        finished_at DATETIME2(3) NULL,
+        rows_read BIGINT NULL,
+        rows_written BIGINT NULL,
+        rows_rejected BIGINT NULL,
+        status VARCHAR(20) NOT NULL,
+        message NVARCHAR(2000) NULL,
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_read CHECK (rows_read IS NULL OR rows_read >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_written CHECK (rows_written IS NULL OR rows_written >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_rejected CHECK (rows_rejected IS NULL OR rows_rejected >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_time CHECK (finished_at IS NULL OR finished_at >= started_at),
+        CONSTRAINT CK_eb_fl579_transformation_log_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED'))
+    );
+END;
+GO
+
 -- Atomic full refresh. Run 001 first. The failure log is committed after rollback.
 -- Start one batch; either all Silver changes commit or none do.
 SET XACT_ABORT ON;
@@ -224,7 +251,7 @@ BEGIN TRY
         SELECT N'w100' AS source_column, b.[w100] AS raw_value WHERE NULLIF(LTRIM(RTRIM(b.[w100])), '') IS NOT NULL AND TRY_CONVERT(DECIMAL(20,16), b.[w100]) IS NULL ) AS i
     WHERE NULLIF(LTRIM(RTRIM(b.uniqid)), '') IS NOT NULL AND b.id_occurrences=1;
     -- Record the youth row counts for this successful batch.
-    INSERT silver.transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,rows_read,rows_written,rows_rejected,status,message)
+    INSERT silver.eb_fl579_transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,rows_read,rows_written,rows_rejected,status,message)
     SELECT @batch,N'Flash Eurobarometer 579',N'bronze.eb_fl579_youths',N'silver.eb_fl579_youths',@started,SYSUTCDATETIME(),
            (SELECT COUNT_BIG(*) FROM #stage_youths),
            (SELECT COUNT_BIG(*) FROM silver.eb_fl579_youths),
@@ -419,7 +446,7 @@ BEGIN TRY
         SELECT N'w100' AS source_column, b.[w100] AS raw_value WHERE NULLIF(LTRIM(RTRIM(b.[w100])), '') IS NOT NULL AND TRY_CONVERT(DECIMAL(20,16), b.[w100]) IS NULL ) AS i
     WHERE NULLIF(LTRIM(RTRIM(b.uniqid)), '') IS NOT NULL AND b.id_occurrences=1;
     -- Record the parent row counts for this successful batch.
-    INSERT silver.transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,rows_read,rows_written,rows_rejected,status,message)
+    INSERT silver.eb_fl579_transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,rows_read,rows_written,rows_rejected,status,message)
     SELECT @batch,N'Flash Eurobarometer 579',N'bronze.eb_fl579_parents',N'silver.eb_fl579_parents',@started,SYSUTCDATETIME(),
            (SELECT COUNT_BIG(*) FROM #stage_parents),
            (SELECT COUNT_BIG(*) FROM silver.eb_fl579_parents),
@@ -682,7 +709,7 @@ END TRY
 BEGIN CATCH
  -- Restore the previous Silver snapshot and log the failure.
  IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
- INSERT silver.transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,status,message)
+ INSERT silver.eb_fl579_transformation_log(batch_id,source_name,source_table,target_table,started_at,finished_at,status,message)
  VALUES(@batch,N'Flash Eurobarometer 579',N'bronze.eb_fl579_youths / parents',N'silver.eb_fl579_youths / parents',@started,SYSUTCDATETIME(),'FAILED',ERROR_MESSAGE());
  THROW;
 END CATCH;

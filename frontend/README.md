@@ -1,6 +1,6 @@
 # Brain Rot Insights
 
-Three Streamlit pages share one mart selector. The interface uses the five implemented Gold views described in `docs/AGE_COHORT_INTEGRATION_CATALOG.md`; it does not embed mockup figures. The untracked `local/cluster_runs.json` is optional and must contain aggregate outputs only.
+Four Streamlit pages are available: Mart Overview, EDA Report, Youth Clusters, and Ask the Analysis. The EDA page displays aggregate results generated from the final integrated Gold mart and the five source marts. Youth Clusters reads an aggregate-only local model report.
 
 ## Run
 
@@ -14,11 +14,11 @@ Run from `frontend/` so Streamlit loads `.streamlit/config.toml` and uses the in
 
 Copy `.env.example` to `.env` inside `frontend/`, then set `BRAIN_ROT_SQL_SERVER` to the exact **Server name** used in SSMS. The app loads this local file automatically; `.env` is ignored by Git. PowerShell environment variables take precedence over its values. Keep `BRAIN_ROT_GOLD_VALIDATED=0` until the Gold validation scripts have passed on that same server. Restart the app after editing `.env`.
 
-Without SQL Server or a validated run artifact, all pages remain usable and state explicitly what is missing. Ask the Analysis can still answer mart-level questions when no validated cluster run exists. Report generation requires a configured local Ollama model; a connection or timeout error produces no report.
+Without SQL Server, the app states which live data are missing. The EDA page also explains when its report has not been generated. Youth Clusters can display local aggregate summaries without a live SQL connection. Run `python backend/src/model/youth_clustering/train_simple.py` for the default all-youth view, `python backend/src/model/youth_clustering/comparisons/train_matched.py --unique-youth` for linked youths with one row each, `python backend/src/model/youth_clustering/comparisons/train_matched.py` for matched scenarios, and `python backend/src/model/youth_clustering/comparisons/train_all_columns_baseline.py` for the preserved original comparison. Choose the run on that page. Ask the Analysis can answer definition questions through a configured local Ollama model; connection or timeout errors produce no report.
 
 ## Local LLM
 
-Run `ollama list` to confirm the installed model, then set `BRAIN_ROT_LLM_URL=http://127.0.0.1:11434` and `BRAIN_ROT_LLM_MODEL=<exact name>` in ignored `frontend/.env`. Start the local Ollama service before using Generate Report. Only HTTP loopback URLs are accepted; the app does not connect to cloud LLMs. The request contains the selected mart's reviewed definitions, live Gold group counts and means when available, and optional numeric aggregate metrics, sizes, and profiles from a validated local cluster run. These separate descriptive group summaries do not establish an individual-level association between two measures. It excludes individual records, IDs, raw CSVs, credentials, and free-form artifact text. The report records the source view, run, and cluster scope. Model answers still require human review before publication.
+Run `ollama list` to confirm the installed model, then set `BRAIN_ROT_LLM_URL=http://127.0.0.1:11434` and `BRAIN_ROT_LLM_MODEL=<exact name>` in ignored `frontend/.env`. Start the local Ollama service before using Generate Report. Only HTTP loopback URLs are accepted. The request contains the selected mart's reviewed definitions and available live Gold aggregates. It excludes individual records, IDs, raw CSVs, and credentials. Model answers still require human review before publication.
 
 ## Enable Gold aggregates
 
@@ -30,17 +30,9 @@ Charts show unweighted descriptive means and sample coverage, not published stud
 
 The youth overview also shows an unweighted Q3b school-day duration × Q7 response table, with separate rows for don't know, inapplicable, missing, and unrecognized answers. The table follows the selected country. It is a descriptive comparison, not an adjusted or survey-weighted association estimate.
 
-## Optional clustering artifact
+## EDA report
 
-Cluster Explorer reads aggregate reports already produced under `backend/src/model/` and displays a mean-profile map, cluster-size chart, descriptive labels, a measure glossary, and cards for all five marts. These are aggregate means, not respondent-level scatter points. FL579 youth and parent runs are **exploratory** because their current report has no untouched held-out test result. The UKHLS Wave 15 run is **validated** after its train/test and validation summaries reconcile. The Nature runs follow the decision in their resolved Phase 4 reports: an accepted small-sample run is labeled **exploratory**, while a rejected run is shown for research inspection only. Unresolved Git conflict markers make those reports unavailable until the merge is resolved. Ask the Analysis offers cluster-specific questions only for validated runs. No individual-level CSV or joblib file is loaded by the frontend.
-
-Create `frontend/local/cluster_runs.json` after a run is trained and validated. Only aggregate metadata and profiles belong here; this path is ignored by Git. The loader accepts only matching `mart_key`, exact `source_view`, `validation_status: "validated"`, and nonempty `run_id`, `validation_reference`, `features`, `preprocessing`, `metrics`, and `clusters` (each with `id`, `size`, `profile`). Example structure, with no invented values:
-
-```json
-{"runs": [{"mart_key": "memory", "source_view": "gold.v_nature_mendeley_memory_task_mart", "validation_status": "validated", "run_id": "<recorded run>", "validation_reference": "<validation report>", "features": ["<verified feature>"], "preprocessing": "<recorded steps>", "metrics": {"<metric>": "<evaluated value>"}, "clusters": [{"id": "<id>", "size": "<aggregate count>", "profile": {"<feature>": "<aggregate>"}}]}]}
-```
-
-The artifact format is an integration point, not a claim that any run has passed validation. Avoid individual embeddings, points, respondent IDs, raw data, credentials, and free-form LLM context in this file.
+After creating the six required views in [main-db], install ackend/src/eda/requirements.txt and run python backend/src/eda/run_eda.py from the repository root. Refresh the EDA Report page to see the generated tables and figures. The report counts distinct source participants separately from repeated final-view rows. Cross-study participant overlap cannot be measured without a documented shared identifier.
 
 ## Design system
 

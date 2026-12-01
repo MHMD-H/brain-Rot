@@ -1,4 +1,4 @@
-USE db_fl579;
+USE [main-db];
 GO
 -- All counts are live database results; zero in each defect column is required.
 SELECT N'FL579 youth' AS source_id, (SELECT COUNT_BIG(*) FROM silver.eb_fl579_youths) AS silver_all,
@@ -7,22 +7,22 @@ SELECT N'FL579 youth' AS source_id, (SELECT COUNT_BIG(*) FROM silver.eb_fl579_yo
 UNION ALL SELECT N'FL579 parent', (SELECT COUNT_BIG(*) FROM silver.eb_fl579_parents),
  (SELECT COUNT_BIG(*) FROM silver.v_eb_parent_reported_child_16_18),
  (SELECT COUNT_BIG(*) FROM gold.v_eb_parent_reported_child_16_18)
-UNION ALL SELECT N'UKHLS Wave 15', (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.ukhls_person_wave),
- (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.v_ukhls_16_18),
- (SELECT COUNT_BIG(*) FROM [db_uhkl].gold.v_ukhls_16_18)
-UNION ALL SELECT N'Mendeley survey', (SELECT COUNT_BIG(*) FROM [db_nuture].silver.nature_mendeley_survey),
- (SELECT COUNT_BIG(*) FROM [db_nuture].silver.v_nature_mendeley_age_18),
- (SELECT COUNT_BIG(*) FROM [db_nuture].gold.v_nature_mendeley_age_18);
+UNION ALL SELECT N'UKHLS Wave 15', (SELECT COUNT_BIG(*) FROM silver.ukhls_person_wave),
+ (SELECT COUNT_BIG(*) FROM silver.v_ukhls_16_18),
+ (SELECT COUNT_BIG(*) FROM gold.v_ukhls_16_18)
+UNION ALL SELECT N'Mendeley survey', (SELECT COUNT_BIG(*) FROM silver.nature_mendeley_survey),
+ (SELECT COUNT_BIG(*) FROM silver.v_nature_mendeley_age_18),
+ (SELECT COUNT_BIG(*) FROM gold.v_nature_mendeley_age_18);
 GO
 -- Full Gold facts remain unchanged; compare each fact with its full Silver source.
 SELECT N'FL579 youth' AS source_id, (SELECT COUNT_BIG(*) FROM silver.eb_fl579_youths) AS silver_rows,
  (SELECT COUNT_BIG(*) FROM gold.fact_eb_youths_survey) AS gold_fact_rows
 UNION ALL SELECT N'FL579 parent', (SELECT COUNT_BIG(*) FROM silver.eb_fl579_parents),
  (SELECT COUNT_BIG(*) FROM gold.fact_eb_parents_survey)
-UNION ALL SELECT N'UKHLS Wave 15', (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.ukhls_person_wave),
- (SELECT COUNT_BIG(*) FROM [db_uhkl].gold.loneliness_trends_mart)
-UNION ALL SELECT N'Mendeley survey', (SELECT COUNT_BIG(*) FROM [db_nuture].silver.nature_mendeley_survey),
- (SELECT COUNT_BIG(*) FROM [db_nuture].gold.fact_nature_mendeley_cognition);
+UNION ALL SELECT N'UKHLS Wave 15', (SELECT COUNT_BIG(*) FROM silver.ukhls_person_wave),
+ (SELECT COUNT_BIG(*) FROM gold.loneliness_trends_mart)
+UNION ALL SELECT N'Mendeley survey', (SELECT COUNT_BIG(*) FROM silver.nature_mendeley_survey),
+ (SELECT COUNT_BIG(*) FROM gold.fact_nature_mendeley_cognition);
 GO
 SELECT source_id, COUNT_BIG(*) AS integrated_rows,
  COUNT_BIG(DISTINCT CONCAT(source_person_id,N'|',COALESCE(CONVERT(NVARCHAR(10),wave_number),N'-'))) AS distinct_source_keys,
@@ -60,26 +60,26 @@ FROM gold.v_eb_parent_reported_child_16_18
 WHERE school_day_screen_minutes < 0 OR school_day_screen_minutes > 1499;
 GO
 SELECT N'UKHLS pidp-wave' AS fact_name, COUNT_BIG(*) AS duplicate_grains
-FROM (SELECT pidp,wave_number FROM [db_uhkl].gold.loneliness_trends_mart
+FROM (SELECT pidp,wave_number FROM gold.loneliness_trends_mart
       GROUP BY pidp,wave_number HAVING COUNT_BIG(*)>1) AS d
 UNION ALL SELECT N'Mendeley respondent', COUNT_BIG(*)
-FROM (SELECT respondent_sk FROM [db_nuture].gold.fact_nature_mendeley_cognition
+FROM (SELECT respondent_sk FROM gold.fact_nature_mendeley_cognition
       GROUP BY respondent_sk HAVING COUNT_BIG(*)>1) AS d
 UNION ALL SELECT N'experiment participant-task-phase', COUNT_BIG(*)
-FROM (SELECT participant_sk,task_phase_sk FROM [db_nuture].gold.fact_nature_task_performance
+FROM (SELECT participant_sk,task_phase_sk FROM gold.fact_nature_task_performance
       GROUP BY participant_sk,task_phase_sk HAVING COUNT_BIG(*)>1) AS d;
 GO
 SELECT N'Mendeley' AS fact_name, COUNT_BIG(*) AS orphan_facts
-FROM [db_nuture].gold.fact_nature_mendeley_cognition AS f
-LEFT JOIN [db_nuture].gold.dim_nature_mendeley_respondent AS d ON d.respondent_sk=f.respondent_sk
+FROM gold.fact_nature_mendeley_cognition AS f
+LEFT JOIN gold.dim_nature_mendeley_respondent AS d ON d.respondent_sk=f.respondent_sk
 WHERE d.respondent_sk IS NULL
 UNION ALL SELECT N'experiment participant', COUNT_BIG(*)
-FROM [db_nuture].gold.fact_nature_task_performance AS f
-LEFT JOIN [db_nuture].gold.dim_nature_participant AS d ON d.participant_sk=f.participant_sk
+FROM gold.fact_nature_task_performance AS f
+LEFT JOIN gold.dim_nature_participant AS d ON d.participant_sk=f.participant_sk
 WHERE d.participant_sk IS NULL
 UNION ALL SELECT N'experiment phase', COUNT_BIG(*)
-FROM [db_nuture].gold.fact_nature_task_performance AS f
-LEFT JOIN [db_nuture].gold.dim_nature_task_phase AS d ON d.task_phase_sk=f.task_phase_sk
+FROM gold.fact_nature_task_performance AS f
+LEFT JOIN gold.dim_nature_task_phase AS d ON d.task_phase_sk=f.task_phase_sk
 WHERE d.task_phase_sk IS NULL;
 GO
 SELECT N'parent sd2 to Gold' AS lineage_check,
@@ -96,8 +96,8 @@ GO
 IF (SELECT COUNT_BIG(*) FROM silver.v_integrated_age_measure) <>
    (SELECT COUNT_BIG(*) FROM silver.v_eb_youth_16_18) +
    (SELECT COUNT_BIG(*) FROM silver.v_eb_parent_reported_child_16_18) +
-   (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.v_ukhls_16_18) +
-   (SELECT COUNT_BIG(*) FROM [db_nuture].silver.v_nature_mendeley_age_18)
+   (SELECT COUNT_BIG(*) FROM silver.v_ukhls_16_18) +
+   (SELECT COUNT_BIG(*) FROM silver.v_nature_mendeley_age_18)
     THROW 51000, 'Integrated age row count does not reconcile with Silver cohorts.', 1;
 IF EXISTS (SELECT 1 FROM silver.v_integrated_age_measure
            WHERE age_years NOT BETWEEN 16 AND 18 OR source_response_id IS NULL
@@ -122,14 +122,14 @@ IF (SELECT COUNT_BIG(*) FROM silver.v_eb_youth_16_18) <>
     OR (SELECT COUNT_BIG(*) FROM silver.eb_fl579_parents) <>
        (SELECT COUNT_BIG(*) FROM gold.fact_eb_parents_survey)
     THROW 51004, 'FL579 Silver-to-Gold reconciliation failed.', 1;
-IF (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.v_ukhls_16_18) <>
-   (SELECT COUNT_BIG(*) FROM [db_uhkl].gold.v_ukhls_16_18)
-   OR (SELECT COUNT_BIG(*) FROM [db_nuture].silver.v_nature_mendeley_age_18) <>
-      (SELECT COUNT_BIG(*) FROM [db_nuture].gold.v_nature_mendeley_age_18)
-   OR (SELECT COUNT_BIG(*) FROM [db_uhkl].silver.ukhls_person_wave) <>
-      (SELECT COUNT_BIG(*) FROM [db_uhkl].gold.loneliness_trends_mart)
-   OR (SELECT COUNT_BIG(*) FROM [db_nuture].silver.nature_mendeley_survey) <>
-      (SELECT COUNT_BIG(*) FROM [db_nuture].gold.fact_nature_mendeley_cognition)
+IF (SELECT COUNT_BIG(*) FROM silver.v_ukhls_16_18) <>
+   (SELECT COUNT_BIG(*) FROM gold.v_ukhls_16_18)
+   OR (SELECT COUNT_BIG(*) FROM silver.v_nature_mendeley_age_18) <>
+      (SELECT COUNT_BIG(*) FROM gold.v_nature_mendeley_age_18)
+   OR (SELECT COUNT_BIG(*) FROM silver.ukhls_person_wave) <>
+      (SELECT COUNT_BIG(*) FROM gold.loneliness_trends_mart)
+   OR (SELECT COUNT_BIG(*) FROM silver.nature_mendeley_survey) <>
+      (SELECT COUNT_BIG(*) FROM gold.fact_nature_mendeley_cognition)
     THROW 51005, 'UKHLS or Mendeley Silver-to-Gold reconciliation failed.', 1;
 IF EXISTS (SELECT 1 FROM silver.v_eb_parent_reported_child_16_18 s
            JOIN gold.v_eb_parent_reported_child_16_18 g

@@ -23,7 +23,7 @@ class Mart:
 MARTS = {
     m.key: m for m in (
         Mart(
-            "youth", "Youth social media", "gold.v_eb_youth_16_18", "db_fl579",
+            "youth", "Youth social media", "gold.v_eb_youth_16_18", "main-db",
             "How is school-day social-media duration associated with adolescents' perceived impact of social media?",
             "Eurobarometer FL579 youth, ZA9166 v1.0.0", "Independent youth responses", "Respondents aged 16–18",
             "One youth response; source key participant_id",
@@ -37,7 +37,7 @@ MARTS = {
             ("What does Q7 measure?", "How does social-media duration vary by age?", "Does social-media use cause worse mental health?"),
         ),
         Mart(
-            "parent", "Parent perspective", "gold.v_eb_parent_reported_child_16_18", "db_fl579",
+            "parent", "Parent perspective", "gold.v_eb_parent_reported_child_16_18", "main-db",
             "How do parents estimate their child's screen use and perceive social media's impact?",
             "Eurobarometer FL579 parent, ZA9166 v1.0.0", "Independent parent responses about a child", "Reported child aged 16–18; not parent age",
             "One parent response; source key participant_id",
@@ -51,7 +51,7 @@ MARTS = {
             ("What does DX1 measure?", "How does estimated total screen time vary by child age?", "Which specific actions did parents take?"),
         ),
         Mart(
-            "ukhls", "UKHLS well-being", "gold.v_ukhls_16_18", "db_uhkl",
+            "ukhls", "UKHLS well-being", "gold.v_ukhls_16_18", "main-db",
             "How do loneliness and documented well-being measures vary for respondents aged 16–18?",
             "UKHLS Wave 15, o_indresp", "UKHLS person-wave respondents", "Respondents aged 16–18",
             "One pidp × wave_number person-wave",
@@ -66,7 +66,7 @@ MARTS = {
             ("What does the loneliness score mean?", "Can we show a trend over time?", "Is social-media duration linked to loneliness?"),
         ),
         Mart(
-            "memory", "Memory & tasks", "gold.v_nature_mendeley_memory_task_mart", "db_nuture",
+            "memory", "Memory & tasks", "gold.v_nature_mendeley_memory_task_mart", "main-db",
             "How are reported daily social-media hours associated with Reading Span, CRT, and perceived task workload?",
             "Mendeley survey, mendeley_data.csv.csv", "Independent validated survey respondents", "Age 18 only",
             "One valid survey response; source key participant_id",
@@ -80,7 +80,7 @@ MARTS = {
             ("What does NASA-TLX represent?", "Which cognitive measures are available?", "Does social media cause poor memory?"),
         ),
         Mart(
-            "interruption", "Cognitive interruption", "gold.v_nature_interruption_paired_summary", "db_nuture",
+            "interruption", "Cognitive interruption", "gold.v_nature_interruption_paired_summary", "main-db",
             "How do paired accuracy and response time change before and after interruption by group and task?",
             "Independent interruption experiment, q/acc/ddm/rt files", "Participants in an independent task experiment", "Age not documented",
             "One interrupt_group × task_code aggregate of participant-paired deltas",

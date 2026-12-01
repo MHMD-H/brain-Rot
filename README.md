@@ -5,8 +5,11 @@ This repository contains the SQL Server scripts and project documentation for th
 ## Structure
 
 ```text
-frontend/          Future frontend and its interface documentation
+frontend/          Streamlit mart, EDA, and local LLM interface
 backend/src/apis/  Future backend API source code
+backend/src/eda/  Reproducible final-mart EDA report generator
+backend/src/preprocessing/  Exploratory final-mart feature preparation
+backend/src/model/youth_clustering/  FL579 youth K-Means training and evaluation
 sql/setup/         Shared database and schema setup scripts
 sql/bronze/        Source ingestion scripts
 sql/silver/        Cleaning and validation scripts
@@ -25,6 +28,6 @@ The final verification queries should return three schemas (`bronze`, `silver`, 
 
 # Professor deliverables
 
-See [deliverables and current status](docs/PROFESSOR_DELIVERABLES.md) for the five-mart lineage, Gold measures, validation evidence, and EDA/ML status.
+See [deliverables and current status](docs/PROFESSOR_DELIVERABLES.md) for the five-mart lineage, Gold measures, validation evidence, and EDA status. Generate the new EDA report from the six Gold views using [backend/src/eda/README.md](backend/src/eda/README.md). The earlier source-specific clustering artifacts have been retired.
 
-The [professor evidence bundle](docs/professor/README.md) groups the Bronze, Silver, and Gold source documentation under `docs/`. The [Streamlit interface reference](frontend/docs/README.md) keeps page content and model/report rules with the frontend.
+The [professor evidence bundle](docs/professor/README.md) groups the Bronze, Silver, and Gold source documentation under `docs/`. The [Streamlit interface reference](frontend/docs/README.md) keeps page content and report rules with the frontend.

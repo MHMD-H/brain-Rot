@@ -1,8 +1,9 @@
-USE [db_uhkl];
+USE [main-db];
 GO
 CREATE OR ALTER VIEW gold.v_ukhls_16_18 AS
 SELECT N'UKHLS_wave15' AS source_id, m.pidp AS source_person_id,
-       m.wave_number, m.age AS age_years, m.loneliness_score,
+       m.wave_number, m.age AS age_years, s.country, s.gender_group, s.usage_hours,
+       m.loneliness_score,
        N'o_sclonely' AS loneliness_source_column,
        N'Loneliness frequency; full questionnaire item wording unverified' AS loneliness_question_display,
        m.loneliness_label, m.isolation_score, m.isolation_label,

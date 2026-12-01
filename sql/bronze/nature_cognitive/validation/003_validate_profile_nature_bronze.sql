@@ -1,4 +1,4 @@
-USE [db_nuture];
+USE [main-db];
 GO
 
 -- 1. Profile Blanks & Distinct Values Across Nature Cognitive Columns

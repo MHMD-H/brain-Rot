@@ -4,7 +4,7 @@
 -- Object: bronze.uk_indresp_raw & bronze.v_uk_indresp_load
 -- ============================================================================
 
-USE [db_uhkl] ;
+USE [main-db] ;
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'bronze')

@@ -1,3 +1,6 @@
+USE [main-db];
+GO
+
 -- ============================================================================
 -- Script: 001_create_gold_ukhls.sql
 -- Project: Brain Rot Data Warehouse

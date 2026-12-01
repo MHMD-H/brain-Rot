@@ -136,6 +136,32 @@ The image is a design reference only. Its charts, figures, cluster labels, and a
 
 **Done when:** A user can select a mart and available cluster, ask a suggested or custom question, and receive a source-aware answer/report from the local LLM using only validated aggregate context. Missing models or clustering results are reported honestly.
 
+## Phase 9 — Refactoring V1
+
+**Branch:** `factor`, created from `main`. The previous `refactoring` branch and its working-tree changes are not the starting point for this phase.
+
+### One database and source-specific SQL objects
+
+- [ ] Use one SQL Server database named `[main-db]` for FL579 youth, FL579 parents, UKHLS, Mendeley, and the interruption experiment. Update Bronze ingestion, Silver transformation, Gold creation/loading, and validation scripts to target it. This phase does not require creating, starting, or connecting to the server.
+- [ ] Give tables, views, procedures, and ingestion logs distinct source-specific names wherever names from the separate databases would collide in `[main-db]`. Update every downstream reference to the renamed object.
+- [ ] Keep the existing one-line UKHLS Bronze loading format used on `main`; this phase does not change Bronze rows into column-by-column loading.
+
+### Silver: harmonize join fields
+
+- [ ] Retain the 16–18 cohort in FL579 youth, FL579 parent-reported child age, and UKHLS. Retain Mendeley age 18. Prepare consistent `age_years` and `country` fields where those values exist.
+- [ ] Express available duration measures in **hours** in each source's Silver transformation. Convert minute-based values to hours and retain the original value, original unit, source question, and conversion rule. Prepare a common `usage_hours` field for the planned joins.
+- [ ] Prepare the interruption mart's hour-based join field in Silver for the source without age and country. Do not substitute the interruption condition, BSMARS score, or response time for hours without an explicit conversion rule.
+
+### Gold: join the five marts
+
+- [ ] Keep the five selected source marts: FL579 youth 16–18, FL579 parents reporting a child aged 16–18, UKHLS 16–18, Mendeley age 18, and the interruption experiment. Perform the combined `JOIN` **after** the source marts in Gold, not in Silver; do not use `UNION` or `UNION ALL` for the final mart.
+- [ ] Join the FL579 youth, FL579 parent, and UKHLS marts on age and country. Join Mendeley, which lacks country, on age and harmonized usage hours. Join the interruption mart, which lacks age and country, on harmonized usage hours.
+- [ ] Create one final Gold mart from those five joins. Give every resulting row a unique `final_mart_id` and retain each source mart's ID and each source-local respondent/participant ID in separate columns.
+- [ ] Remove other marts that are outside this five-mart final design, and update SQL references that depend on them.
+- [ ] Check the final row count, unique `final_mart_id`, join multiplicity, unmatched rows, and the source IDs retained in each result row.
+
+**Done when:** SQL scripts target `[main-db]` without object-name collisions; available durations are represented in hours in Silver; the final Gold mart joins the five selected marts using the specified fields; and each final row has its own ID.
+
 ## Delivery review
 
 - [ ] In the PR, list added and changed files and explain why each change was necessary.

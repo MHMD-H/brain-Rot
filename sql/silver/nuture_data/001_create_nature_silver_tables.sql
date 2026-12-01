@@ -4,7 +4,7 @@
    Database: [brain rot]
    Save Path: C:\Users\ENG_AHMED\source\repos\MHMD-H\brain-Rot\sql\silver\001_create_nature_silver_tables.sql
    ========================================================================= */
-USE [db_nuture];
+USE [main-db];
 GO
 
 IF SCHEMA_ID(N'silver') IS NULL
@@ -88,10 +88,10 @@ CREATE TABLE silver.nature_rejected_rows (
 );
 GO
 
-DROP TABLE IF EXISTS silver.transformation_log;
+DROP TABLE IF EXISTS silver.nature_transformation_log;
 GO
 
-CREATE TABLE silver.transformation_log (
+CREATE TABLE silver.nature_transformation_log (
     transform_id            BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     batch_id                UNIQUEIDENTIFIER NOT NULL,
     source_name             NVARCHAR(100) NOT NULL,

@@ -1,3 +1,6 @@
+USE [main-db];
+GO
+
 -- Run this script in an existing SQL Server database selected in SSMS.
 -- Order: create the three layers, then file inventory, ingestion history,
 -- transformation history, and quality results. No study tables are defined here.
@@ -57,10 +60,10 @@ BEGIN
 END;
 GO
 
--- Keep Silver processing history separate from raw-file ingestion history.
-IF OBJECT_ID(N'silver.transformation_log', N'U') IS NULL
+-- Keep each source's transformation history in its own log.
+IF OBJECT_ID(N'silver.ukhls_transformation_log', N'U') IS NULL
 BEGIN
-    CREATE TABLE silver.transformation_log (
+    CREATE TABLE silver.ukhls_transformation_log (
         transformation_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         batch_id UNIQUEIDENTIFIER NOT NULL,
         source_name NVARCHAR(200) NOT NULL,
@@ -73,11 +76,35 @@ BEGIN
         rows_rejected BIGINT NULL,
         status VARCHAR(20) NOT NULL,
         message NVARCHAR(2000) NULL,
-        CONSTRAINT CK_transformation_log_rows_read CHECK (rows_read IS NULL OR rows_read >= 0),
-        CONSTRAINT CK_transformation_log_rows_written CHECK (rows_written IS NULL OR rows_written >= 0),
-        CONSTRAINT CK_transformation_log_rows_rejected CHECK (rows_rejected IS NULL OR rows_rejected >= 0),
-        CONSTRAINT CK_transformation_log_time CHECK (finished_at IS NULL OR finished_at >= started_at),
-        CONSTRAINT CK_transformation_log_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED'))
+        CONSTRAINT CK_ukhls_transformation_log_rows_read CHECK (rows_read IS NULL OR rows_read >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_rows_written CHECK (rows_written IS NULL OR rows_written >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_rows_rejected CHECK (rows_rejected IS NULL OR rows_rejected >= 0),
+        CONSTRAINT CK_ukhls_transformation_log_time CHECK (finished_at IS NULL OR finished_at >= started_at),
+        CONSTRAINT CK_ukhls_transformation_log_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED'))
+    );
+END;
+GO
+
+IF OBJECT_ID(N'silver.eb_fl579_transformation_log', N'U') IS NULL
+BEGIN
+    CREATE TABLE silver.eb_fl579_transformation_log (
+        transformation_id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        batch_id UNIQUEIDENTIFIER NOT NULL,
+        source_name NVARCHAR(200) NOT NULL,
+        source_table NVARCHAR(257) NULL,
+        target_table NVARCHAR(257) NOT NULL,
+        started_at DATETIME2(3) NOT NULL,
+        finished_at DATETIME2(3) NULL,
+        rows_read BIGINT NULL,
+        rows_written BIGINT NULL,
+        rows_rejected BIGINT NULL,
+        status VARCHAR(20) NOT NULL,
+        message NVARCHAR(2000) NULL,
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_read CHECK (rows_read IS NULL OR rows_read >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_written CHECK (rows_written IS NULL OR rows_written >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_rows_rejected CHECK (rows_rejected IS NULL OR rows_rejected >= 0),
+        CONSTRAINT CK_eb_fl579_transformation_log_time CHECK (finished_at IS NULL OR finished_at >= started_at),
+        CONSTRAINT CK_eb_fl579_transformation_log_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED'))
     );
 END;
 GO
@@ -114,10 +141,11 @@ ORDER BY name;
 SELECT SCHEMA_NAME(schema_id) AS schema_name, name AS table_name
 FROM sys.tables
 WHERE (SCHEMA_NAME(schema_id) = N'bronze' AND name IN (N'source_files', N'ingestion_log'))
-   OR (SCHEMA_NAME(schema_id) = N'silver' AND name IN (N'transformation_log', N'data_quality_results'))
+   OR (SCHEMA_NAME(schema_id) = N'silver' AND name IN (N'ukhls_transformation_log', N'eb_fl579_transformation_log', N'data_quality_results'))
 ORDER BY schema_name, table_name;
 
 SELECT N'bronze.source_files' AS metadata_table, COUNT_BIG(*) AS row_count FROM bronze.source_files
 UNION ALL SELECT N'bronze.ingestion_log', COUNT_BIG(*) FROM bronze.ingestion_log
-UNION ALL SELECT N'silver.transformation_log', COUNT_BIG(*) FROM silver.transformation_log
+UNION ALL SELECT N'silver.ukhls_transformation_log', COUNT_BIG(*) FROM silver.ukhls_transformation_log
+UNION ALL SELECT N'silver.eb_fl579_transformation_log', COUNT_BIG(*) FROM silver.eb_fl579_transformation_log
 UNION ALL SELECT N'silver.data_quality_results', COUNT_BIG(*) FROM silver.data_quality_results;

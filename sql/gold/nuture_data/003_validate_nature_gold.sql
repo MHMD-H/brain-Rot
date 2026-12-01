@@ -1,4 +1,4 @@
-USE [db_nuture];
+USE [main-db];
 GO
 
 CREATE OR ALTER PROCEDURE gold.validate_nature_gold
@@ -78,21 +78,7 @@ BEGIN
         WHERE rspan_score < 0.0 OR rspan_score > 1.0
            OR n_tlx_av_score < 0.0 OR n_tlx_av_score > 100.0
 
-        UNION ALL
 
-        SELECT N'7. Incomplete Interruption Impact Mart Rows (Expected 8 Group x Task Rows)',
-               N'gold.mart_nature_interruption_impact',
-               CASE WHEN (SELECT COUNT(1) FROM gold.mart_nature_interruption_impact
-                          WHERE avg_accuracy_delta IS NOT NULL AND avg_drift_rate_delta IS NOT NULL) = 8
-                    THEN 0 ELSE 1 END
-
-        UNION ALL
-
-        SELECT N'8. Incomplete Cross-Cohort Summary Mart Rows (Expected 6 Tier Rows)',
-               N'gold.mart_nature_cohort_comparison_summary',
-               CASE WHEN (SELECT COUNT(1) FROM gold.mart_nature_cohort_comparison_summary
-                          WHERE avg_primary_media_score IS NOT NULL AND avg_cognitive_performance IS NOT NULL) = 6
-                    THEN 0 ELSE 1 END
     ) q;
 
     SELECT
@@ -126,53 +112,14 @@ BEGIN
                'FACT',
                (SELECT COUNT(1) FROM silver.nature_mendeley_survey),
                (SELECT COUNT(1) FROM gold.fact_nature_mendeley_cognition)
-        UNION ALL
-        SELECT N'gold.mart_nature_interruption_impact',
-               'MART',
-               8,
-               (SELECT COUNT(1) FROM gold.mart_nature_interruption_impact)
-        UNION ALL
-        SELECT N'gold.mart_nature_cohort_comparison_summary',
-               'MART',
-               6,
-               (SELECT COUNT(1) FROM gold.mart_nature_cohort_comparison_summary)
+
     ) rec;
 
     SELECT check_id, check_name, target_table, violation_count, check_status
     FROM #gold_quality_checks
     ORDER BY check_id;
 
-    SELECT
-        interrupt_group,
-        task_code,
-        task_name,
-        participant_count,
-        avg_pre_accuracy,
-        avg_post_accuracy,
-        avg_accuracy_delta,
-        avg_pre_drift_rate,
-        avg_post_drift_rate,
-        avg_drift_rate_delta,
-        avg_pre_rt_ms,
-        avg_post_rt_ms,
-        avg_rt_delta_ms
-    FROM gold.mart_nature_interruption_impact
-    ORDER BY task_code, interrupt_group;
 
-    SELECT
-        study_cohort_name,
-        sub_group_label,
-        participant_count,
-        primary_media_metric_name,
-        avg_primary_media_score,
-        secondary_media_metric_name,
-        avg_secondary_media_score,
-        cognitive_metric_name,
-        avg_cognitive_performance,
-        workload_or_caution_metric,
-        avg_workload_or_caution
-    FROM gold.mart_nature_cohort_comparison_summary
-    ORDER BY study_cohort_name, sub_group_label;
 END;
 GO
 
