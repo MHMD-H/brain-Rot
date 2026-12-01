@@ -14,7 +14,7 @@ Run from `frontend/` so Streamlit loads `.streamlit/config.toml` and uses the in
 
 Copy `.env.example` to `.env` inside `frontend/`, then set `BRAIN_ROT_SQL_SERVER` to the exact **Server name** used in SSMS. The app loads this local file automatically; `.env` is ignored by Git. PowerShell environment variables take precedence over its values. Keep `BRAIN_ROT_GOLD_VALIDATED=0` until the Gold validation scripts have passed on that same server. Restart the app after editing `.env`.
 
-Without SQL Server, the app states which live data are missing. The EDA page also explains when its report has not been generated. Youth Clusters can display a locally generated summary without a live SQL connection; run `python backend/src/model/youth_clustering/train.py` from the repository root first. Ask the Analysis can answer definition questions through a configured local Ollama model; connection or timeout errors produce no report.
+Without SQL Server, the app states which live data are missing. The EDA page also explains when its report has not been generated. Youth Clusters can display local aggregate summaries without a live SQL connection. Run `python backend/src/model/youth_clustering/train_simple.py` for the default all-youth view, `python backend/src/model/youth_clustering/comparisons/train_matched.py --unique-youth` for linked youths with one row each, `python backend/src/model/youth_clustering/comparisons/train_matched.py` for matched scenarios, and `python backend/src/model/youth_clustering/comparisons/train_all_columns_baseline.py` for the preserved original comparison. Choose the run on that page. Ask the Analysis can answer definition questions through a configured local Ollama model; connection or timeout errors produce no report.
 
 ## Local LLM
 

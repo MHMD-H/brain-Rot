@@ -34,12 +34,13 @@ COLUMNS = [
 ]
 
 
-def make_pipeline(numeric, categorical):
+def make_pipeline(numeric, categorical, add_missing_indicators=False):
     """Create an unfitted encoder/scaler for the requested youth columns."""
     steps = []
     if numeric:
         steps.append(("number", Pipeline([
-            ("median", SimpleImputer(strategy="median")),
+            ("median", SimpleImputer(strategy="median", add_indicator=add_missing_indicators,
+                                     keep_empty_features=True)),
             ("normalize", MinMaxScaler()),
         ]), numeric))
     if categorical:
