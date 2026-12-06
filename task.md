@@ -162,6 +162,42 @@ The image is a design reference only. Its charts, figures, cluster labels, and a
 
 **Done when:** SQL scripts target `[main-db]` without object-name collisions; available durations are represented in hours in Silver; the final Gold mart joins the five selected marts using the specified fields; and each final row has its own ID.
 
+## Phase 10 - Final Mart predictive analysis
+
+**Research gap (project-level, to be tested):** The five source marts contain complementary digital-use, parental, loneliness, cognitive, and interruption measures. It is not yet known whether adding the latter four groups improves prediction of the FL579 youth's *perceived* impact of social media on mental well-being (`Q7`) beyond youth-only measures. Do not claim this is a previously unstudied literature gap without a separate literature review.
+
+**Research question:** Does adding parental, loneliness, cognitive, and interruption-related features improve prediction of youths' five-category perceived mental-well-being impact of social media, compared with youth-only features, on the same eligible final-mart cohort?
+
+**Hypothesis:** On an identical held-out cohort, the integrated feature set improves predictive performance over the youth-only feature set when the algorithm and evaluation procedure are held constant. Evaluate the hypothesis; do not assume a positive result or infer causation.
+
+**Analytical assumption and scope:** For this course analysis, treat each deduplicated FL579 youth and their matched source-group summaries as one integrated analytical record, as agreed with the professor. The current Gold view matches independent source *groups* using attributes, not a verified cross-study person key; report that assumption explicitly and never describe a parent, UKHLS, Mendeley, or interruption score as an observed measurement of the same youth. The complete Mendeley/interruption-matched cohort in the existing export contains 4,932 distinct youths, all age 18; recheck the actual input and every source's match flag at run time. The final view can contain multiple rows per youth because of CRT tiers and interruption tasks.
+
+### Input audit and one-row-per-youth dataset
+
+- [ ] Inspect Git status and preserve all team changes. Read the current `gold.v_five_source_final_mart` SQL, source catalogs, EDA, preprocessing, clustering code, and recorded outputs before implementation. Use applicable installed skills when they genuinely help with the work. Keep changes to new final-mart analysis code and documentation unless an upstream dependency is demonstrated; leave the existing K-Means runs alone for this phase.
+- [ ] Read a validated Gold export or a read-only Gold query with explicit column names and source/version. Verify source row count, unique youth IDs, `Q7` distribution, source match flags, age, ranges/units, missingness, and the number and causes of repeated youth rows. Reconcile the export with live Gold when accessible; distinguish historical recorded counts from a fresh run.
+- [ ] Select the youths with complete matches across parent, UKHLS, Mendeley, and interruption sources for the five-source comparison. Record counts after every filter. Keep youth `Q7` codes 1-5 in their documented order; report and exclude missing, don't-know, and inapplicable targets from supervised training.
+- [ ] Produce exactly one analysis row per `fl579_youth_respondent_id`. Check that stable youth fields and `Q7` agree across duplicates. Define and document a deterministic aggregation for varying matched CRT/task measures; never take an arbitrary first row or use `drop_duplicates` without resolving conflicting features. Report how many youths had multiple matched scenarios and what each aggregated measure means.
+- [ ] Exclude IDs, `Q7` and its derivatives, match flags, source counts, and features derived from target information from model inputs. Audit whether any proposed ordinal categories (for example CRT performance tier) remain well-defined after youth-level aggregation. Do not treat matched source-group averages as individual measured scores.
+
+### Preprocessing, split, and reproducible experiments
+
+- [ ] Create a small, readable class accepting an input path, with separate methods for loading, auditing, cohort selection, youth-level aggregation, and feature-set selection. Use pandas for deterministic data preparation and `Pipeline`/`ColumnTransformer` for learned preprocessing and fitting; document each method's responsibility.
+- [ ] Freeze one youth-level train/test split and random seed, and reuse the exact same eligible youths for all model and feature-set comparisons. Save the split IDs locally, outside Git. Fit imputers, encoders, scalers, and hyperparameter searches on training folds only; never fit them on the full cohort before the split or inspect test results to retune models.
+- [ ] Report missingness after filtering and aggregation. Choose mean or median imputation per numeric feature based on an audited distribution and outliers, not merely a narrow range; fit the chosen values on training data only. One-hot encode nominal fields such as country; ordinal-encode only verified ordered categories. Scale numeric fields for the ordinal regression where useful; do not impose unnecessary scaling on CatBoost. Explain how missing categorical values are handled.
+- [ ] Fix two feature sets before tuning: **baseline** = documented youth-only measures (including school-day social-media hours and appropriate available demographics); **integrated** = the identical youth measures plus justified parent, UKHLS, Mendeley, and interruption measures. Age is constant in the currently matched age-18 sample and should not be described as an informative feature. Check availability and stability of every included field.
+- [ ] Train an ordinal logistic regression on the baseline and integrated feature sets using the same train/test partition and comparable tuning. Then run CatBoost on both feature sets as a flexible predictive comparison. Keep algorithm comparisons separate from feature-set comparisons; do not attribute an improvement to integration when both the features and algorithm changed. If a chosen library cannot be used, document a justified replacement.
+- [ ] Tune parameters with cross-validation/GridSearchCV **inside training only**, recording candidate grids, seeds, folds, preprocessing, selected settings, and package versions. Where supported, stratify by `Q7` and confirm each class has adequate representation in each split/fold. Keep all repeated source scenarios for a youth together if a sensitivity run retains multiple rows.
+
+### Evaluation and interpretation
+
+- [ ] Evaluate each frozen model once on the same untouched test youths. Report class support, per-class precision/recall/F1, macro F1, confusion matrix, and an ordered-error metric such as MAE on codes 1-5. Explain the class order, error trade-offs, and why a multi-class result is not a binary false-positive/false-negative claim.
+- [ ] Compare baseline versus integrated features *within each algorithm*, including the size and uncertainty/stability of any observed difference. Optionally run training-only source-block ablations (parent, UKHLS, Mendeley, interruption) to describe which additions help, without selecting a final conclusion against the test set.
+- [ ] Keep existing K-Means as a separate exploratory profile analysis. Do not call silhouette a supervised prediction score or use clusters alone to answer the research question. Record that observed predictive association does not establish a causal effect or clinical diagnosis.
+- [ ] Save trusted local fitted pipelines/models, configuration, input fingerprint, feature definitions, split seed/IDs, and aggregate JSON/Markdown evaluation reports. Keep respondent-level data, split IDs, and restricted artifacts out of Git. Report actual counts/results only after a verified run; otherwise mark them pending with exact rerun instructions.
+
+**Done when:** A reproducible one-youth-per-row, five-source-matched cohort supports a like-for-like youth-only versus integrated comparison for ordinal regression and CatBoost, with leakage-safe tuning, held-out evaluation, and a report that states the matching assumption and actual answer to the research question.
+
 ## Delivery review
 
 - [ ] In the PR, list added and changed files and explain why each change was necessary.

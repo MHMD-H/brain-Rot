@@ -8,6 +8,18 @@ The seven features are school-day social-media hours, parent-group perceived imp
 
 ## Earlier comparisons
 
+The linked-youth model is split into named files under `comparisons/matched/`:
+
+| File | Purpose |
+| --- | --- |
+| `config.py` | Feature lists, source groups, Q7 labels and output location. |
+| `data.py` | Read and validate the Gold export; combine matched scenarios into one row per youth. |
+| `preprocessing.py` | Impute, scale and encode training features. |
+| `training.py` | Split by youth, try K values, evaluate and save the selected model. |
+| `reporting.py` | Calculate scores and aggregate cluster descriptions. |
+
+`comparisons/train_matched.py` remains the short command-line entry point. The all-youth pipeline stays in `train_simple.py`; the historical all-column comparison stays in `comparisons/train_all_columns_baseline.py`. Tests are under `tests/`.
+
 Run from the repository root:
 
 ```powershell
