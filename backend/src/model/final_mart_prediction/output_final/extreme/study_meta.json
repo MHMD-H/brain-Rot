@@ -1,0 +1,12 @@
+{
+  "train": 1588,
+  "test": 397,
+  "class_counts": {
+    "Positive": 1465,
+    "Negative": 520
+  },
+  "order": [
+    "Positive",
+    "Negative"
+  ]
+}

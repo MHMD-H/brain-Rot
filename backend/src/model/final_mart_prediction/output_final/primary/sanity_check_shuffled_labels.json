@@ -1,0 +1,14 @@
+{
+  "Ordinal Logistic Regression": {
+    "accuracy": 0.5,
+    "balanced_accuracy": 0.4997089755940912,
+    "macro_f1": 0.4988017306948964,
+    "roc_auc": 0.4889644883322629
+  },
+  "XGBoost": {
+    "accuracy": 0.5068349106203995,
+    "balanced_accuracy": 0.5052919610361807,
+    "macro_f1": 0.5048640043694446,
+    "roc_auc": 0.502215576607436
+  }
+}

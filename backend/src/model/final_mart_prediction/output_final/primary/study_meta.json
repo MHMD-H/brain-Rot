@@ -1,0 +1,12 @@
+{
+  "train": 7607,
+  "test": 1902,
+  "class_counts": {
+    "Low": 4319,
+    "High": 5190
+  },
+  "order": [
+    "Low",
+    "High"
+  ]
+}

@@ -1,0 +1,5 @@
+cluster,distinguishing_features (z-score)
+0,q10_b09=+0.81; q10_b08=+0.80; years_on_social_media=+0.65; q10_b07=+0.64; years_with_phone=+0.62; q10_b03=+0.60
+1,youth_social_media_hours=-0.64; q2_1_hours=-0.48; q2_2_hours=-0.47; q3_3_hours=-0.47; q3_4_hours=-0.43; years_with_phone=-0.41
+2,q3_3_hours=+0.85; q3_4_hours=+0.81; q3_5_hours=+0.78; q3_1_hours=+0.77; youth_social_media_hours=+0.69; q2_1_hours=+0.54
+3,q11_b10=+3.14; q10_b12=+0.72; q11_b02=-0.70; q11_b01=-0.64; q11_b07=-0.62; q11_b03=-0.62

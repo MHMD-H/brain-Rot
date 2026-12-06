@@ -1,0 +1,5 @@
+accuracy,balanced_accuracy,macro_f1,roc_auc,tier,model,cv_macro_f1_train,n_features_raw,best_params,is_single_model,best_by_cv
+0.5457413249211357,0.5,0.35306122448979593,0.5,B_individual,Dummy (baseline),,87,{},False,False
+0.7171398527865405,0.7127154249625348,0.7134441610463105,0.774447165132377,B_individual,Ordinal Logistic Regression,0.7097069668483382,87,"{""m__class_weight"": null, ""m__C"": 0.01}",True,False
+0.7339642481598317,0.7294877970456005,0.730356684571686,0.7999513844287448,B_individual,Random Forest,0.7103100957651026,87,"{""m__min_samples_leaf"": 10, ""m__max_features"": 0.3, ""m__max_depth"": 16, ""m__class_weight"": ""balanced_subsample""}",True,False
+0.7255520504731862,0.7244968957396702,0.7238801902272158,0.7962215888817527,B_individual,XGBoost,0.7139225454437499,87,"{""m__reg_lambda"": 1.0, ""m__n_estimators"": 150, ""m__min_child_weight"": 5, ""m__max_depth"": 3, ""m__learning_rate"": 0.06, ""m__balanced"": true}",True,True

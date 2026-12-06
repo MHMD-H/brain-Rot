@@ -1,0 +1,72 @@
+{
+  "gradient_boosting_backend": "XGBoost",
+  "studies": {
+    "primary": {
+      "train": 7607,
+      "test": 1902,
+      "class_counts": {
+        "Low": 4319,
+        "High": 5190
+      },
+      "order": [
+        "Low",
+        "High"
+      ]
+    },
+    "extreme": {
+      "train": 1588,
+      "test": 397,
+      "class_counts": {
+        "Positive": 1465,
+        "Negative": 520
+      },
+      "order": [
+        "Positive",
+        "Negative"
+      ]
+    }
+  },
+  "kmeans": {
+    "k": 4,
+    "silhouette": 0.14153227300683044,
+    "stability_ari": 0.9979430359984776,
+    "chi2_p": 1.0743255868297473e-174,
+    "cramers_v": 0.2913917157598316,
+    "overall_pct_high": 0.5457987170049426
+  },
+  "shuffled_label_checks": {
+    "primary": {
+      "Ordinal Logistic Regression": {
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4997089755940912,
+        "macro_f1": 0.4988017306948964,
+        "roc_auc": 0.4889644883322629
+      },
+      "XGBoost": {
+        "accuracy": 0.5068349106203995,
+        "balanced_accuracy": 0.5052919610361807,
+        "macro_f1": 0.5048640043694446,
+        "roc_auc": 0.502215576607436
+      }
+    },
+    "extreme": {
+      "Ordinal Logistic Regression": {
+        "accuracy": 0.5037783375314862,
+        "balanced_accuracy": 0.45604161197164605,
+        "macro_f1": 0.44819484523717135,
+        "roc_auc": 0.4246193226568653
+      },
+      "XGBoost": {
+        "accuracy": 0.4811083123425693,
+        "balanced_accuracy": 0.41277238120241533,
+        "macro_f1": 0.41326120645124265,
+        "roc_auc": 0.3449396166972959
+      }
+    }
+  },
+  "notes": [
+    "Models: K-Means, Ordinal Logistic Regression, Random Forest, XGBoost (+ Dummy baseline).",
+    "Association only, not causation.",
+    "Tier D contains opinion items that measure a similar attitude to Q7: sensitivity only."
+  ]
+}
