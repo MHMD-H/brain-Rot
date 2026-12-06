@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import COLUMNS, KEY, TARGET
+from config import COLUMNS, KEY, TARGET, MODEL_TARGET, TARGET_MAP
 from data import FinalMartData
 from training import split_youth
 from preprocessing import numeric_distribution, make_preprocessor
@@ -42,9 +42,21 @@ def test_aggregation_rejects_conflicting_q7(tmp_path):
         FinalMartData(tmp_path / "input.csv").aggregate_youth(rows)
 
 
+def test_all_youth_cohort_keeps_unmatched_people(tmp_path):
+    rows = pd.DataFrame([scenario(**{KEY: "matched"}),
+                         scenario(**{KEY: "unmatched", "mendeley_matched": 0})])
+    data = FinalMartData(tmp_path / "input.csv")
+    selected, _ = data.select_cohort(rows, fully_matched=False)
+    matched, _ = data.select_cohort(rows)
+    assert set(selected[KEY]) == {"matched", "unmatched"}
+    assert set(matched[KEY]) == {"matched"}
+
+
 def test_split_and_training_only_imputation():
     rows = pd.DataFrame([scenario(**{KEY: f"y{i}", TARGET: i % 5 + 1,
                                      "youth_social_media_hours": float(i)}) for i in range(50)])
+    rows[MODEL_TARGET] = rows[TARGET].map(TARGET_MAP).astype(int)
+    assert rows.groupby(TARGET)[MODEL_TARGET].first().to_dict() == TARGET_MAP
     train, test = split_youth(rows)
     assert not set(train[KEY]) & set(test[KEY])
     audit = numeric_distribution(train, ["youth_social_media_hours"])

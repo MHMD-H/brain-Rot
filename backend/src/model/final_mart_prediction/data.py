@@ -63,8 +63,10 @@ class FinalMartData:
                                for c in df.select_dtypes(include="number") if c not in ("final_mart_id", "fl579_youth_mart_id")},
         }
 
-    def select_cohort(self, df):
+    def select_cohort(self, df, fully_matched=True):
         stages = [{"filter": "source", "rows": int(len(df)), "youth": int(df[KEY].nunique())}]
+        if not fully_matched:
+            return df, stages
         selected = df
         for flag in FLAGS:
             selected = selected.loc[selected[flag].eq(1)].copy()

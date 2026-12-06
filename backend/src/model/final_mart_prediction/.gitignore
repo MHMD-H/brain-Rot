@@ -1,3 +1,6 @@
 output/
+output_three_class/
+output_three_class_weighted/
+output_three_class_all_youth/
 *.local.joblib
 *.local.json

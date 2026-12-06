@@ -49,17 +49,18 @@ if __name__ == "__main__":
     import argparse
     import json
     from pathlib import Path
-    from config import BASELINE, INTEGRATED, KEY, TARGET, SEED, TEST_FRACTION
+    from config import BASELINE, INTEGRATED, KEY, TARGET, MODEL_TARGET, TARGET_MAP, SEED, TEST_FRACTION
     from data import FinalMartData
     from sklearn.model_selection import train_test_split
 
     parser = argparse.ArgumentParser(description="Audit training-only preprocessing choices")
     parser.add_argument("--input", required=True)
-    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent / "output")
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent / "output_three_class")
     args = parser.parse_args()
     data = FinalMartData(args.input)
     eligible, _ = data.select_features(data.aggregate_youth(data.select_cohort(data.load())[0])[0])
-    train, test = train_test_split(eligible, test_size=TEST_FRACTION, random_state=SEED, stratify=eligible[TARGET])
+    eligible[MODEL_TARGET] = eligible[TARGET].map(TARGET_MAP).astype(int)
+    train, test = train_test_split(eligible, test_size=TEST_FRACTION, random_state=SEED, stratify=eligible[MODEL_TARGET])
     result = {"train_youth": len(train), "test_youth": len(test),
               "disjoint_youth": not bool(set(train[KEY]) & set(test[KEY])),
               "numeric_training_audit": numeric_distribution(train, [c for c in INTEGRATED if c not in YOUTH_NOMINAL]),

@@ -2,6 +2,9 @@
 
 KEY = "fl579_youth_respondent_id"
 TARGET = "youth_perceived_impact_ordinal"
+MODEL_TARGET = "q7_three_class"
+TARGET_MAP = {1: 1, 2: 1, 3: 2, 4: 3, 5: 3}
+CLASS_NAMES = {1: "positive", 2: "neutral", 3: "negative"}
 FLAGS = ("parent_matched", "ukhls_matched", "mendeley_matched", "interruption_matched")
 COLUMNS = (
     "final_mart_id", "fl579_youth_mart_id", KEY, "age_years", "country",
@@ -31,5 +34,6 @@ FOLDS = 3
 
 if __name__ == "__main__":
     import json
-    print(json.dumps({"baseline_features": BASELINE, "integrated_features": INTEGRATED,
+    print(json.dumps({"target_mapping": TARGET_MAP, "class_names": CLASS_NAMES,
+                      "baseline_features": BASELINE, "integrated_features": INTEGRATED,
                       "seed": SEED, "test_fraction": TEST_FRACTION, "cv_folds": FOLDS}, indent=2))

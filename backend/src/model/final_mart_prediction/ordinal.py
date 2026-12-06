@@ -1,4 +1,4 @@
-"""Regularized proportional-odds logistic regression (five ordered classes)."""
+"""Regularized proportional-odds logistic regression for three ordered classes."""
 
 import numpy as np
 from scipy.optimize import minimize
@@ -14,13 +14,13 @@ class OrdinalLogistic(BaseEstimator, ClassifierMixin):
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=int)
-        self.classes_ = np.arange(1, 6)
+        self.classes_ = np.arange(1, 4)
         if X.ndim != 2 or not np.isfinite(X).all() or not np.isin(y, self.classes_).all():
-            raise ValueError("Expected finite 2D features and Q7 codes 1–5")
-        if len(np.unique(y)) != 5:
-            raise ValueError("Each training fold needs all five Q7 classes")
+            raise ValueError("Expected finite 2D features and grouped Q7 codes 1–3")
+        if len(np.unique(y)) != 3:
+            raise ValueError("Each training fold needs all three grouped Q7 classes")
         n = X.shape[1]
-        empirical = np.array([(y <= k).mean() for k in range(1, 5)])
+        empirical = np.array([(y <= k).mean() for k in range(1, 3)])
         thresholds = np.log(np.clip(empirical, 1e-5, 1-1e-5) / np.clip(1-empirical, 1e-5, 1))
         start = np.r_[np.zeros(n), thresholds[0], np.log(np.maximum(np.diff(thresholds), 1e-3))]
 
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train and evaluate both ordinal-logistic feature sets")
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", type=Path,
-                        default=Path(__file__).resolve().parent / "output" / "ordinal_only")
+                        default=Path(__file__).resolve().parent / "output_three_class" / "ordinal_only")
     args = parser.parse_args()
     report = run(args.input, args.output, algorithms=("ordinal_logistic",))
     print(f"Ordinal comparisons complete. Report: {args.output / 'report.md'}")
