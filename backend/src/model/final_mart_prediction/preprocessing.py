@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, SplineTransformer, StandardScaler
 
 if __package__:
     from .config import YOUTH_NOMINAL
@@ -31,10 +31,13 @@ def numeric_distribution(train, columns):
     return result
 
 
-def make_preprocessor(numeric_audit, scale):
+def make_preprocessor(numeric_audit, scale, nominal_questions=(), spline_columns=()):
     transforms = []
     for col, info in numeric_audit.items():
         steps = [("impute", SimpleImputer(strategy=info["imputation"], keep_empty_features=True))]
+        if col in spline_columns:
+            steps.append(("spline", SplineTransformer(n_knots=4, degree=3, include_bias=False,
+                                                        extrapolation="constant")))
         if scale:
             steps.append(("scale", StandardScaler()))
         transforms.append((col, Pipeline(steps), [col]))
@@ -42,6 +45,12 @@ def make_preprocessor(numeric_audit, scale):
         ("impute", SimpleImputer(strategy="constant", fill_value="Unknown")),
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ]), list(YOUTH_NOMINAL)))
+    if nominal_questions:
+        transforms.append(("survey_answers", Pipeline([
+            # Preserve unknown/inapplicable responses as their own category.
+            ("impute", SimpleImputer(strategy="constant", fill_value=-1)),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ]), list(nominal_questions)))
     return ColumnTransformer(transforms, sparse_threshold=0)
 
 

@@ -32,8 +32,13 @@ ukhls_group AS (
     FROM gold.v_ukhls_16_18
     GROUP BY age_years, gender_group
 ),
+-- Mendeley is an independent age-18 cohort. Gender mapping is assumed in
+-- Nature Silver (source code 1=female, 2=male), pending codebook validation.
+-- Requiring a common age, gender and one-hour social-use band can reduce
+-- coverage; this is not an individual-level match or missing-value imputation.
 mendeley_group AS (
-    SELECT age_years, CAST(FLOOR(usage_hours) AS INT) AS social_hours_band_start,
+    SELECT age_years, gender_group,
+           CAST(FLOOR(usage_hours) AS INT) AS social_hours_band_start,
            crt_performance_group, COUNT_BIG(*) AS mendeley_response_count,
            AVG(CAST(cognitive_reflection_crt_score AS DECIMAL(10,4)))
              AS mendeley_avg_crt_score,
@@ -41,7 +46,9 @@ mendeley_group AS (
              AS mendeley_avg_rspan_score
     FROM gold.v_nature_mendeley_memory_task_mart
     WHERE usage_hours BETWEEN 0 AND 24 AND crt_performance_group IS NOT NULL
-    GROUP BY age_years, CAST(FLOOR(usage_hours) AS INT), crt_performance_group
+      AND gender_group IN (N'male',N'female')
+    GROUP BY age_years, gender_group,
+             CAST(FLOOR(usage_hours) AS INT), crt_performance_group
 ),
 interruption_group AS (
     SELECT task_code, rt_performance_group,
@@ -63,6 +70,31 @@ SELECT ROW_NUMBER() OVER
        y.usage_hours AS youth_social_media_hours,
        CAST(FLOOR(y.usage_hours) AS INT) AS social_hours_band_start,
        y.perceived_impact_ordinal AS youth_perceived_impact_ordinal,
+       y.perceived_social_time_code AS youth_perceived_social_time_code,
+       y.primary_social_reason_code AS youth_primary_social_reason_code,
+       y.youth_q6b_1_selected AS youth_q6b_1_selected,
+       y.youth_q6b_2_selected AS youth_q6b_2_selected,
+       y.youth_q6b_3_selected AS youth_q6b_3_selected,
+       y.youth_q6b_4_selected AS youth_q6b_4_selected,
+       y.youth_q6b_5_selected AS youth_q6b_5_selected,
+       y.youth_q6b_6_selected AS youth_q6b_6_selected,
+       y.youth_q6b_7_selected AS youth_q6b_7_selected,
+       y.youth_q6b_8_selected AS youth_q6b_8_selected,
+       y.youth_q6b_9_selected AS youth_q6b_9_selected,
+       y.youth_q6b_10_selected AS youth_q6b_10_selected,
+       y.youth_q10_1_selected AS youth_q10_1_selected,
+       y.youth_q10_2_selected AS youth_q10_2_selected,
+       y.youth_q10_3_selected AS youth_q10_3_selected,
+       y.youth_q10_4_selected AS youth_q10_4_selected,
+       y.youth_q10_5_selected AS youth_q10_5_selected,
+       y.youth_q10_6_selected AS youth_q10_6_selected,
+       y.youth_q10_7_selected AS youth_q10_7_selected,
+       y.youth_q10_8_selected AS youth_q10_8_selected,
+       y.youth_q10_9_selected AS youth_q10_9_selected,
+       y.youth_q10_10_selected AS youth_q10_10_selected,
+       y.youth_q10_11_selected AS youth_q10_11_selected,
+       y.youth_q10_12_selected AS youth_q10_12_selected,
+       y.youth_q10_13_selected AS youth_q10_13_selected,
        p.parent_response_count, p.parent_avg_total_screen_hours,
        p.parent_avg_perceived_impact_ordinal,
        u.ukhls_response_count, u.ukhls_avg_loneliness_score,
@@ -89,6 +121,8 @@ LEFT JOIN ukhls_group AS u
  AND y.gender_group IN (N'male',N'female')
 LEFT JOIN mendeley_group AS m
   ON m.age_years=y.age_years
+ AND m.gender_group=y.gender_group
+ AND y.gender_group IN (N'male',N'female')
  AND m.social_hours_band_start=CAST(FLOOR(y.usage_hours) AS INT)
 LEFT JOIN interruption_group AS i
   ON i.rt_performance_group=m.crt_performance_group
@@ -104,4 +138,17 @@ SELECT COUNT_BIG(*) AS final_rows,
        SUM(CAST(mendeley_matched AS BIGINT)) AS rows_with_mendeley_group,
        SUM(CAST(interruption_matched AS BIGINT)) AS rows_with_interruption_group
 FROM gold.v_five_source_final_mart;
+GO
+
+-- Youth-level match coverage (the view can contain several scenario rows per
+-- youth, so counting matched rows alone inflates the apparent coverage).
+SELECT age_years, gender_group,
+       COUNT_BIG(DISTINCT fl579_youth_mart_id) AS youth_count,
+       COUNT_BIG(DISTINCT CASE WHEN mendeley_matched=1
+                              THEN fl579_youth_mart_id END) AS youth_with_mendeley,
+       COUNT_BIG(DISTINCT CASE WHEN mendeley_matched=0
+                              THEN fl579_youth_mart_id END) AS youth_without_mendeley
+FROM gold.v_five_source_final_mart
+GROUP BY age_years, gender_group
+ORDER BY age_years, gender_group;
 GO

@@ -453,8 +453,9 @@ BEGIN
             age_years,
             CAST(is_age_missing AS BIT),
             gender_code,
-            CASE WHEN gender_code = 1 THEN 'Code_1'
-                 WHEN gender_code = 2 THEN 'Code_2'
+            -- Assumed mapping from the source sample sizes: code 2 is the majority (Male).
+            CASE WHEN gender_code = 1 THEN 'Female'
+                 WHEN gender_code = 2 THEN 'Male'
                  ELSE 'Other' END AS gender_label,
             social_media_hours,
             tv_hours,

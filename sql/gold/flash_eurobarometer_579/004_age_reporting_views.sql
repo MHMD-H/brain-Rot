@@ -22,8 +22,8 @@ SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
                  AND s.response_q2_1_hr*60+s.response_q2_1_min <= 1440
             THEN CAST(s.response_q2_1_hr * 60 + s.response_q2_1_min AS DECIMAL(8,1)) END AS school_day_screen_minutes,
        N'q3_2_hr + q3_2_min' AS social_media_duration_source_columns,
-       N'Q3b. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Using social media' AS social_media_duration_question_display,
-       N'Q3b Volume B heading + q3_2_hr/min item labels + q3_2_r category label' AS social_media_duration_mapping_evidence,
+       N'Q3. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Using social media' AS social_media_duration_question_display,
+       N'ZA9166 youth English questionnaire Q3 + q3_2_hr/min item labels + q3_2_r category label' AS social_media_duration_mapping_evidence,
        N'FL579 youth ZA9166 v1.0.0' AS social_media_duration_definition_version,
        CASE WHEN s.response_q3_2_hr BETWEEN 0 AND 24 AND s.response_q3_2_min BETWEEN 0 AND 60
                  AND s.response_q3_2_hr*60+s.response_q3_2_min <= 1440
@@ -43,9 +43,26 @@ SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
             WHEN LTRIM(RTRIM(s.response_q7)) IN (N'3',N'Neither positive nor negative') THEN 3
             WHEN LTRIM(RTRIM(s.response_q7)) IN (N'4',N'Rather negative') THEN 4
             WHEN LTRIM(RTRIM(s.response_q7)) IN (N'5',N'Very negative') THEN 5 END AS perceived_impact_ordinal,
-       N'Q6a. What are the main reasons why you use social media? Firstly' AS reason_question_display,
+       N'q4_2' AS perceived_social_time_source_column,
+       N'Q4. And, overall, would you say the amount of time you spend on social media per day is too much, about the right amount, too little, or unknown?' AS perceived_social_time_question_display,
+       s.response_q4_2 AS perceived_social_time_source_answer,
+       CASE LTRIM(RTRIM(s.response_q4_2))
+            WHEN N'1' THEN 1 WHEN N'Too much' THEN 1
+            WHEN N'2' THEN 2 WHEN N'About the right amount' THEN 2
+            WHEN N'3' THEN 3 WHEN N'Too little' THEN 3 END AS perceived_social_time_code,
+       N'Q6a. What are the main reasons why you use social media? Firstly?' AS reason_question_display,
        N'q6a' AS reason_source_column,
        s.response_q6a AS reason_source_answer,
+       CASE LTRIM(RTRIM(s.response_q6a))
+            WHEN N'1' THEN 1 WHEN N'Staying in contact with friends or family' THEN 1
+            WHEN N'2' THEN 2 WHEN N'Entertainment' THEN 2
+            WHEN N'3' THEN 3 WHEN N'Following the content of influencers or creators' THEN 3
+            WHEN N'4' THEN 4 WHEN N'Following news or gathering information' THEN 4
+            WHEN N'5' THEN 5 WHEN N'Expressing myself or sharing content' THEN 5
+            WHEN N'6' THEN 6 WHEN N'Participating in online group discussions' THEN 6
+            WHEN N'7' THEN 7 WHEN N'Getting likes, comments or followers' THEN 7
+            WHEN N'8' THEN 8 WHEN N'Meeting new people' THEN 8
+            WHEN N'9' THEN 9 WHEN N'I have nothing else to do' THEN 9 END AS primary_social_reason_code,
        CASE LTRIM(RTRIM(s.response_q6a))
             WHEN N'1' THEN N'Staying in contact with friends or family'
             WHEN N'2' THEN N'Entertainment'
@@ -58,7 +75,78 @@ SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
             WHEN N'9' THEN N'I have nothing else to do'
             WHEN N'10' THEN N'Don''t know'
             WHEN N'.a' THEN N'Inapplicable'
-            ELSE s.response_q6a END AS reason_answer_label
+            ELSE s.response_q6a END AS reason_answer_label,
+       -- Q6b additional reasons and Q10 seen/experienced items: binary multi-select.
+       -- Unknown codes remain NULL; item wording is catalogued separately.
+       CASE LTRIM(RTRIM(s.response_q6b_1))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_1_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_2))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_2_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_3))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_3_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_4))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_4_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_5))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_5_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_6))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_6_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_7))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_7_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_8))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_8_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_9))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_9_selected,
+       CASE LTRIM(RTRIM(s.response_q6b_10))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q6b_10_selected,
+       CASE LTRIM(RTRIM(s.response_q10_1))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_1_selected,
+       CASE LTRIM(RTRIM(s.response_q10_2))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_2_selected,
+       CASE LTRIM(RTRIM(s.response_q10_3))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_3_selected,
+       CASE LTRIM(RTRIM(s.response_q10_4))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_4_selected,
+       CASE LTRIM(RTRIM(s.response_q10_5))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_5_selected,
+       CASE LTRIM(RTRIM(s.response_q10_6))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_6_selected,
+       CASE LTRIM(RTRIM(s.response_q10_7))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_7_selected,
+       CASE LTRIM(RTRIM(s.response_q10_8))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_8_selected,
+       CASE LTRIM(RTRIM(s.response_q10_9))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_9_selected,
+       CASE LTRIM(RTRIM(s.response_q10_10))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_10_selected,
+       CASE LTRIM(RTRIM(s.response_q10_11))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_11_selected,
+       CASE LTRIM(RTRIM(s.response_q10_12))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_12_selected,
+       CASE LTRIM(RTRIM(s.response_q10_13))
+            WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_13_selected
 FROM gold.fact_eb_youths_survey AS f
 JOIN gold.dim_eb_youths_participants AS d ON d.participant_key=f.participant_key
 JOIN silver.v_eb_youth_16_18 AS s ON s.participant_id=f.participant_id;

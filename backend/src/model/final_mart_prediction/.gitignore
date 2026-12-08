@@ -2,5 +2,10 @@ output/
 output_three_class/
 output_three_class_weighted/
 output_three_class_all_youth/
+output_priority1_five_class/
+output_priority1_three_class/
+output_priority2_three_class/
+output_priority2_five_class/
+output_priority2_gender_matched/
 *.local.joblib
 *.local.json

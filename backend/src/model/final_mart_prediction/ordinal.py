@@ -7,20 +7,21 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 class OrdinalLogistic(BaseEstimator, ClassifierMixin):
-    def __init__(self, C=1.0, max_iter=300):
+    def __init__(self, C=1.0, max_iter=300, n_classes=3):
         self.C = C
         self.max_iter = max_iter
+        self.n_classes = n_classes
 
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=int)
-        self.classes_ = np.arange(1, 4)
+        self.classes_ = np.arange(1, self.n_classes + 1)
         if X.ndim != 2 or not np.isfinite(X).all() or not np.isin(y, self.classes_).all():
-            raise ValueError("Expected finite 2D features and grouped Q7 codes 1–3")
-        if len(np.unique(y)) != 3:
-            raise ValueError("Each training fold needs all three grouped Q7 classes")
+            raise ValueError(f"Expected finite 2D features and Q7 codes 1-{self.n_classes}")
+        if len(np.unique(y)) != self.n_classes:
+            raise ValueError(f"Each training fold needs all {self.n_classes} Q7 classes")
         n = X.shape[1]
-        empirical = np.array([(y <= k).mean() for k in range(1, 3)])
+        empirical = np.array([(y <= k).mean() for k in range(1, self.n_classes)])
         thresholds = np.log(np.clip(empirical, 1e-5, 1-1e-5) / np.clip(1-empirical, 1e-5, 1))
         start = np.r_[np.zeros(n), thresholds[0], np.log(np.maximum(np.diff(thresholds), 1e-3))]
 

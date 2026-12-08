@@ -61,7 +61,7 @@ Overview of the separate Mendeley survey and experimental Gold objects (dimensio
 | age_group | VARCHAR(20) | Derived Attribute | Age bracket (`18-24`, `25-34`, `35+`, or `Unknown`). |
 | is_age_missing | BIT | Flag | `1` if age was blank in source survey, else `0`. |
 | gender_code | INT | Attribute | Numeric gender code (`1` or `2`). |
-| gender_label | VARCHAR(20) | Derived Attribute | Standardized label (`Code_1`, `Code_2`). |
+| gender_label | VARCHAR(20) | Derived Attribute | Assumed mapping: `1 = Female`, `2 = Male` (code `2` is the larger source group); not verified by the source codebook. |
 | mmi_tier | VARCHAR(20) | Derived Attribute | Media Multitasking Index tertile (`Low_MMI`, `Moderate_MMI`, `High_MMI`). |
 
 ---

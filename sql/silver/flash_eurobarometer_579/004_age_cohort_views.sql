@@ -13,7 +13,7 @@ SELECT s.*, s.iso_country_code AS country,
        s.response_q3_2_hr AS usage_original_hours,
        s.response_q3_2_min AS usage_original_minutes,
        N'hours and minutes' AS usage_original_unit,
-       N'Q3b: typical weekday using social media (q3_2_hr + q3_2_min)' AS usage_source_question,
+       N'Q3: typical weekday using social media (q3_2_hr + q3_2_min)' AS usage_source_question,
        N'hours + minutes / 60; valid total <= 24 hours' AS usage_conversion_rule,
        CASE WHEN s.response_q3_2_hr BETWEEN 0 AND 24
                  AND s.response_q3_2_min BETWEEN 0 AND 60
