@@ -5,7 +5,9 @@ from pathlib import Path
 import streamlit as st
 
 from catalog import MARTS
-from cluster_page import render as render_clusters
+from final_cluster_page import render as render_clusters
+from final_eda_page import render as render_final_eda
+from model_page import render as render_models, safe_summary
 from data_service import DataUnavailable, aggregates, countries, youth_duration_q7_distribution
 from llm_service import LocalModelUnavailable, evidence, generate_answer
 
@@ -17,7 +19,7 @@ if "mart" not in st.session_state:
     st.session_state.mart = "youth"
 if "page" not in st.session_state:
     st.session_state.page = "Mart Overview"
-if st.session_state.page not in ("Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters"):
+if st.session_state.page not in ("Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters", "Machine Learning"):
     st.session_state.page = "Mart Overview"
 
 
@@ -30,11 +32,11 @@ def banner(mart):
             st.caption("FL579 youth · ages 16–18")
         else:
             st.selectbox("Selected data mart", list(MARTS), format_func=lambda key: MARTS[key].title, key="mart")
-    st.radio("Explore", ["Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters"], horizontal=True,
+    st.radio("Explore", ["Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters", "Machine Learning"], horizontal=True,
              key="page", label_visibility="collapsed")
     selected = MARTS[st.session_state.mart]
-    if st.session_state.page == "Youth Clusters":
-        st.markdown('<div class="source-line">Model source: <strong>FL579 youth, one response per person</strong> &nbsp; | &nbsp; Gold export: <code>main-db.gold.v_five_source_final_mart</code></div>', unsafe_allow_html=True)
+    if st.session_state.page in ("Youth Clusters", "Machine Learning"):
+        st.markdown('<div class="source-line">Model source: <strong>final-mart-V1.csv</strong> &nbsp; | &nbsp; Scenario rows are grouped by youth for supervised evaluation.</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="source-line">Selected source: <strong>{selected.source}</strong> &nbsp; | &nbsp; Gold view: <code>{selected.database}.{selected.view}</code></div>', unsafe_allow_html=True)
 
@@ -115,7 +117,14 @@ def overview(mart):
 
 
 def eda_page():
-    heading("EDA Report", "Explore the final integrated mart and the five source marts before modeling.")
+    heading("EDA Report", "Current V1 modeling report and descriptive Gold source analyses.")
+    render_final_eda()
+    st.divider()
+    final_report = Path(__file__).parents[1] / "docs" / "FINAL_ANALYSIS.md"
+    if final_report.is_file():
+        st.markdown(final_report.read_text(encoding="utf-8"))
+    st.divider()
+    st.subheader("Historical SQL Gold EDA")
     output = Path(__file__).parents[1] / "backend" / "src" / "eda" / "output"
     report_file = output / "eda_report.md"
     if not report_file.exists():
@@ -141,7 +150,7 @@ def eda_page():
 
 def ask(mart):
     heading("Ask the Analysis", "Ask about the selected mart and create a source-aware research note.")
-    st.info("The earlier clustering runs were retired. Questions use mart definitions and available Gold summaries.")
+    st.info("Questions use mart definitions, available Gold summaries, and the current V1 ML evaluation when available.")
 
     st.subheader("Suggested questions")
     cols = st.columns(3)
@@ -177,7 +186,8 @@ def ask(mart):
                                                    "rows": youth_duration_q7_distribution()})
                         except DataUnavailable as exc:
                             st.warning("Q3b–Q7 distribution is unavailable: " + str(exc))
-                    response = generate_answer(evidence(mart, question, gold_summaries=gold_summaries))
+                    response = generate_answer(evidence(mart, question, gold_summaries=gold_summaries,
+                                                        ml_summary=safe_summary() if mart.key == "youth" else None))
                 except LocalModelUnavailable as exc:
                     st.error(str(exc))
                 else:
@@ -206,5 +216,7 @@ elif st.session_state.page == "EDA Report":
     eda_page()
 elif st.session_state.page == "Youth Clusters":
     render_clusters()
+elif st.session_state.page == "Machine Learning":
+    render_models()
 else:
     ask(mart)

@@ -41,10 +41,16 @@ def compare(old_path, after_dir, output):
     output.mkdir(parents=True, exist_ok=True)
     path = output / "old_mart_same_cohort.csv"
     subset.to_csv(path, index=False)
-    report = run(path, output / "before_join", labels="three",
-                 feature_sets={"priority2_integrated": PRIORITY2_INTEGRATED},
-                 mart_columns=MART_COLUMNS, nominal_fields=NEW_FIELDS + SECOND_FIELDS,
-                 comparison_pairs=(), experiment_name="old Mendeley join, same cohort")
+    previous_audit = output / "before_join" / "run_audit.local.json"
+    if previous_audit.exists() and (output / "before_join" / "split_ids.local.json").exists():
+        report = json.loads(previous_audit.read_text(encoding="utf-8"))
+        if report["input_sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
+            raise ValueError("Cached before-join model used a different source export")
+    else:
+        report = run(path, output / "before_join", labels="three",
+                     feature_sets={"priority2_integrated": PRIORITY2_INTEGRATED},
+                     mart_columns=MART_COLUMNS, nominal_fields=NEW_FIELDS + SECOND_FIELDS,
+                     comparison_pairs=(), experiment_name="old Mendeley join, same cohort")
     before_ids = json.loads((output / "before_join" / "split_ids.local.json").read_text(encoding="utf-8"))
     if before_ids != split:
         raise AssertionError("Before/after comparison did not use exactly the same train/test youth IDs")
@@ -56,6 +62,7 @@ def compare(old_path, after_dir, output):
         matched, _ = loader.select_cohort(loader.load())
         youths, _ = loader.aggregate_youth(matched)
         eligible, _ = loader.select_features(youths)
+        eligible[KEY] = eligible[KEY].astype(str)
         return eligible.set_index(KEY).loc[split["test"]].reset_index()
 
     before_test, after_test = test_rows(path), test_rows(new_path)

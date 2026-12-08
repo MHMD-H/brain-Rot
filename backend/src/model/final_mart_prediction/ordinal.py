@@ -6,6 +6,34 @@ from scipy.special import expit
 from sklearn.base import BaseEstimator, ClassifierMixin
 
 
+def _loss_gradient(params, X, y, C):
+    """The existing regularized proportional-odds likelihood and exact gradient."""
+    n = X.shape[1]
+    k = len(np.unique(y))
+    beta = params[:n]
+    distances = params[n+1:]
+    cut = np.r_[params[n], params[n] + np.cumsum(np.exp(np.clip(distances, -15, 15)))]
+    cumulative = expit(cut[None, :] - X @ beta[:, None])
+    probabilities = np.diff(np.c_[np.zeros(len(X)), cumulative, np.ones(len(X))], axis=1)
+    indices = y - 1
+    chosen = np.clip(probabilities[np.arange(len(y)), indices], 1e-12, 1)
+    density = cumulative * (1 - cumulative)
+    left = np.c_[np.zeros(len(X)), density][np.arange(len(y)), indices]
+    right = np.c_[density, np.zeros(len(X))][np.arange(len(y)), indices]
+    loss = -np.log(chosen).mean() + np.dot(beta, beta) / (2 * C * len(y))
+    gradient_beta = X.T @ ((right - left) / chosen) / len(y) + beta / (C * len(y))
+    gradient_cut = np.zeros(k - 1)
+    valid_right = indices < k - 1
+    valid_left = indices > 0
+    np.add.at(gradient_cut, indices[valid_right], -right[valid_right] / chosen[valid_right])
+    np.add.at(gradient_cut, indices[valid_left] - 1, left[valid_left] / chosen[valid_left])
+    gradient_cut /= len(y)
+    suffix = np.cumsum(gradient_cut[::-1])[::-1]
+    gradient_distances = (suffix[1:] * np.exp(np.clip(distances, -15, 15))
+                          * ((distances > -15) & (distances < 15)))
+    return loss, np.r_[gradient_beta, gradient_cut.sum(), gradient_distances]
+
+
 class OrdinalLogistic(BaseEstimator, ClassifierMixin):
     def __init__(self, C=1.0, max_iter=300, n_classes=3):
         self.C = C
@@ -25,15 +53,8 @@ class OrdinalLogistic(BaseEstimator, ClassifierMixin):
         thresholds = np.log(np.clip(empirical, 1e-5, 1-1e-5) / np.clip(1-empirical, 1e-5, 1))
         start = np.r_[np.zeros(n), thresholds[0], np.log(np.maximum(np.diff(thresholds), 1e-3))]
 
-        def loss(params):
-            beta = params[:n]
-            cut = np.r_[params[n], params[n] + np.cumsum(np.exp(np.clip(params[n+1:], -15, 15)))]
-            cumulative = expit(cut[None, :] - X @ beta[:, None])
-            probs = np.diff(np.c_[np.zeros(len(X)), cumulative, np.ones(len(X))], axis=1)
-            chosen = np.clip(probs[np.arange(len(y)), y-1], 1e-12, 1)
-            return -np.log(chosen).mean() + np.dot(beta, beta) / (2 * self.C * len(y))
-
-        result = minimize(loss, start, method="L-BFGS-B", options={"maxiter": self.max_iter})
+        result = minimize(_loss_gradient, start, args=(X, y, self.C), jac=True,
+                          method="L-BFGS-B", options={"maxiter": self.max_iter})
         if not result.success and not np.isfinite(result.fun):
             raise RuntimeError(f"Ordinal optimization failed: {result.message}")
         self.coef_ = result.x[:n]
