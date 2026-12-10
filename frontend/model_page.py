@@ -77,9 +77,9 @@ def render():
                                                         range=["#a9bdc9", "#087f8c"])),
         tooltip=["Model", "Features", alt.Tooltip("Accuracy:Q", format=".1%"),
                  alt.Tooltip("Macro F1:Q", format=".1%")])
-    st.altair_chart(bars.properties(height=310, title="Held-out accuracy by feature set"), use_container_width=True)
+    st.altair_chart(bars.properties(height=310, title="Held-out accuracy by feature set"), width="stretch")
     st.dataframe(scores.style.format({key: "{:.1%}" for key in ("Accuracy", "Macro F1", "Positive recall", "Negative recall")}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     selected = st.selectbox("Model and features", list(summary["experiments"]))
     result = summary["experiments"][selected]
     try:
@@ -115,12 +115,12 @@ def render():
             color=alt.Color("Label:N", scale=alt.Scale(domain=["Positive", "Negative"],
                                                          range=["#087f8c", "#c47464"]), legend=None),
             tooltip=["Label", alt.Tooltip("Probability:Q", format=".1%")])
-        st.altair_chart(chart.properties(height=130, title="Predicted probabilities"), use_container_width=True)
-        st.session_state["ml_scenario"] = {"model": selected, "label": label,
+        st.altair_chart(chart.properties(height=130, title="Predicted probabilities"), width="stretch")
+        st.session_state["ml_scenario"] = {"model": selected, "inputs": inputs.copy(), "label": label,
                                             "probabilities": {"positive": float(probabilities[0]),
                                                               "negative": float(probabilities[1])}}
     scenario = st.session_state.get("ml_scenario")
-    if scenario and scenario["model"] == selected:
+    if scenario and scenario["model"] == selected and scenario["inputs"] == inputs:
         question = st.text_input("Ask the local LLM about this prediction", "What does this model prediction mean?")
         if st.button("Explain with the local LLM"):
             try:

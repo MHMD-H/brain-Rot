@@ -58,17 +58,6 @@ The fixed-seed (42) 80/20 stratified split holds out 474 youths (2,090 scenario 
 | `catboost` | Baseline | 60.96% | 59.92% | 57.89% | 72.93% | 43.27% |
 | `catboost` | Priority 2 integrated | 70.73% | 71.94% | 70.71% | 82.33% | 58.65% |
 
-**Confusion matrices:** rows are actual positive/negative; columns are predicted positive/negative. Each cell counts distinct youths.
-
-| Model and features | Actual positive → positive | Actual positive → negative | Actual negative → positive | Actual negative → negative |
-|---|---:|---:|---:|---:|
-| `ordinal_logistic_baseline` | 204 | 62 | 124 | 84 |
-| `ordinal_logistic_priority2_integrated` | 210 | 56 | 87 | 121 |
-| `xgboost_baseline` | 207 | 59 | 122 | 86 |
-| `xgboost_priority2_integrated` | 221 | 45 | 92 | 116 |
-| `catboost_baseline` | 194 | 72 | 118 | 90 |
-| `catboost_priority2_integrated` | 219 | 47 | 86 | 122 |
-
 Test class support (same held-out youths for every model): positive **266**, negative **208**.
 
 ### Chosen training settings
@@ -92,7 +81,7 @@ K-Means++ uses ten initializations, median numeric imputation, standardization a
 |---|---:|---:|---|---:|---:|---:|---|
 | `all_rows_baseline` | 23,553 | 10,047 | 3 columns | 2 | 0.346 | 1.413 | 20602, 2951 |
 | `linked_vs_unlinked_k2` | 23,553 | 10,047 | 7 columns | 2 | 0.476 | 1.153 | 6015, 17538 |
-| `priority2_integrated` | 16,490 | 3,724 | 35 columns | 5 | 0.090 | 2.730 | 2298, 3992, 2598, 998, 6604 |
+| `priority2_integrated` | 16,490 | 3,724 | 11 columns | 4 | 0.316 | 1.169 | 3053, 5049, 362, 8026 |
 
 ### Cluster descriptions
 
@@ -102,17 +91,18 @@ K-Means++ uses ten initializations, median numeric imputation, standardization a
 | `all_rows_baseline` | 1 | 2,951 | 1,871 | 46.09% | 7.13 |
 | `linked_vs_unlinked_k2` | 0 | 6,015 | 6,015 | 0.00% | 3.30 |
 | `linked_vs_unlinked_k2` | 1 | 17,538 | 4,032 | 94.02% | 2.59 |
-| `priority2_integrated` | 0 | 2,298 | 586 | 100.00% | 2.60 |
-| `priority2_integrated` | 1 | 3,992 | 1,246 | 100.00% | 2.56 |
-| `priority2_integrated` | 2 | 2,598 | 2,598 | 100.00% | 2.44 |
-| `priority2_integrated` | 3 | 998 | 220 | 100.00% | 2.76 |
-| `priority2_integrated` | 4 | 6,604 | 1,731 | 100.00% | 2.70 |
+| `priority2_integrated` | 0 | 3,053 | 3,053 | 100.00% | 2.46 |
+| `priority2_integrated` | 1 | 5,049 | 1,560 | 100.00% | 2.56 |
+| `priority2_integrated` | 2 | 362 | 181 | 100.00% | 4.15 |
+| `priority2_integrated` | 3 | 8,026 | 2,164 | 100.00% | 2.64 |
 
-`all_rows_baseline` includes every V1 scenario, including youths repeated across rows. `linked_vs_unlinked_k2` also uses the four match flags as input, so separation by linkage largely reflects the supplied flags; it is not an independently discovered ground truth. `priority2_integrated` uses fully matched rows, including neutral Q7 because clustering does not train on Q7. Cluster IDs are arbitrary; Q7 counts are descriptive and are calculated after assignment.
+`all_rows_baseline` includes every V1 scenario, including youths repeated across rows. `linked_vs_unlinked_k2` also uses the four match flags as input, so separation by linkage largely reflects the supplied flags; it is not an independently discovered ground truth. `priority2_integrated` uses fully matched rows and the historical `chosen_eleven` subset (nine numeric columns plus country and gender), rather than the supervised Priority 2 feature list. It includes neutral Q7 because clustering does not train on Q7. Cluster IDs are arbitrary; Q7 counts are descriptive and are calculated after assignment.
+
+Historical `chosen_eleven` columns: `youth_social_media_hours`, `parent_avg_total_screen_hours`, `parent_avg_perceived_impact_ordinal`, `ukhls_avg_loneliness_score`, `ukhls_avg_ghq_caseness_score`, `mendeley_avg_crt_score`, `mendeley_avg_rspan_score`, `interruption_avg_post_rt_seconds`, `interruption_avg_accuracy_delta`, `country`, `gender_group`. The parent perceived-impact average is included in this unsupervised feature set, so cluster associations with youth Q7 must be interpreted cautiously.
 
 ## Frontend and local LLM
 
-The Streamlit **Machine Learning** page reads the current local audit, displays six-model metrics and matrices, and runs a selected fitted pipeline on a hypothetical input scenario. The **Youth Clusters** page reads the three current K-Means profiles. The **EDA Report** shows this report; historical SQL Gold descriptions are separately marked. The local Ollama endpoint receives aggregate model results and, on request, the hypothetical prediction with its probabilities. It is instructed to explain evidence and limitations; it does not train or alter predictions.
+The Streamlit **Machine Learning** page reads the current local audit, displays six-model scores and class recall, and runs a selected fitted pipeline on a hypothetical input scenario. The **Youth Clusters** page reads the three current K-Means profiles. The **EDA Report** shows this report; historical SQL Gold descriptions are separately marked. The local Ollama endpoint receives aggregate model results and, on request, the hypothetical prediction with its probabilities. It is instructed to explain evidence and limitations; it does not train or alter predictions.
 
 ## Reproduction and limits
 

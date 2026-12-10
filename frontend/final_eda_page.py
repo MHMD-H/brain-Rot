@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -39,8 +40,21 @@ def render():
     c.metric("Fully matched rows", f"{int(selected[['parent_matched','ukhls_matched','mendeley_matched','interruption_matched']].eq(1).all(axis=1).sum()):,}")
     st.caption("Q7 uses one row per youth; 1/2 positive, 3 neutral, 4/5 negative. Missing Q7 is shown separately.")
     q7 = youth["youth_perceived_impact_ordinal"].map({1: "1 Very positive", 2: "2 Rather positive", 3: "3 Neutral", 4: "4 Rather negative", 5: "5 Very negative"}).fillna("Missing / other")
-    st.bar_chart(q7.value_counts().sort_index(), x_label="Q7 response", y_label="Youths")
-    if not youth.empty:
-        st.bar_chart(youth["youth_social_media_hours"].round().value_counts().sort_index(), x_label="School-day social-media hours (rounded)", y_label="Youths")
+    left, right = st.columns(2)
+    with left:
+        q7_counts = q7.value_counts().rename_axis("Q7").reset_index(name="Youths")
+        chart = alt.Chart(q7_counts).mark_bar(cornerRadiusEnd=4, color="#087f8c").encode(
+            y=alt.Y("Q7:N", sort=["1 Very positive", "2 Rather positive", "3 Neutral",
+                                    "4 Rather negative", "5 Very negative", "Missing / other"], title=None),
+            x=alt.X("Youths:Q", title="Distinct youths"), tooltip=["Q7", "Youths"])
+        st.altair_chart(chart.properties(height=290, title="Perceived social-media impact"), width="stretch")
+    with right:
+        hours = youth[["youth_social_media_hours"]].rename(columns={"youth_social_media_hours": "Hours"})
+        hist = alt.Chart(hours).mark_bar(color="#62a8a9").encode(
+            x=alt.X("Hours:Q", bin=alt.Bin(maxbins=24), title="School-day social-media hours"),
+            y=alt.Y("count():Q", title="Distinct youths"),
+            tooltip=[alt.Tooltip("Hours:Q", bin=alt.Bin(maxbins=24)), alt.Tooltip("count():Q")])
+        st.altair_chart(hist.properties(height=290, title="Usage duration"), width="stretch")
     missing = selected.isna().sum()
-    st.dataframe(missing[missing > 0].rename("Missing scenario rows").to_frame(), use_container_width=True)
+    with st.expander("Missing values by column"):
+        st.dataframe(missing[missing > 0].rename("Missing scenario rows").to_frame(), width="stretch")

@@ -223,26 +223,6 @@ def run(input_path=DEFAULT_INPUT, output_dir=None, algorithms=("ordinal_logistic
             joblib.dump(fitted, models_dir / f"{experiment_name}.joblib")
             (output_dir / "run_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
-    lines = [f"# Final mart V1: repeated-row binary Q7 ({selection_metric} selection)", "",
-             f"Input rows: {len(source):,}; fully matched binary scenario rows: {len(matched):,}; "
-             f"eligible youths: {len(youth):,} ({len(train_ids):,} train / {len(test_ids):,} test); "
-             f"scenario rows: {len(train):,} train / {len(test):,} test.", "",
-             f"CV selects parameters by youth-level {selection_metric} after averaging scenario-row probabilities.",
-             "All repeated rows for a youth stay in the same split and fold. The V1 split is regenerated from this export; historical test metrics use a different youth split.", "",
-             "| Model | Feature set | CV accuracy | Test accuracy | Macro F1 | Positive recall | Negative recall |",
-             "|---|---|---:|---:|---:|---:|---:|"]
-    for name, result in audit["experiments"].items():
-        metric = result["youth_test"]
-        algorithm = next(a for a in ("ordinal_logistic", "xgboost", "catboost") if name.startswith(a + "_"))
-        lines.append(f"| {algorithm} | {name[len(algorithm) + 1:]} | "
-                     f"{result['cv_selected_mean_accuracy']:.3f} | {metric['accuracy']:.3f} | "
-                     f"{metric['macro_f1']:.3f} | {metric['class_recall']['positive']:.3f} | "
-                     f"{metric['class_recall']['negative']:.3f} |")
-    lines.extend(["", "Confusion matrices count youths; rows are actual positive/negative and columns are predicted positive/negative.", ""])
-    for name, result in audit["experiments"].items():
-        lines.extend([f"## {name}", "", "```json",
-                      json.dumps(result["youth_test"]["confusion_matrix"]), "```", ""])
-    (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
     return audit
 
 

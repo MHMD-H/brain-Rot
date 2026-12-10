@@ -57,12 +57,6 @@ def build():
         setting = "Baseline" if name.endswith("_baseline") else "Priority 2 integrated"
         m = result["youth_test"]
         lines.append(f"| `{model}` | {setting} | {pct(result['cv_selected_mean_accuracy'])} | {pct(m['accuracy'])} | {pct(m['macro_f1'])} | {pct(m['class_recall']['positive'])} | {pct(m['class_recall']['negative'])} |")
-    lines.extend(["", "**Confusion matrices:** rows are actual positive/negative; columns are predicted positive/negative. Each cell counts distinct youths.", "",
-                  "| Model and features | Actual positive → positive | Actual positive → negative | Actual negative → positive | Actual negative → negative |",
-                  "|---|---:|---:|---:|---:|"])
-    for name, result in audit["experiments"].items():
-        (pp, pn), (np, nn) = result["youth_test"]["confusion_matrix"]
-        lines.append(f"| `{name}` | {pp} | {pn} | {np} | {nn} |")
     support = next(iter(audit["experiments"].values()))["youth_test"]["support"]
     lines.extend(["", f"Test class support (same held-out youths for every model): positive **{support['positive']}**, negative **{support['negative']}**.", "",
                   "### Chosen training settings", "",
@@ -85,9 +79,11 @@ def build():
     for key, exp in cluster["experiments"].items():
         for item in exp["clusters"]:
             lines.append(f"| `{key}` | {item['id']} | {item['rows']:,} | {item['distinct_youth']:,} | {item['linked_row_pct']:.2f}% | {item['mean_youth_hours']:.2f} |")
-    lines.extend(["", "`all_rows_baseline` includes every V1 scenario, including youths repeated across rows. `linked_vs_unlinked_k2` also uses the four match flags as input, so separation by linkage largely reflects the supplied flags; it is not an independently discovered ground truth. `priority2_integrated` uses fully matched rows, including neutral Q7 because clustering does not train on Q7. Cluster IDs are arbitrary; Q7 counts are descriptive and are calculated after assignment.", "",
+    chosen = cluster["experiments"]["priority2_integrated"]["features"]
+    lines.extend(["", "`all_rows_baseline` includes every V1 scenario, including youths repeated across rows. `linked_vs_unlinked_k2` also uses the four match flags as input, so separation by linkage largely reflects the supplied flags; it is not an independently discovered ground truth. `priority2_integrated` uses fully matched rows and the historical `chosen_eleven` subset (nine numeric columns plus country and gender), rather than the supervised Priority 2 feature list. It includes neutral Q7 because clustering does not train on Q7. Cluster IDs are arbitrary; Q7 counts are descriptive and are calculated after assignment.", "",
+                  "Historical `chosen_eleven` columns: " + ", ".join(f"`{name}`" for name in chosen) + ". The parent perceived-impact average is included in this unsupervised feature set, so cluster associations with youth Q7 must be interpreted cautiously.", "",
                   "## Frontend and local LLM", "",
-                  "The Streamlit **Machine Learning** page reads the current local audit, displays six-model metrics and matrices, and runs a selected fitted pipeline on a hypothetical input scenario. The **Youth Clusters** page reads the three current K-Means profiles. The **EDA Report** shows this report; historical SQL Gold descriptions are separately marked. The local Ollama endpoint receives aggregate model results and, on request, the hypothetical prediction with its probabilities. It is instructed to explain evidence and limitations; it does not train or alter predictions.", "",
+                  "The Streamlit **Machine Learning** page reads the current local audit, displays six-model scores and class recall, and runs a selected fitted pipeline on a hypothetical input scenario. The **Youth Clusters** page reads the three current K-Means profiles. The **EDA Report** shows this report; historical SQL Gold descriptions are separately marked. The local Ollama endpoint receives aggregate model results and, on request, the hypothetical prediction with its probabilities. It is instructed to explain evidence and limitations; it does not train or alter predictions.", "",
                   "## Reproduction and limits", "",
                   "```powershell", "python backend/src/model/final_mart_prediction/training/train_final_mart_v1.py --algorithm all", "python backend/src/model/youth_clustering/final_v1_kmeans.py", "python backend/src/model/final_mart_prediction/testing_evaluation/build_final_report.py", "```", "",
                   "The local CSV and fitted `.joblib` artifacts stay outside Git. Scores can change with another export or split. Gold validation and current SQL Server counts require a separate database check. The independent source-group matching is a course-level analytical construction, not a verified person-to-person join; claims about individual cognition, loneliness or causal effects are unsupported.", ""])
