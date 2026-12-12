@@ -1,0 +1,132 @@
+layer,object,column,sql_type,null_policy,constraints,definition_file,evidence_status
+gold,gold.dim_sex,sex_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_sex,sex_code,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_sex,sex_label,VARCHAR(10),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_age_group,age_group_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_age_group,age_min,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_age_group,age_max,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_age_group,age_band_label,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_age_group,life_stage,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_region,region_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_region,region_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_region,region_name,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_region,country,VARCHAR(15),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_marital_status,marital_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_marital_status,marital_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_marital_status,marital_label,VARCHAR(40),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_marital_status,is_partnered,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ethnicity,ethnicity_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ethnicity,ethnicity_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ethnicity,ethnicity_label,VARCHAR(50),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ethnicity,ethnicity_broad,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_qualification,qualification_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_qualification,qualification_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_qualification,qualification_label,VARCHAR(50),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_qualification,education_level,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_employment,employment_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_employment,employment_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_employment,employment_label,VARCHAR(50),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_employment,is_economically_active,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_health_category,health_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_health_category,health_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_health_category,health_label,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_health_category,health_broad,VARCHAR(15),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_loneliness_level,loneliness_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_loneliness_level,loneliness_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_loneliness_level,loneliness_label,VARCHAR(25),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_loneliness_level,is_lonely,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_isolation_level,isolation_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_isolation_level,isolation_code,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_isolation_level,isolation_label,VARCHAR(25),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_isolation_level,is_isolated,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ghq_severity,ghq_severity_key,TINYINT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ghq_severity,caseness_min,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ghq_severity,caseness_max,INT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ghq_severity,severity_label,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_ghq_severity,is_distressed,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,pidp,BIGINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,wave_number,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,sex_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,age_group_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,region_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,marital_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ethnicity_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,qualification_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,employment_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,health_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,loneliness_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,isolation_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_severity_key,TINYINT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,age,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,birth_year,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,net_monthly_income,"DECIMAL(18,4)",nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,num_children,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,is_urban,BIT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,is_full_time_job,BIT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,general_health_score,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_likert_score,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_caseness_score,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,sf12_physical,"DECIMAL(6,2)",nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,sf12_mental,"DECIMAL(6,2)",nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_concentration,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_sleep_loss,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_playing_useful_role,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_capable_decisions,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_constantly_strained,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_overcome_difficulties,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_enjoy_activities,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_face_up_problems,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_unhappy_depressed,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_losing_confidence,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_worthless,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,ghq_reasonably_happy,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,loneliness_score,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,loneliness_label,VARCHAR(25),nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,isolation_score,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,isolation_label,VARCHAR(25),nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_health,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_income,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_housing,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_leisure,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_overall,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,life_sat_mean,"DECIMAL(4,2)",nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,social_with_kids,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,net_use_code,INT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,weight_individual_lw,FLOAT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,weight_self_completion_lw,FLOAT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,weight_cross_sectional_xw,FLOAT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_lonely,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_isolated,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_distressed,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_poor_health,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_low_income,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_young_adult,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_elderly,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_lives_alone_proxy,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,flag_economically_inactive,BIT,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,_batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,_source_table,NVARCHAR(257),NOT NULL / key,NOT NULL DEFAULT N'silver.ukhls_person_wave',sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+gold,gold.loneliness_trends_mart,_created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/001_create_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,transformation_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,source_name,NVARCHAR(200),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,source_table,NVARCHAR(257),nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,target_table,NVARCHAR(257),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,started_at,DATETIME,NOT NULL / key,2(3) NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,finished_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,rows_read,BIGINT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,rows_written,BIGINT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,rows_rejected,BIGINT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,status,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.ukhls_transformation_log,message,NVARCHAR(2000),nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/002_populate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,quality_result_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,source_name,NVARCHAR(200),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,checked_table,NVARCHAR(257),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,check_name,NVARCHAR(200),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,started_at,DATETIME,NOT NULL / key,2(3) NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,finished_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,rows_checked,BIGINT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,rows_failed,BIGINT,nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,status,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked
+silver,silver.data_quality_results,details,NVARCHAR(2000),nullable or implicit SQL nullability,NULL,sql/gold/brain-Rot-Phase3-Gold-UKHLS/gold/003_validate_gold_ukhls.sql,DDL inspected; live schema not rechecked

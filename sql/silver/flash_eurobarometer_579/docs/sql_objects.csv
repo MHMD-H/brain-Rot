@@ -1,0 +1,10 @@
+object,kind,definition_file
+silver.eb_fl579_rejections,TABLE,sql/silver/flash_eurobarometer_579/001_create_silver_fl579.sql
+silver.eb_fl579_conversion_issues,TABLE,sql/silver/flash_eurobarometer_579/001_create_silver_fl579.sql
+silver.eb_fl579_question_metadata,TABLE,sql/silver/flash_eurobarometer_579/001_create_silver_fl579.sql
+silver.eb_fl579_youths,TABLE,sql/silver/flash_eurobarometer_579/001_create_silver_fl579.sql
+silver.eb_fl579_parents,TABLE,sql/silver/flash_eurobarometer_579/001_create_silver_fl579.sql
+silver.eb_fl579_transformation_log,TABLE,sql/silver/flash_eurobarometer_579/002_transform_silver_fl579.sql
+silver.v_eb_youth_16_18,VIEW,sql/silver/flash_eurobarometer_579/004_age_cohort_views.sql
+silver.v_eb_parent_reported_child_16_18,VIEW,sql/silver/flash_eurobarometer_579/004_age_cohort_views.sql
+silver.v_integrated_age_measure,VIEW,sql/silver/flash_eurobarometer_579/005_integrate_age_measure.sql

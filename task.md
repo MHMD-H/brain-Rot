@@ -1,5 +1,17 @@
 # Task Plan: Questions, Age Cohorts, Mapping, Integration, and Gold
 
+> **Current handover (12 December 2026):** [docs/warehouse/README.md](docs/WAREHOUSE_INDEX.md) is the canonical specification. Older phases below preserve planning history and do not override current SQL, the V2 contract or validation status. All current SQL targets `[main-db]`.
+
+## Current delivery — SQL features and dataset-local docs
+
+- [x] Work on factor; preserve original data and ingestion logic.
+- [x] Keep seven activity/screen fields in Silver and Gold; remove both derived Smartphone fields and their conversion logic.
+- [x] Restore earlier preprocessing, loader, model-contract and Notebook edits; remove Python enrichment helpers and stale generated output.
+- [x] Put each source's documentation in its own docs folder under each SQL layer; retain only a navigation index and genuinely shared pipeline docs.
+- [ ] User executes SQL and exports the 62-column final mart; capture current validation results before claiming PASS.
+
+## Historical implementation phases
+
 **Status (25 November 2026):** Checked implementation items denote code or documentation present, not successful SQL Server execution. Localhost SQL Server was unreachable by `sqlcmd`; live cohort, fact, foreign-key and integration reconciliation remain unexecuted. Exact FL579 battery-item mappings require the official questionnaire/codebook. The pre-existing Bronze SQL changes were retained, and the minimum database/path targeting fixes are described in `docs/AGE_COHORT_INTEGRATION_CATALOG.md`. Mining is blocked pending live validation and item verification.
 
 ## Scope and sources

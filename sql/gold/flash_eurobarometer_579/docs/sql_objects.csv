@@ -1,0 +1,9 @@
+object,kind,definition_file
+gold.dim_eb_youths_participants,TABLE,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql
+gold.fact_eb_youths_survey,TABLE,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql
+gold.dim_eb_parents_participants,TABLE,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql
+gold.fact_eb_parents_survey,TABLE,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql
+gold.v_eb_youth_16_18,VIEW,sql/gold/flash_eurobarometer_579/004_age_reporting_views.sql
+gold.v_eb_parent_reported_child_16_18,VIEW,sql/gold/flash_eurobarometer_579/004_age_reporting_views.sql
+gold.v_cross_study_age_staging,VIEW,sql/gold/flash_eurobarometer_579/005_cross_study_age_staging.sql
+gold.v_cross_study_age_summary,VIEW,sql/gold/flash_eurobarometer_579/005_cross_study_age_staging.sql

@@ -1,0 +1,27 @@
+layer,object,column,sql_type,null_policy,constraints,definition_file,evidence_status
+bronze,bronze.uk_indresp_raw,row_id,INT,NOT NULL / key,"IDENTITY(1,1) PRIMARY KEY",sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.uk_indresp_raw,raw_line,NVARCHAR(MAX),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.uk_indresp_raw,source_file,NVARCHAR(260),NOT NULL / key,NOT NULL DEFAULT 'o_indresp.csv',sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.uk_indresp_raw,load_dttm,DATETIME,NOT NULL / key,2 NOT NULL DEFAULT SYSDATETIME(),sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,source_file_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,source_name,NVARCHAR(200),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,source_url,NVARCHAR(2048),nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,file_name,NVARCHAR(512),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,file_version,NVARCHAR(100),nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,file_size_bytes,BIGINT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,sha256_hex,CHAR(64),nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,recorded_row_count,BIGINT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,recorded_column_count,INT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,registered_at,DATETIME,NOT NULL / key,2(3) NOT NULL CONSTRAINT DF_source_files_registered_at DEFAULT SYSUTCDATETIME(),sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.source_files,verified_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,ingestion_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,source_name,NVARCHAR(200),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,source_file_id,BIGINT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,target_table,NVARCHAR(257),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,started_at,DATETIME,NOT NULL / key,2(3) NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,finished_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,rows_read,BIGINT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,rows_loaded,BIGINT,nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,status,VARCHAR(20),NOT NULL / key,NOT NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked
+bronze,bronze.ingestion_log,message,NVARCHAR(2000),nullable or implicit SQL nullability,NULL,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql,DDL inspected; live schema not rechecked

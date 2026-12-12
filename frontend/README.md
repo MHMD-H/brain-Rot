@@ -11,4 +11,4 @@ From the repository root, first run the three commands in [the model README](../
 
 Configure `frontend/.env` from `.env.example`: `BRAIN_ROT_LLM_URL=http://127.0.0.1:11434` and `BRAIN_ROT_LLM_MODEL=<installed ollama model>`. The local LLM receives mart definitions, aggregate V1 scores and, on request, a hypothetical prediction. It receives no individual rows or respondent IDs and does not produce predictions itself. The local service must be running to answer; the ML pages still work without it.
 
-Optional live Gold summary charts use `BRAIN_ROT_SQL_SERVER` and a read-only SQL Server connection; set `BRAIN_ROT_GOLD_VALIDATED=1` only after running the Gold validators on the same instance. Current V1 CSV analysis and historical SQL Gold charts are labeled separately. See [SQL contracts](../docs/sql/README.md).
+Optional live Gold summary charts use `BRAIN_ROT_SQL_SERVER` and a read-only SQL Server connection; set `BRAIN_ROT_GOLD_VALIDATED=1` only after running the Gold validators on the same instance. Current V1 CSV analysis and historical SQL Gold charts are labeled separately. See [SQL contracts](../docs/WAREHOUSE_INDEX.md).

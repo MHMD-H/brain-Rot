@@ -1,6 +1,6 @@
 # Content contract for Mart Overview
 
-Use the five implemented views as distinct analyses. Do not join respondents across sources or combine unrelated measures into one score. Display the selected mart's documented question, population, age rule, grain, measure units, and limits next to charts. Pull counts and chart values from validated Gold outputs, never from the concept image or reported counts alone. The [warehouse report](../../docs/AGE_COHORT_INTEGRATION_CATALOG.md#professors-five-view-traceability-report-28-november-2026) provides field-level lineage and joins.
+Use the five implemented views as distinct analyses. Do not join respondents across sources or combine unrelated measures into one score. Display the selected mart's documented question, population, age rule, grain, measure units, and limits next to charts. Pull counts and chart values from validated Gold outputs, never from the concept image or reported counts alone. The [warehouse report](../../sql/gold/docs/final_mart/INTEGRATION.md) provides field-level lineage and joins.
 
 | Mart | Gold view and population/grain | Useful displayed measures | Essential limit |
 | --- | --- | --- | --- |

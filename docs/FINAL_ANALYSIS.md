@@ -1,5 +1,7 @@
 # Final mart V1 — unified EDA and ML report
 
+> **Results snapshot:** These scores describe the historical 55-column V1 input and existing fitted feature sets. SQL now defines a 62-column mart, documented in [the navigation index](WAREHOUSE_INDEX.md); its seven added fields have not been trained or evaluated. Preprocessing and existing model consumers are unchanged. Preserve this report as model-run evidence, not as the current warehouse schema specification.
+
 ## Source and question
 
 **Question:** Do youth responses about perceived social-media impact (FL579 Q7) differ in predictive performance when Priority 2 youth and matched source-group summaries are added to the baseline? This is prediction and association, not causation or clinical diagnosis.

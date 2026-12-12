@@ -109,7 +109,15 @@ SELECT ROW_NUMBER() OVER
        CASE WHEN u.ukhls_response_count IS NOT NULL THEN 1 ELSE 0 END AS ukhls_matched,
        CASE WHEN m.mendeley_response_count IS NOT NULL THEN 1 ELSE 0 END AS mendeley_matched,
        CASE WHEN i.interruption_paired_task_count IS NOT NULL THEN 1 ELSE 0 END
-         AS interruption_matched
+         AS interruption_matched,
+       -- V2 appends seven columns after the historical 55-column V1 prefix.
+       y.youth_study_hours_school_day,
+       y.youth_messaging_hours_school_day,
+       y.youth_video_hours_school_day,
+       y.youth_gaming_hours_school_day,
+       y.youth_total_screen_hours_school_day,
+       y.youth_total_screen_hours_weekend,
+       y.youth_screen_weekend_minus_schoolday_hours
 FROM gold.v_eb_youth_16_18 AS y
 LEFT JOIN parent_group AS p
   ON p.age_years=y.age_years AND p.country=y.country

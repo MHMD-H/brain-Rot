@@ -15,9 +15,9 @@ SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
        N'sd2' AS age_source_column,
        N'SD2. How old are you?' AS age_question_display,
        CONCAT(s.age_years, N' years old') AS age_answer_label,
-       N'Q2a school-day total screen time; complete wording unverified' AS school_day_screen_question_text,
+       N'Q2a. How much time on average do you think you spend on screens (smartphone, computer, tablet, TV, gaming console included) in total ...? On a typical school day' AS school_day_screen_question_text,
        N'q2_1_hr + q2_1_min; derived from the school-day item label' AS school_day_screen_source_columns,
-       N'Q2a total-screen construct verified; exact component wording unverified' AS school_day_screen_mapping_status,
+       N'Youth Volume B Q2a B6 heading + q2_1_hr/min school-day labels + q2_1_r; routing not fully verified' AS school_day_screen_mapping_status,
        CASE WHEN s.response_q2_1_hr BETWEEN 0 AND 24 AND s.response_q2_1_min BETWEEN 0 AND 60
                  AND s.response_q2_1_hr*60+s.response_q2_1_min <= 1440
             THEN CAST(s.response_q2_1_hr * 60 + s.response_q2_1_min AS DECIMAL(8,1)) END AS school_day_screen_minutes,
@@ -146,7 +146,15 @@ SELECT f.fact_id, f.participant_key, N'FL579_youth_v1.0.0' AS source_id,
             WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_12_selected,
        CASE LTRIM(RTRIM(s.response_q10_13))
             WHEN N'1' THEN 1 WHEN N'Selected' THEN 1
-            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_13_selected
+            WHEN N'0' THEN 0 WHEN N'Not Selected' THEN 0 END AS youth_q10_13_selected,
+       -- V2 expansion: named, deterministic Silver measures; original grain unchanged.
+       s.youth_study_hours_school_day,
+       s.youth_messaging_hours_school_day,
+       s.youth_video_hours_school_day,
+       s.youth_gaming_hours_school_day,
+       s.youth_total_screen_hours_school_day,
+       s.youth_total_screen_hours_weekend,
+       s.youth_screen_weekend_minus_schoolday_hours
 FROM gold.fact_eb_youths_survey AS f
 JOIN gold.dim_eb_youths_participants AS d ON d.participant_key=f.participant_key
 JOIN silver.v_eb_youth_16_18 AS s ON s.participant_id=f.participant_id;
