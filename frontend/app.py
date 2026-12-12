@@ -5,11 +5,11 @@ from pathlib import Path
 import streamlit as st
 
 from catalog import MARTS
-from final_cluster_page import render as render_clusters
 from final_eda_page import render as render_final_eda
 from model_page import render as render_models, safe_summary
 from data_service import DataUnavailable, aggregates, countries, youth_duration_q7_distribution
 from llm_service import LocalModelUnavailable, evidence, generate_answer
+from delivery_evidence import render_delivery_evidence
 
 
 st.set_page_config(page_title="Brain Rot Insights", layout="wide", initial_sidebar_state="collapsed")
@@ -19,7 +19,7 @@ if "mart" not in st.session_state:
     st.session_state.mart = "youth"
 if "page" not in st.session_state:
     st.session_state.page = "Mart Overview"
-if st.session_state.page not in ("Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters", "Machine Learning"):
+if st.session_state.page not in ("Mart Overview", "EDA Report", "Ask the Analysis", "Machine Learning"):
     st.session_state.page = "Mart Overview"
 
 
@@ -28,15 +28,12 @@ def banner(mart):
     with brand_col:
         st.markdown('<div class="brand">Brain Rot <span>Insights</span></div><div class="brand-subtitle">Research evidence across five independent data marts</div>', unsafe_allow_html=True)
     with mart_col:
-        if st.session_state.page == "Youth Clusters":
-            st.caption("FL579 youth · ages 16–18")
-        else:
-            st.selectbox("Selected data mart", list(MARTS), format_func=lambda key: MARTS[key].title, key="mart")
-    st.radio("Explore", ["Mart Overview", "EDA Report", "Ask the Analysis", "Youth Clusters", "Machine Learning"], horizontal=True,
+        st.selectbox("Selected data mart", list(MARTS), format_func=lambda key: MARTS[key].title, key="mart")
+    st.radio("Explore", ["Mart Overview", "EDA Report", "Ask the Analysis", "Machine Learning"], horizontal=True,
              key="page", label_visibility="collapsed")
     selected = MARTS[st.session_state.mart]
-    if st.session_state.page in ("Youth Clusters", "Machine Learning"):
-        st.markdown('<div class="source-line">Model source: <strong>final-mart-V1.csv</strong> &nbsp; | &nbsp; Scenario rows are grouped by youth for supervised evaluation.</div>', unsafe_allow_html=True)
+    if st.session_state.page == "Machine Learning":
+        st.markdown('<div class="source-line">Model source: <strong>final-mart-V2.csv</strong> &nbsp; | &nbsp; Scenario rows are grouped by youth for supervised evaluation.</div>', unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="source-line">Selected source: <strong>{selected.source}</strong> &nbsp; | &nbsp; Gold view: <code>{selected.database}.{selected.view}</code></div>', unsafe_allow_html=True)
 
@@ -117,40 +114,35 @@ def overview(mart):
 
 
 def eda_page():
-    heading("EDA Report", "Current V1 modeling report and descriptive Gold source analyses.")
+    heading("EDA Report", "Current V2 data, activity features, repetition and source coverage.")
     render_final_eda()
-    st.divider()
-    final_report = Path(__file__).parents[1] / "docs" / "FINAL_ANALYSIS.md"
-    if final_report.is_file():
-        st.markdown(final_report.read_text(encoding="utf-8"))
-    st.divider()
-    st.subheader("Historical SQL Gold EDA")
-    output = Path(__file__).parents[1] / "backend" / "src" / "eda" / "output"
-    report_file = output / "eda_report.md"
-    if not report_file.exists():
-        st.info("The live EDA report has not been generated. Connect SQL Server, run backend/src/eda/run_eda.py, then refresh this page.")
-        return
-    text = report_file.read_text(encoding="utf-8")
-    block = []
-    for line in text.splitlines():
-        if line.startswith("![") and "](" in line and line.endswith(")"):
-            if block:
-                st.markdown("\n".join(block))
-                block = []
-            label, filename = line[2:].split("](", 1)
-            figure = output / filename[:-1]
-            if figure.is_file() and figure.resolve().parent == output.resolve():
-                st.image(str(figure), caption=label, use_container_width=True)
-        else:
-            block.append(line)
-    if block:
-        st.markdown("\n".join(block))
-    st.download_button("Download EDA report (.md)", text, file_name="eda_report.md", mime="text/markdown")
+    render_delivery_evidence()
+    root = Path(__file__).parents[1]
+    for title, path in (
+        ("Executed V2 EDA tables and figures", root / "backend/src/eda/output/final_v2/report.md"),
+        ("Current V2 classification report", root / "docs/FINAL_ANALYSIS_V2.md"),
+    ):
+        with st.expander(title):
+            if not path.is_file():
+                st.info("The generated report is unavailable. Run the documented V2 workflow.")
+                continue
+            text = path.read_text(encoding="utf-8")
+            for block in text.split("\n\n"):
+                if block.startswith("![") and "](" in block:
+                    for line in block.splitlines():
+                        if line.startswith("![") and line.endswith(")"):
+                            label, name = line[2:].split("](", 1)
+                            image = (path.parent / name[:-1]).resolve()
+                            if image.parent == path.parent.resolve() and image.is_file():
+                                st.image(str(image), caption=label, use_container_width=True)
+                else:
+                    st.markdown(block)
+            st.download_button("Download " + path.name, text, file_name=path.name, key=str(path))
 
 
 def ask(mart):
     heading("Ask the Analysis", "Ask about the selected mart and create a source-aware research note.")
-    st.info("Questions use mart definitions, available Gold summaries, and the current V1 ML evaluation when available.")
+    st.info("Questions use mart definitions, available Gold summaries, and the current V2 youth-classification evaluation when available.")
 
     st.subheader("Suggested questions")
     cols = st.columns(3)
@@ -158,7 +150,9 @@ def ask(mart):
         if cols[i].button(suggestion, key=f"suggest_{mart.key}_{i}", use_container_width=True):
             st.session_state[f"question_{mart.key}"] = suggestion
     question = st.text_area("Your question", key=f"question_{mart.key}", placeholder="Ask about definitions, coverage, or what the evidence can support…", height=96)
-    scope = (question,)
+    ml_context = safe_summary() if mart.key == "youth" else None
+    scope = (question, ml_context.get("input_sha256") if ml_context else None,
+             tuple(ml_context.get("feature_sets", {})) if ml_context else ())
     report_key = f"report_{mart.key}"
     if st.button("Generate Report", type="primary", use_container_width=True):
         st.session_state.pop(report_key, None)
@@ -187,7 +181,7 @@ def ask(mart):
                         except DataUnavailable as exc:
                             st.warning("Q3b–Q7 distribution is unavailable: " + str(exc))
                     response = generate_answer(evidence(mart, question, gold_summaries=gold_summaries,
-                                                        ml_summary=safe_summary() if mart.key == "youth" else None))
+                                                        ml_summary=ml_context))
                 except LocalModelUnavailable as exc:
                     st.error(str(exc))
                 else:
@@ -214,8 +208,6 @@ if st.session_state.page == "Mart Overview":
     overview(mart)
 elif st.session_state.page == "EDA Report":
     eda_page()
-elif st.session_state.page == "Youth Clusters":
-    render_clusters()
 elif st.session_state.page == "Machine Learning":
     render_models()
 else:

@@ -317,7 +317,7 @@ def report(frames, output):
         "![Interruption response time](interruption_rt.png)" if (output / "interruption_rt.png").exists() else "No interruption chart: no rows.",
         "The experiment has no documented age. Pre/post changes are paired within participant and task; group comparisons are descriptive.",
         "## Mining readiness scatter", "![Usage scatter](usage_scatter.png)",
-        "Each bubble is an age × hour-band aggregate, sized by count. It reveals coverage and concentration. A scatter plot alone cannot select the number of clusters; choose features and K using training-only validation after this EDA.",
+        "Each bubble is an age/hour-band aggregate, sized by count. It reveals coverage and concentration; it does not establish a causal association.",
         "## Interpretation and limitations",
         "This EDA identifies distributions, missingness, invalid values and descriptive patterns. Cross-study joins are group comparisons, not joined people. Reported associations cannot establish causation. Survey weights are not applied in this unweighted exploratory report.",
     ]

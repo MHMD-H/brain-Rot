@@ -6,6 +6,7 @@
 # Python artifacts
 .venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
 .ipynb_checkpoints/
 
@@ -23,11 +24,9 @@ data/*
 Thumbs.db
 .DS_Store
 
-backend/src/model/nature_cognitive/data/
-backend/src/model/nature_cognitive/artifacts/*.joblib
 backend/src/eda/output/
-backend/src/preprocessing/output/
-backend/src/model/youth_clustering/output/
-backend/src/model/youth_clustering/legacy_experiments/artifacts/
-backend/src/model/final_mart_prediction/legacy_experiments/artifacts/
 catboost_info/
+
+# Private generated model artifacts
+*.joblib
+*.local.csv

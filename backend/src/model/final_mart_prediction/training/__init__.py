@@ -1,1 +1,1 @@
-"""Training entry points for final-mart experiments."""
+"""Current V2 classifier training entry points."""

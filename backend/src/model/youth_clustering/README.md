@@ -1,5 +1,0 @@
-# Current V1 youth K-Means
-
-Run `python backend/src/model/youth_clustering/final_v1_kmeans.py` against the validated 55-column `final-mart-V1.csv`. Its three experiments are all scenario rows with baseline features; all rows with match flags in a fixed K=2 linked/unlinked exploration; and fully matched rows using the historical `chosen_eleven` feature selection (nine numeric measures plus country and gender). The last set differs from supervised Priority 2. K=2..5 is searched for the other two, selected by sampled silhouette. Results and fitted pipelines are in ignored local `output/final_v1/`, and the [single current report](../../../../docs/FINAL_ANALYSIS.md) documents them alongside supervised models.
-
-This is unsupervised, descriptive clustering. Row counts are scenario counts; a youth may appear in different clusters when scenarios differ. The linkage run includes match flags as inputs, so its split reflects those flags. No test accuracy or inference that independent-source participants are the same people is warranted. Older scripts and results are preserved under `legacy_experiments/`.

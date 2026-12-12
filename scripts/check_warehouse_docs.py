@@ -55,7 +55,9 @@ def check():
     original = subprocess.check_output(["git", "show", "HEAD:sql/gold/008_five_source_final_mart.sql"], cwd=ROOT).decode("utf-8-sig")
     if len(names) != 62 or len(set(names)) != 62 or names != lineage or names != projection(current):
         failures.append("62-field SQL/catalog/lineage disagreement")
-    if names[:55] != projection(original):
+    # HEAD may already contain the committed 62-column expansion. Compare the
+    # preserved prefix, rather than requiring HEAD itself to be a 55-column view.
+    if len(projection(original)) < 55 or names[:55] != projection(original)[:55]:
         failures.append("Original 55-field SQL projection changed")
     for rel in ("sql/silver/flash_eurobarometer_579/004_age_cohort_views.sql", "sql/gold/flash_eurobarometer_579/004_age_reporting_views.sql", "sql/gold/008_five_source_final_mart.sql", "sql/gold/009_validate_final_mart_features.sql"):
         if "youth_first_smartphone" in (ROOT / rel).read_text(encoding="utf-8-sig"):

@@ -1,4 +1,4 @@
-"""Regularized proportional-odds logistic regression for three ordered classes."""
+"""Regularized cumulative-logit estimator; current supervised tasks use two classes."""
 
 import numpy as np
 from scipy.optimize import minimize
@@ -69,17 +69,3 @@ class OrdinalLogistic(BaseEstimator, ClassifierMixin):
 
     def predict(self, X):
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
-
-
-if __name__ == "__main__":
-    import argparse
-    from pathlib import Path
-    from training import run
-
-    parser = argparse.ArgumentParser(description="Train and evaluate both ordinal-logistic feature sets")
-    parser.add_argument("--input", required=True)
-    parser.add_argument("--output", type=Path,
-                        default=Path(__file__).resolve().parent / "output_three_class" / "ordinal_only")
-    args = parser.parse_args()
-    report = run(args.input, args.output, algorithms=("ordinal_logistic",))
-    print(f"Ordinal comparisons complete. Report: {args.output / 'report.md'}")

@@ -2,9 +2,6 @@
 
 KEY = "fl579_youth_respondent_id"
 TARGET = "youth_perceived_impact_ordinal"
-MODEL_TARGET = "q7_three_class"
-TARGET_MAP = {1: 1, 2: 1, 3: 2, 4: 3, 5: 3}
-CLASS_NAMES = {1: "positive", 2: "neutral", 3: "negative"}
 FLAGS = ("parent_matched", "ukhls_matched", "mendeley_matched", "interruption_matched")
 COLUMNS = (
     "final_mart_id", "fl579_youth_mart_id", KEY, "age_years", "country",
@@ -17,7 +14,6 @@ COLUMNS = (
     "interruption_avg_accuracy_delta", "rt_first_tertile_seconds", "rt_second_tertile_seconds",
     *FLAGS,
 )
-YOUTH_NUMERIC = ("youth_social_media_hours",)
 YOUTH_NOMINAL = ("country", "gender_group")
 INTEGRATED_NUMERIC = (
     "parent_avg_total_screen_hours", "ukhls_avg_loneliness_score",
@@ -25,15 +21,6 @@ INTEGRATED_NUMERIC = (
     "mendeley_avg_rspan_score", "interruption_avg_post_rt_seconds",
     "interruption_avg_accuracy_delta",
 )
-BASELINE = YOUTH_NUMERIC + YOUTH_NOMINAL
-INTEGRATED = YOUTH_NUMERIC + INTEGRATED_NUMERIC + YOUTH_NOMINAL
 SEED = 42
 TEST_FRACTION = .2
 FOLDS = 3
-
-
-if __name__ == "__main__":
-    import json
-    print(json.dumps({"target_mapping": TARGET_MAP, "class_names": CLASS_NAMES,
-                      "baseline_features": BASELINE, "integrated_features": INTEGRATED,
-                      "seed": SEED, "test_fraction": TEST_FRACTION, "cv_folds": FOLDS}, indent=2))

@@ -12,11 +12,11 @@
 | Lineage | Per-source LINEAGE.md and all-field final lineage CSV | documented; unresolved source/codebook assumptions flagged |
 | Gold feature description | All 62 final fields plus physical column/constraint and SQL object inventories | complete documentation of implemented meanings; unverified items labeled |
 | Reports sources→Gold, semantic layer, joins/rules | ARCHITECTURE, INTEGRATION, FINAL_MART and per-source eight-section documents | documented in one canonical format |
-| Final flat dataset | 62-column SQL view with unchanged V1 prefix and row grain; user export pending | pending_live; no new CSV generated |
-| EDA | Source/combined EDA code, report, local notebook, charts and interactive page | implemented / historical outputs; current executed Notebook bundle pending |
-| ML / DL / AI model | Three supervised model families and K-Means; V1 reports/artifacts | existing outputs retained; no new-feature training or accuracy claim |
+| Final flat dataset | Complete 62-column V2 local export: 23,553 scenarios / 10,047 youths; original contents match V1 apart from regenerated surrogate IDs | local_verified; live SQL reconciliation still pending |
+| EDA | Executed V2 notebook with saved outputs, CSV/PNG artifacts, duration-Q7 plot and interactive V2 page | local_verified; full/incomplete linkage, scenario/youth grain, repetition and new fields |
+| ML / DL / AI model | Three all-youth representations x three feature sets x three algorithms (27 comparisons); current V2 artifacts only | local_verified: 27 pipelines and prepared CSVs; executed evaluation notebook, PNG/CSV evidence and paired intervals; numeric literature benchmark pending |
 | Interactive BI | Streamlit pages and local LLM integration | implemented; fresh visual/device checks pending |
-| Python, SQL, CSV | SQL extension and distributed documentation; no Python enrichment | SQL implemented; execution pending |
+| Python, SQL, CSV | SQL extension, V2 EDA, organized preprocessing, training/evaluation and private prepared cohort CSVs | local downstream execution; no Python source enrichment; live SQL checks pending |
 | Complete Google Colab script/notebook | EDA notebooks exist, not end-to-end warehouse orchestration | missing as a complete raw-to-model Colab deliverable |
 | Paper Draft | New paper exists externally; prior repo draft preserved | not edited; professor announcement excludes draft from final project grading |
 | Zotero / IEEE / research literature | Supplied research package includes bibliography exports and manuscript | separate paper checks; no claim of complete compliance |
@@ -30,8 +30,8 @@ The [navigation index](../../docs/WAREHOUSE_INDEX.md) points to each dataset's d
 1. Execute and archive current source and Gold validation outputs on main-db, including new Gold 009 checks and pre/post scenario reconciliation.
 2. Verify Mendeley source/publication/license, gender coding and CRT meaning; justify CRT-to-RT group matching or revise the analysis design separately.
 3. Resolve partial battery wording/routing before interpreting those selected answers.
-4. Validate and capture a named 62-column SQL export after the user runs the warehouse.
+4. Archive live SQL validation alongside the already verified complete 62-column local export; named headers are preferred.
 5. Provide a truly end-to-end Colab deliverable if required literally; provide full raw Sparse Union or obtain an accepted alternative.
-6. Execute final EDA notebooks and frontend checks; any expanded-feature model comparison needs a new leakage-aware training protocol and independent evidence.
+6. V2 offline EDA/Notebook code cells are executed and a shared-youth training protocol is implemented; V2 page/inference migration is tested with AppTest; live local-LLM connectivity and full browser/device checks remain separate.
 
 No Deep Learning model is mandatory when the required alternative Machine Learning model exists. A score above 90% is not a stated acceptance condition.

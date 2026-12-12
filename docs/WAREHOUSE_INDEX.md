@@ -22,5 +22,6 @@ Shared source scripts have separate youth/parents or Mendeley/interruption docum
 - [Feature derivations: activities and screen-time difference](../sql/silver/flash_eurobarometer_579/docs/youth/FEATURE_EXPANSION.md)
 - [SQL validation boundary](../sql/gold/docs/final_mart/VALIDATION.md)
 - [Analytical handoff](../sql/gold/docs/ANALYTICAL_HANDOFF.md)
+- [Executed V2 model comparisons](FINAL_ANALYSIS_V2.md)
 
-New derived Smartphone features were withdrawn. Original source SD3 data is preserved in raw/typed source tables. Preprocessing, loaders, model feature contracts and notebooks are left at their original tracked versions; no Python enrichment or new export is provided. The user will run the SQL pipeline and extract the final mart. Old generated centralized docs, stale local audits and the old documentation archive were removed; prior tracked versions remain in Git history.
+New derived Smartphone features were withdrawn. Original source SD3 data is preserved in raw/typed source tables. The full local V2 export has been verified: 62 columns, 23,553 scenarios, 10,047 youths. Downstream V2 EDA and modeling now use [the organized preprocessing protocol](../backend/src/model/final_mart_prediction/preprocessing/V2_PROTOCOL.md), retaining the existing transformation policy. Only current V2 fitted artifacts are retained. Live SQL reconciliation is still pending. Old centralized duplicate docs remain removed; prior tracked versions are in Git history.

@@ -1,46 +1,56 @@
 # EDA, model and dashboard handoff
 
-**Version:** V2 warehouse / V1 fitted experiments. **Status:** SQL features defined; user export pending; models and preprocessing unchanged.
+**Version:** Current V2 warehouse and downstream experiments. **Status:** complete local export verified; offline EDA executed; three all-youth representation protocol implemented. Live SQL reconciliation remains pending.
 
 ## 1. Purpose and scope
 
-Explain what analytical results actually exist and how the warehouse is handed to downstream code. The seven new fields are candidate predictors. No claim that they improve Accuracy has been measured.
+Explain the warehouse-to-model handoff. V2 compares the seven new fields in explicit feature blocks. Improvement must be read per cohort/algorithm from the recorded CV and test results, not assumed for all models.
 
 ## 2. EDA inputs and outputs
 
 `backend/src/eda/run_eda.py` reads the final and five source Gold views and writes aggregate tables, PNG figures and a Markdown report. The historical 2026-12-02 SQL EDA reported 30,543 final rows; the historical V1 local export represents 23,553 rows / 10,047 youths. These are different snapshots; do not mix denominators.
 
-The existing backup Notebook and loader have been restored to their original tracked versions. They are not adapted to the new 62-column export. The user will run the warehouse and choose a downstream adaptation separately. No fresh executed Notebook or end-to-end Colab workflow is claimed.
+`backend/src/eda/final_mart_v2_eda.py` and the updated backup Notebook validate the 62-column offline export. Executed outputs separate scenario and unique-youth grains, full/incomplete linkage, repetition, missingness, demographics, activity hours and Q7. Notebook code cells ran locally; this is not an end-to-end Colab warehouse workflow. Descriptive EDA never supplies fitted preprocessing statistics to supervised training.
 
 ## 3. Supervised data contract
 
-Current training is `backend/src/model/final_mart_prediction/training/train_final_mart_v1.py`. Models are Ordinal Logistic with two ordered classes, XGBoost and CatBoost. Historical binary labels are positive Q7 1/2 vs negative 4/5; neutral excluded. Fully matched V1 sample: 2,367 distinct age18 youths / 10,526 scenarios; 1,893 train and 474 test youths.
+Current V2 training is `backend/src/model/final_mart_prediction/training/train_final_mart_v2.py`. Models are binary Ordinal Logistic, XGBoost and CatBoost. Binary labels remain positive Q7 1/2 vs negative 4/5; neutral/missing excluded. The complete binary population has 6,579 youths / 15,161 scenarios; fully matched has 2,367 age18 youths / 10,526 scenarios.
 
-Baseline uses hours/country/gender. Historical Priority 2 uses those plus 25 additional youth answers and seven external summaries (35 source columns total). V2 adds seven warehouse columns but does not alter either fitted contract. Reusing a saved V1 model with 35 selected fields is not retraining it on V2 candidate fields.
+V2 feature blocks are baseline 3, expanded youth 35, and integrated 42. See [the exact V2 protocol](../../../backend/src/model/final_mart_prediction/preprocessing/V2_PROTOCOL.md).
 
 ## 4. Preprocessing, split and evaluation
 
-Split by youth before fitting preprocessing. Keep all scenarios for a youth together in outer and CV splits; fit imputation/encoding/scaling inside training folds. Existing evaluation averages scenario probabilities and gives one vote per youth, but fitting uses repeated rows unweighted. New analysis should explicitly compare one-row or inverse-scenario weighting policies.
+All scenarios are compared to two one-row-per-youth variants: distinct-unit means and one intact source scenario without averaging. All include full/incomplete linkage. Stable answers retain one value; cognition means count distinct CRT groups and interruption means distinct group/task units. Intact-row selection uses a target-independent seed-42 hash of original youth ID / CRT group / task. Shared respondent outer/CV assignments stay unchanged. Median/one-hot remains fold-local; only ordinal adds scaling and the original hours spline. Scenario evaluation averages probabilities per youth; training retains existing row weighting. Single-row variants remove unequal multiplicity. Inverse-scenario weighting is not implemented.
 
 
-To isolate external context, compare youth-only expanded vs identical youth fields plus external summaries on the same cohort/split, then add new candidate fields as a separately defined block. Historical Ablation uses a different split from the final run and must be labeled independently.
+To isolate external context, compare expanded youth fields against identical youth fields plus external summaries on the same cohort/split. The delivery evidence includes these paired comparisons and conditional bootstrap intervals.
 
 ## 5. Actual recorded results
 
-The retained [V1 results report](../../../docs/FINAL_ANALYSIS.md) records held-out Accuracy 60.76/69.83% for Ordinal baseline/integrated, 61.81/71.10% for XGBoost, and 59.92/71.94% for CatBoost; CatBoost integrated Macro F1 is 70.71%. These are local-export results, not current SQL-reconciled scores or V2 results.
+The [V2 report](../../../docs/FINAL_ANALYSIS_V2.md) records the current 27-comparison
+design (three all-youth representations x three feature sets x three algorithms).
+All share the same training and test youths. Compare CV-selected candidates;
+the maximum observed test score is not a selection rule. Saved-model acceptance
+checks accompany the completed results. All 27 saved pipelines reproduce their
+recorded predictions/metrics, all prepared CSV values match their reconstructed
+frames, all 9 final ordinal fits converged, and sixteen current-workflow automated tests pass.
 
-Current K-Means implementation uses in-sample scenario clustering, not held-out accuracy: baseline K2 Silhouette .346; linkage-flag K2 .476; historical chosen-eleven integrated K4 .316. Inclusion of match flags makes linkage separation partly built in. Do not call these supervised prediction scores or mix them with a different 35-column K5 run.
+
 
 ## 6. Dashboard and LLM
 
-`frontend/app.py` provides Mart Overview, EDA Report, Ask the Analysis, Youth Clusters and Machine Learning. The existing frontend still references the historical V1 CSV/artifacts by its documented paths; the V2 file does not silently replace them. Update frontend configuration only with a separately reconciled data/model handoff.
+`frontend/app.py` provides Mart Overview, EDA Report, Ask the Analysis and Machine Learning. The current interface reads the V2 audit/source fingerprint, all three all-youth representations and the 27 saved evaluations. Hypothetical prediction uses the selected saved V2 pipeline and defaults from training rows only; activity inputs and the signed screen-time difference are supported. Obsolete artifacts and historical trainers have been removed from the active project.
 
 Live Gold charts require validated read-only SQL connectivity. Model pages require trusted fitted artifacts and corresponding audit files. Ollama receives allowlisted aggregate definitions/results and hypothetical predictions, not respondent-level rows; it does not train the models. Test missing SQL/model/CSV/LLM states and input code/range validity before presenting the app.
 
 ## 7. Execution evidence
 
-SQL projection and documentation static checks are documented in [VALIDATION.md](final_mart/VALIDATION.md). The prior V1 models and scores were not re-run. See [RUNBOOK.md](../../docs/RUNBOOK.md) for source/export/schema handling and [FINAL_MART.md](final_mart/README.md) for target semantics.
+SQL projection and static checks are documented in [VALIDATION.md](final_mart/VALIDATION.md). The complete local V2 input is 23,553 scenarios / 10,047 youths / 62 columns, with its hash retained in every run. Prepared cohort CSVs, assignments, CV candidates, predictions, metrics and pipelines are local under `testing_evaluation/v2_run/`. Notebook code cells ran successfully; ten automated tests passed, including historical split membership and transformation equivalence. See [RUNBOOK.md](../../docs/RUNBOOK.md) and [the mart contract](final_mart/README.md).
 
 ## 8. Paper and delivery boundary
 
 The paper should reference actual executed Notebook-generated tables and figures from the chosen snapshot. Literature must cover each actual dataset, with provenance and version differences stated. Mendeley source identity, incomplete question labels and external tier matches remain limitations. The paper draft is outside the implementation changes in this task; no AI-authored manuscript text was added.
+
+## Delivery evidence
+
+The [evaluation guide](../../../backend/src/model/final_mart_prediction/testing_evaluation/README.md) links executed EDA/evaluation notebooks, PNG figures, catalogs, full metrics, paired feature-block comparisons and interpretation limits. The frontend exposes these downloads. The literature numeric benchmark is still marked pending; no unverified paper score is reported.

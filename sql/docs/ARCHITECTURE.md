@@ -20,7 +20,6 @@ flowchart TD
   M --> F["Final youth-by-scenario mart"]
   M --> E["Source-specific EDA and BI"]
   F --> P["Grouped-youth supervised evaluation"]
-  F --> K["Exploratory scenario clustering"]
 ```
 
 Bronze is source-preserving, not one artificially joined table. UKHLS is a raw-line landing table because the supplied export exceeds SQL Server's ordinary physical-column limit. A complete raw Sparse Union requested literally in the course prompt is not implemented; the existing age-only UNION is a curated cohort comparison, not a full raw data lake union.
@@ -39,7 +38,7 @@ The FL579 physical facts primarily hold respondent linkage and weights; the repo
 
 ## 4. New feature placement
 
-Seven activity and total-screen fields are derived in Silver cohort 004, projected in youth Gold 004 and appended by final Gold 008. No Smartphone-derived field remains. Raw tables, preprocessing, model contracts and notebooks are unchanged. The user will execute SQL and extract the revised mart.
+Seven activity and total-screen fields are derived in Silver cohort 004, projected in youth Gold 004 and appended by final Gold 008. No Smartphone-derived field remains. Raw tables are unchanged. The complete local V2 export is verified, and offline EDA plus three all-youth modeling representations now use the 62-column contract. Original transformation policies are retained. Live database reconciliation remains pending.
 
 Source fields already exist in Bronze and typed Silver. Silver cohort view 004 derives the seven deterministic features. Youth Gold reporting view 004 projects them. Final Gold 008 appends them after the original 55 fields. No ingestion or physical Bronze change is needed. No join predicate or target code changes.
 

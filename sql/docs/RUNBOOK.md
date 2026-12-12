@@ -46,7 +46,12 @@ Run source validators after each load/transform/populate phase and stop on defec
 
 ## 4. SQL export and downstream boundary
 
-After validation, export `gold.v_five_source_final_mart` with all 62 named columns. The user will run/extract this output. No Python enrichment script is included. Original 55-column preprocessing, model contracts and notebooks are unchanged; adapt downstream consumers separately when choosing a new training experiment.
+After validation, export `gold.v_five_source_final_mart` with all 62 named columns. No Python enrichment script is needed. The supplied complete headerless V2 export has been verified locally against the explicit 62-column contract. Run `backend/src/eda/final_mart_v2_eda.py`, then `backend/src/model/final_mart_prediction/training/train_final_mart_v2.py --catboost-cpu` for the downstream protocol. The active loader uses the explicit V2 schema. Local verification does not replace live SQL validation.
+
+For an existing deployment, `sql/gold/010_retire_obsolete_analysis_view.sql`
+removes the retired analytical view without rebuilding source marts or changing
+fact rows. This one-time cleanup is not a model-training step and has not been
+executed as part of the local project cleanup.
 
 ## 5. Documentation and static checks
 
@@ -54,7 +59,7 @@ Run `python scripts/check_warehouse_docs.py` to inspect layer-local links, sourc
 
 ## 6. Rollback and data safety
 
-Use Git history/diff for the prior three view definitions, apply them in dependency order only in the intended instance, and validate dependent consumers. Keep V1 files and fitted artifacts intact. Do not truncate source tables to undo a reporting-view addition. Keep separate snapshot filenames; old model audit hashes must continue to identify the files that actually produced the scores.
+Use Git history/diff for the prior three view definitions, apply them in dependency order only in the intended instance, and validate dependent consumers. Preserve the current source export and verified fitted artifacts. Do not truncate source tables to undo a reporting-view addition. Keep separate snapshot filenames; old model audit hashes must continue to identify the files that actually produced the scores.
 
 ## 7. Evidence capture
 
