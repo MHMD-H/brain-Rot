@@ -1,0 +1,6 @@
+object,kind,definition_file
+silver.ukhls_rejected_records,TABLE,sql/silver/brain-Rot-Phase2-Silver-UKHLS/silver/001_create_silver_ukhls.sql
+silver.ukhls_person_wave,TABLE,sql/silver/brain-Rot-Phase2-Silver-UKHLS/silver/001_create_silver_ukhls.sql
+silver.ukhls_transformation_log,TABLE,sql/silver/brain-Rot-Phase2-Silver-UKHLS/silver/002_transform_silver_ukhls.sql
+silver.data_quality_results,TABLE,sql/silver/brain-Rot-Phase2-Silver-UKHLS/silver/003_validate_silver_ukhls.sql
+silver.v_ukhls_16_18,VIEW,sql/silver/brain-Rot-Phase2-Silver-UKHLS/silver/004_age_cohort_view.sql

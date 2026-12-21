@@ -279,7 +279,6 @@ GO
 --   - Loneliness & Isolation profiling
 --   - Demographic breakdowns with conformed dimension keys
 --   - GHQ-12 mental health bands
---   - Feature matrix for clustering (K-Means, hierarchical)
 --   - Categorical fields for Association Rule Mining (Apriori/FP-Growth)
 --   - Weighted statistical analysis
 -- ============================================================================
@@ -306,7 +305,7 @@ CREATE TABLE gold.loneliness_trends_mart (
     isolation_key               TINYINT NOT NULL,
     ghq_severity_key            TINYINT NOT NULL,
 
-    -- ===== Core Measures (Numeric for Clustering & Statistical Analysis) =====
+    -- ===== Core Measures (Numeric for Statistical Analysis) =====
     age                         INT NULL,
     birth_year                  INT NULL,
     net_monthly_income          DECIMAL(18,4) NULL,

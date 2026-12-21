@@ -6,10 +6,8 @@ This repository contains the SQL Server scripts and project documentation for th
 
 ```text
 frontend/          Streamlit mart, EDA, and local LLM interface
-backend/src/apis/  Future backend API source code
 backend/src/eda/  Reproducible final-mart EDA report generator
-backend/src/preprocessing/  Exploratory final-mart feature preparation
-backend/src/model/youth_clustering/  FL579 youth K-Means training and evaluation
+backend/src/model/final_mart_prediction/  Supervised Q7 prediction and evaluation
 sql/setup/         Shared database and schema setup scripts
 sql/bronze/        Source ingestion scripts
 sql/silver/        Cleaning and validation scripts
@@ -22,12 +20,12 @@ The empty directories contain `.gitkeep` files so Git can retain them. Do not co
 
 ## Initialize a local SQL Server database
 
-Create an empty local database (for example, `BrainRot_DEV`) in SQL Server Management Studio (SSMS). Open `sql/setup/001_initialize_warehouse.sql` in a new query window, select that database from the database dropdown, and execute the entire script. The script uses the selected existing database; it does not create one. Do not run it against `master`.
+Create the intended development database named `main-db` in SQL Server Management Studio (SSMS). The scripts explicitly use `[main-db]`; selecting another database in SSMS does not override their `USE` statements. Review the [execution runbook](sql/docs/RUNBOOK.md) before running setup or destructive full-refresh scripts. Use the incremental view-only workflow for an existing warehouse.
 
-The final verification queries should return three schemas (`bronze`, `silver`, `gold`), four metadata tables, and a row count of zero for each table on a fresh database. Run the script a second time to confirm that the same tables remain and their row counts are unchanged. Apply later numbered setup scripts in order.
+The SQL final mart has **62 columns**: the original 55 plus seven activity and screen-pattern fields. Smartphone-derived additions were withdrawn. The complete local V2 export was verified at 23,553 scenarios / 10,047 youths. Offline V2 EDA and three all-youth ML representations are documented in [the model workflow](backend/src/model/final_mart_prediction/README.md). Original transformation policies are preserved; obsolete experiments and artifacts have been removed. Live database reconciliation is still pending.
 
 # Professor deliverables
 
-See [deliverables and current status](docs/PROFESSOR_DELIVERABLES.md) for the five-mart lineage, Gold measures, validation evidence, and EDA status. Generate the new EDA report from the six Gold views using [backend/src/eda/README.md](backend/src/eda/README.md). The earlier source-specific clustering artifacts have been retired.
+See [deliverables and current status](sql/docs/DELIVERABLES.md) for the five-mart lineage, Gold measures, validation evidence, and EDA status. Generate the new EDA report from the six Gold views using [backend/src/eda/README.md](backend/src/eda/README.md).
 
-The [professor evidence bundle](docs/professor/README.md) groups the Bronze, Silver, and Gold source documentation under `docs/`. The [Streamlit interface reference](frontend/docs/README.md) keeps page content and report rules with the frontend.
+The [canonical warehouse documentation](docs/WAREHOUSE_INDEX.md) replaces the old overlapping source narratives and professor bundle. It contains one uniform Bronze/Silver/Gold/Lineage set for each of the five datasets, all-field catalogs, semantic definitions, integration rules, validation status and run instructions. Old generated centralized docs and archives have been removed; source documentation now lives beside each dataset in each SQL layer. The [Streamlit interface reference](frontend/docs/README.md) covers app-specific behavior.

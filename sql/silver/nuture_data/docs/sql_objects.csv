@@ -1,0 +1,12 @@
+object,kind,definition_file
+silver.nature_cleaning_rules,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_rejected_rows,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_transformation_log,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_participant_questionnaire,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_task_results,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_trial_records,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.nature_mendeley_survey,TABLE,sql/silver/nuture_data/001_create_nature_silver_tables.sql
+silver.transform_nature_silver,PROCEDURE,sql/silver/nuture_data/002_transform_nature_silver.sql
+silver.validate_nature_silver,PROCEDURE,sql/silver/nuture_data/003_validate_nature_silver.sql
+silver.v_nature_mendeley_age_18,VIEW,sql/silver/nuture_data/004_age_cohort_view.sql
+silver.v_nature_interruption_join_fields,VIEW,sql/silver/nuture_data/004_age_cohort_view.sql

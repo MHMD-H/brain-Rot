@@ -1,0 +1,8 @@
+object,kind,definition_file
+bronze.load_nature_bronze,PROCEDURE,sql/bronze/nature_cognitive/load/002_load_nature_bronze.sql
+bronze.nature_ingestion_log,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql
+bronze.nature_q_raw,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql
+bronze.nature_acc_raw,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql
+bronze.nature_ddm_raw,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql
+bronze.nature_rt_raw,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql
+bronze.nature_mendeley_raw,TABLE,sql/bronze/nature_cognitive/tables/001_create_nature_bronze_tables.sql

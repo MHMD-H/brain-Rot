@@ -1,0 +1,4 @@
+object,kind,definition_file
+bronze.load_log,TABLE,sql/bronze/flash_eurobarometer_579/table_eb_fl579.sql
+bronze.eb_fl579_youths,TABLE,sql/bronze/flash_eurobarometer_579/table_eb_fl579.sql
+bronze.eb_fl579_parents,TABLE,sql/bronze/flash_eurobarometer_579/table_eb_fl579.sql

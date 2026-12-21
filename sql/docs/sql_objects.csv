@@ -1,0 +1,7 @@
+object,kind,definition_file
+gold.v_five_source_final_mart,VIEW,sql/gold/008_five_source_final_mart.sql
+bronze.source_files,TABLE,sql/setup/001_initialize_warehouse.sql
+bronze.ingestion_log,TABLE,sql/setup/001_initialize_warehouse.sql
+silver.ukhls_transformation_log,TABLE,sql/setup/001_initialize_warehouse.sql
+silver.eb_fl579_transformation_log,TABLE,sql/setup/001_initialize_warehouse.sql
+silver.data_quality_results,TABLE,sql/setup/001_initialize_warehouse.sql

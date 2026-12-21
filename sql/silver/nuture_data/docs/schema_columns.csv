@@ -1,0 +1,93 @@
+layer,object,column,sql_type,null_policy,constraints,definition_file,evidence_status
+silver,silver.nature_cleaning_rules,rule_id,INT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,source_bronze_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,target_silver_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,column_or_metric_name,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,observed_bronze_defect,NVARCHAR(500),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,transformation_rule,NVARCHAR(500),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_cleaning_rules,invalid_or_missing_rule,NVARCHAR(500),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,rejection_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,source_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,target_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,record_identifier,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,rejection_category,VARCHAR(50),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,rejection_reason,NVARCHAR(500),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,raw_row_summary,NVARCHAR(2000),nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_rejected_rows,rejected_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,transform_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,source_name,NVARCHAR(100),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,source_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,target_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,started_at,DATETIME,NOT NULL / key,2(3) NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,finished_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,bronze_rows_read,BIGINT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,silver_rows_accepted,BIGINT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,rows_rejected,BIGINT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,duplicate_rows_removed,BIGINT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,reconciliation_status,VARCHAR(30),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,status,VARCHAR(30),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_transformation_log,message,NVARCHAR(4000),nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,folder_id,INT,NOT NULL / key,NOT NULL PRIMARY KEY,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,interrupt_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,suq_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,bsmars_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_cc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_pos_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_csc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_neg_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_nc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,engage_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,meta_total_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,ld_accuracy_delta,"DECIMAL(10,6)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,pm_accuracy_delta,"DECIMAL(10,6)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,completed_ld_task,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,completed_pm_task,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,tasks_completed_count,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,completion_status,VARCHAR(30),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_participant_questionnaire,loaded_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,folder_id,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,task,VARCHAR(10),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,measure,VARCHAR(10),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,interrupt_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,accuracy,"DECIMAL(10,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,error_rate,"DECIMAL(10,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,drift_rate,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,diffusion_noise,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,decision_bound,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,non_decision_time_sec,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,caution_efficiency_ratio,"DECIMAL(12,6)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_task_results,loaded_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,trial_silver_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,folder_id,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,task,VARCHAR(10),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,interrupt_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,measure,VARCHAR(10),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,trial_number_in_phase,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,stimulus,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,is_response_recorded,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,is_correct,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,is_timeout_missing_rt,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,rt_seconds,"DECIMAL(12,6)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,rt_milliseconds,"DECIMAL(12,3)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_trial_records,loaded_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,participant_id,VARCHAR(50),NOT NULL / key,NOT NULL PRIMARY KEY,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,id_format_type,VARCHAR(20),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,age_years,INT,nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,is_age_missing,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,gender_code,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,gender_label,VARCHAR(20),NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,social_media_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,tv_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,video_games_hours,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,is_videogames_missing,BIT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,total_daily_media_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,mmi_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,dass_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,crt_intuitive_errors,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,crt_reflective_score,INT,NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,rspan_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,n_tlx_av_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,motivation_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked
+silver,silver.nature_mendeley_survey,loaded_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/silver/nuture_data/001_create_nature_silver_tables.sql,DDL inspected; live schema not rechecked

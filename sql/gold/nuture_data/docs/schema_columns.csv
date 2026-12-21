@@ -1,0 +1,83 @@
+layer,object,column,sql_type,null_policy,constraints,definition_file,evidence_status
+gold,gold.nature_build_log,build_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,batch_id,UNIQUEIDENTIFIER,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,source_name,NVARCHAR(100),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,target_table,NVARCHAR(128),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,table_role,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,started_at,DATETIME,NOT NULL / key,2(3) NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,finished_at,DATETIME,nullable or implicit SQL nullability,2(3) NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,rows_loaded,BIGINT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,status,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.nature_build_log,message,NVARCHAR(4000),nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,participant_sk,INT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,folder_id,INT,NOT NULL / key,NOT NULL UNIQUE,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,interrupt_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,suq_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,suq_usage_tier,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,bsmars_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,bsmars_risk_tier,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_cc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_pos_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_csc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_neg_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_nc_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,meta_total_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,engage_score,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,completed_ld_task,BIT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,completed_pm_task,BIT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,tasks_completed_count,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,completion_status,VARCHAR(30),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_participant,created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,task_phase_sk,INT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,task_code,VARCHAR(10),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,task_name,VARCHAR(50),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,measure_phase,VARCHAR(10),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,phase_order,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,is_evaluated_ddm_phase,BIT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_task_phase,created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,respondent_sk,INT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,participant_id,VARCHAR(50),NOT NULL / key,NOT NULL UNIQUE,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,id_format_type,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,age_years,INT,nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,age_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,is_age_missing,BIT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,gender_code,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,gender_label,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,mmi_tier,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_nature_mendeley_respondent,created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,task_perf_fact_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,participant_sk,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,task_phase_sk,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,folder_id,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,interrupt_group,VARCHAR(20),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,accuracy,"DECIMAL(10,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,error_rate,"DECIMAL(10,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,drift_rate,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,diffusion_noise,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,decision_bound,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,non_decision_time_sec,"DECIMAL(12,6)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,caution_efficiency_ratio,"DECIMAL(12,6)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,total_trials_count,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,responded_trials_count,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,timeout_trials_count,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,correct_trials_count,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,mean_rt_seconds,"DECIMAL(12,6)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,mean_rt_milliseconds,"DECIMAL(12,3)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,sd_rt_seconds,"DECIMAL(12,6)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_task_performance,created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,mendeley_fact_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) NOT NULL PRIMARY KEY",sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,respondent_sk,INT,NOT NULL / key,NOT NULL UNIQUE,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,participant_id,VARCHAR(50),NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,social_media_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,tv_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,video_games_hours,"DECIMAL(10,4)",nullable or implicit SQL nullability,NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,is_videogames_missing,BIT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,total_daily_media_hours,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,mmi_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,dass_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,crt_intuitive_errors,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,crt_reflective_score,INT,NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,rspan_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,n_tlx_av_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,motivation_score,"DECIMAL(10,4)",NOT NULL / key,NOT NULL,sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_nature_mendeley_cognition,created_at,DATETIME,NOT NULL / key,2(3) NOT NULL DEFAULT SYSUTCDATETIME(),sql/gold/nuture_data/001_create_nature_gold_tables.sql,DDL inspected; live schema not rechecked

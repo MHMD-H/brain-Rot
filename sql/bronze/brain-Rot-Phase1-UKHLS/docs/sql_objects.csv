@@ -1,0 +1,6 @@
+object,kind,definition_file
+bronze.load_uk_indresp,PROCEDURE,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/load/load_bronze_uk_indresp.sql
+bronze.uk_indresp_raw,TABLE,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql
+bronze.v_uk_indresp_load,VIEW,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql
+bronze.source_files,TABLE,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql
+bronze.ingestion_log,TABLE,sql/bronze/brain-Rot-Phase1-UKHLS/bronze/tables/create_bronze_uk_indresp.sql

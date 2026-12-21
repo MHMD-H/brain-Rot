@@ -1,0 +1,25 @@
+layer,object,column,sql_type,null_policy,constraints,definition_file,evidence_status
+gold,gold.dim_eb_youths_participants,participant_key,BIGINT,NOT NULL / key,"IDENTITY(1,1) PRIMARY KEY",sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_youths_participants,participant_id,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_youths_participants,iso_country_code,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_youths_participants,country_label,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_youths_participants,interview_language,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,fact_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) PRIMARY KEY",sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,participant_key,BIGINT,NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,participant_id,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,weight_w1,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,weight_w87,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,weight_w5,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_youths_survey,weight_w6,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_parents_participants,participant_key,BIGINT,NOT NULL / key,"IDENTITY(1,1) PRIMARY KEY",sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_parents_participants,participant_id,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_parents_participants,iso_country_code,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_parents_participants,country_label,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.dim_eb_parents_participants,interview_language,NVARCHAR(255),nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,fact_id,BIGINT,NOT NULL / key,"IDENTITY(1,1) PRIMARY KEY",sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,participant_key,BIGINT,NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,participant_id,NVARCHAR(255),NOT NULL / key,NOT NULL,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,weight_w1,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,weight_w87,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,weight_w5,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked
+gold,gold.fact_eb_parents_survey,weight_w6,"DECIMAL(20,16)",nullable or implicit SQL nullability,,sql/gold/flash_eurobarometer_579/001_gold_star_schema_and_marts.sql,DDL inspected; live schema not rechecked

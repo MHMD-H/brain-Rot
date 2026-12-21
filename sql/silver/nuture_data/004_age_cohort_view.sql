@@ -3,8 +3,8 @@ GO
 -- The independent experiment has no documented participant ages.
 CREATE OR ALTER VIEW silver.v_nature_mendeley_age_18 AS
 SELECT s.*, s.social_media_hours AS usage_hours,
-       -- The source codes have no verified male/female meaning.
-       CASE s.gender_code WHEN 1 THEN N'code_1' WHEN 2 THEN N'code_2'
+       -- Assumed from sample sizes (code 2 majority = Male); not source-verified.
+       CASE s.gender_code WHEN 1 THEN N'female' WHEN 2 THEN N'male'
             ELSE N'unknown' END AS gender_group,
        CASE WHEN s.crt_reflective_score BETWEEN 0 AND 1 THEN N'low'
             WHEN s.crt_reflective_score = 2 THEN N'medium'

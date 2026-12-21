@@ -10,10 +10,42 @@ SELECT s.*, s.iso_country_code AS country,
            OR LTRIM(RTRIM(s.response_sd1)) LIKE N'None of the above%'
            THEN N'other_or_undisclosed'
          ELSE N'unknown' END AS gender_group,
+       CASE WHEN s.response_q3_1_hr BETWEEN 0 AND 24
+                 AND s.response_q3_1_min BETWEEN 0 AND 60
+                 AND s.response_q3_1_hr*60+s.response_q3_1_min <= 1440
+            THEN CAST(s.response_q3_1_hr + s.response_q3_1_min/60.0 AS DECIMAL(10,4)) END AS youth_study_hours_school_day,
+       CASE WHEN s.response_q3_3_hr BETWEEN 0 AND 24
+                 AND s.response_q3_3_min BETWEEN 0 AND 60
+                 AND s.response_q3_3_hr*60+s.response_q3_3_min <= 1440
+            THEN CAST(s.response_q3_3_hr + s.response_q3_3_min/60.0 AS DECIMAL(10,4)) END AS youth_messaging_hours_school_day,
+       CASE WHEN s.response_q3_4_hr BETWEEN 0 AND 24
+                 AND s.response_q3_4_min BETWEEN 0 AND 60
+                 AND s.response_q3_4_hr*60+s.response_q3_4_min <= 1440
+            THEN CAST(s.response_q3_4_hr + s.response_q3_4_min/60.0 AS DECIMAL(10,4)) END AS youth_video_hours_school_day,
+       CASE WHEN s.response_q3_5_hr BETWEEN 0 AND 24
+                 AND s.response_q3_5_min BETWEEN 0 AND 60
+                 AND s.response_q3_5_hr*60+s.response_q3_5_min <= 1440
+            THEN CAST(s.response_q3_5_hr + s.response_q3_5_min/60.0 AS DECIMAL(10,4)) END AS youth_gaming_hours_school_day,
+       CASE WHEN s.response_q2_1_hr BETWEEN 0 AND 24
+                 AND s.response_q2_1_min BETWEEN 0 AND 60
+                 AND s.response_q2_1_hr*60+s.response_q2_1_min <= 1440
+            THEN CAST(s.response_q2_1_hr + s.response_q2_1_min/60.0 AS DECIMAL(10,4)) END AS youth_total_screen_hours_school_day,
+       CASE WHEN s.response_q2_2_hr BETWEEN 0 AND 24
+                 AND s.response_q2_2_min BETWEEN 0 AND 60
+                 AND s.response_q2_2_hr*60+s.response_q2_2_min <= 1440
+            THEN CAST(s.response_q2_2_hr + s.response_q2_2_min/60.0 AS DECIMAL(10,4)) END AS youth_total_screen_hours_weekend,
+       (CASE WHEN s.response_q2_2_hr BETWEEN 0 AND 24
+                 AND s.response_q2_2_min BETWEEN 0 AND 60
+                 AND s.response_q2_2_hr*60+s.response_q2_2_min <= 1440
+            THEN CAST(s.response_q2_2_hr + s.response_q2_2_min/60.0 AS DECIMAL(10,4)) END) - (CASE WHEN s.response_q2_1_hr BETWEEN 0 AND 24
+                 AND s.response_q2_1_min BETWEEN 0 AND 60
+                 AND s.response_q2_1_hr*60+s.response_q2_1_min <= 1440
+            THEN CAST(s.response_q2_1_hr + s.response_q2_1_min/60.0 AS DECIMAL(10,4)) END)
+         AS youth_screen_weekend_minus_schoolday_hours,
        s.response_q3_2_hr AS usage_original_hours,
        s.response_q3_2_min AS usage_original_minutes,
        N'hours and minutes' AS usage_original_unit,
-       N'Q3b: typical weekday using social media (q3_2_hr + q3_2_min)' AS usage_source_question,
+       N'Q3: typical weekday using social media (q3_2_hr + q3_2_min)' AS usage_source_question,
        N'hours + minutes / 60; valid total <= 24 hours' AS usage_conversion_rule,
        CASE WHEN s.response_q3_2_hr BETWEEN 0 AND 24
                  AND s.response_q3_2_min BETWEEN 0 AND 60

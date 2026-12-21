@@ -1,0 +1,15 @@
+object,kind,definition_file
+gold.nature_build_log,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.dim_nature_participant,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.dim_nature_task_phase,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.dim_nature_mendeley_respondent,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.fact_nature_task_performance,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.fact_nature_mendeley_cognition,TABLE,sql/gold/nuture_data/001_create_nature_gold_tables.sql
+gold.build_nature_gold,PROCEDURE,sql/gold/nuture_data/002_build_nature_gold.sql
+gold.validate_nature_gold,PROCEDURE,sql/gold/nuture_data/003_validate_nature_gold.sql
+gold.v_nature_mendeley_age_18,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql
+gold.v_nature_mendeley_memory_task_mart,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql
+gold.v_nature_experiment_pre_post,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql
+gold.v_nature_interruption_paired,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql
+gold.v_nature_interruption_paired_summary,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql
+gold.v_nature_interruption_rt_bands,VIEW,sql/gold/nuture_data/004_age_cohort_views.sql

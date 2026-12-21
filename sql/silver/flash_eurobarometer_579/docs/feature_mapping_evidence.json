@@ -1,0 +1,95 @@
+{
+  "status": "local_metadata_verified",
+  "source_release": "FL579 ZA9166 v1.0.0",
+  "workbook": "data/reference_workbooks/youth_volume_b.xlsx",
+  "workbook_sha256": "418dbde6668cf3fd64a2f00bc35864e987e58ed60f29853420e853a269e69835",
+  "source_catalog": "sql/bronze/flash_eurobarometer_579/columns.csv",
+  "source_catalog_sha256": "a7710a2c332de9a811926b10d265e6a59eb178fae09f40ce2a52cf6e6400088e",
+  "questions": [
+    {
+      "sheet": "Q2a",
+      "cell": "B6",
+      "question_heading": "Q2a. How much time on average do you think you spend on screens (smartphone, computer, tablet, TV, gaming console included) in total ...? On a typical school day",
+      "source_fields": [
+        "q2_1_hr",
+        "q2_1_min"
+      ],
+      "embedded_labels": {
+        "q2_1_hr": "On a typical school day",
+        "q2_1_min": "On a typical school day"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    },
+    {
+      "sheet": "Q2b",
+      "cell": "B6",
+      "question_heading": "Q2b. How much time on average do you think you spend on screens (smartphone, computer, tablet, TV, gaming console included) in total ...? During the weekend (Saturday or Sunday)",
+      "source_fields": [
+        "q2_2_hr",
+        "q2_2_min"
+      ],
+      "embedded_labels": {
+        "q2_2_hr": "During the weekend (Saturday or Sunday)",
+        "q2_2_min": "During the weekend (Saturday or Sunday)"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    },
+    {
+      "sheet": "Q3a",
+      "cell": "B6",
+      "question_heading": "Q3a. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? School purposes or homework",
+      "source_fields": [
+        "q3_1_hr",
+        "q3_1_min"
+      ],
+      "embedded_labels": {
+        "q3_1_hr": "School purposes or homework",
+        "q3_1_min": "School purposes or homework"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    },
+    {
+      "sheet": "Q3c",
+      "cell": "B6",
+      "question_heading": "Q3c. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Using messaging apps",
+      "source_fields": [
+        "q3_3_hr",
+        "q3_3_min"
+      ],
+      "embedded_labels": {
+        "q3_3_hr": "Using messaging apps",
+        "q3_3_min": "Using messaging apps"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    },
+    {
+      "sheet": "Q3d",
+      "cell": "B6",
+      "question_heading": "Q3d. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Watching TV / videos / streaming",
+      "source_fields": [
+        "q3_4_hr",
+        "q3_4_min"
+      ],
+      "embedded_labels": {
+        "q3_4_hr": "Watching TV / videos / streaming",
+        "q3_4_min": "Watching TV / videos / streaming"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    },
+    {
+      "sheet": "Q3e",
+      "cell": "B6",
+      "question_heading": "Q3e. On a typical day (from Monday to Friday), how much time on average do you think you spend on screens, for each of the following? Gaming",
+      "source_fields": [
+        "q3_5_hr",
+        "q3_5_min"
+      ],
+      "embedded_labels": {
+        "q3_5_hr": "Gaming",
+        "q3_5_min": "Gaming"
+      },
+      "verification": "workbook question heading plus embedded component/item label; full routing not verified"
+    }
+  ],
+  "limitations": "Aggregate workbook headings do not replace the official individual questionnaire's routing documentation; unrelated battery items remain unverified."
+}

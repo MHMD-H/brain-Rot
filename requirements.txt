@@ -1,0 +1,7 @@
+# Complete current interface, EDA, classification and evidence-export environment.
+-r frontend/requirements.txt
+-r backend/src/eda/requirements.txt
+numpy>=1.26,<3
+scipy>=1.11,<2
+ipython>=8,<10
+markdown-it-py>=3,<5
